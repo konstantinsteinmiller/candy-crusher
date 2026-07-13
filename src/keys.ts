@@ -41,6 +41,10 @@ export const SKINS_KEY = 'candy_skins'
 export const BOOSTERS_KEY = 'candy_boosters'
 /** Daily Challenge bookkeeping: { day: 'YYYY-MM-DD', done: boolean, stars: number }. */
 export const DAILY_CHALLENGE_KEY = 'candy_daily_challenge'
+/** Endless-mode personal best: { score, time, catches }. Kept separate from the
+ *  campaign's best score — a 40k endless run and a 3k level clear are not the
+ *  same achievement, and merging them makes the campaign best unbeatable. */
+export const BEST_ENDLESS_KEY = 'candy_best_endless'
 /** Mobile-only hard audio mute (boolean). On phones the OS volume rocker owns
  *  the device level and the Web Audio gain has no effect, so the on-screen mute
  *  is a silence toggle instead: suspend all audio + block new music/SFX.

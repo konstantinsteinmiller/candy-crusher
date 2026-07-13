@@ -42,7 +42,8 @@ export default {
     'excellent': 'エクセレント！',
     'soClose': 'おしい！',
     'comboSaved': 'コンボ継続！',
-    'shielded': 'ガード！'
+    'shielded': 'ガード！',
+    'boom': 'ドカーン！'
   },
   'tutorial': {
     'catchThis': 'これをキャッチ',
@@ -54,6 +55,13 @@ export default {
     'badge': 'デイリー',
     'oneShot': '1日1回だけ — また明日',
     'comeBack': '次のチャレンジまで {t}'
+  },
+  'endless': {
+    'title': 'エンドレス',
+    'badge': 'エンドレス',
+    'survived': '生存時間',
+    'newRecord': '新記録！',
+    'runOver': 'ラン終了'
   },
   'boosters': {
     'title': 'ブースター',
@@ -98,7 +106,11 @@ export default {
     'continueAd': '視聴して続行',
     'retry': 'リトライ',
     'home': 'ホーム',
-    'next': '次のレベル'
+    'next': '次のレベル',
+    'doubleCoins': '2× コイン',
+    'doubled': 'コイン2倍！',
+    'missionsDone': 'ミッション {n} 件達成',
+    'achievementsDue': '報酬 {n} 件受取可'
   },
   'ads': {
     'watch': '見る',

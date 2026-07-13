@@ -42,7 +42,8 @@ export default {
     'excellent': 'LUAR BIASA!',
     'soClose': 'NYARIS!',
     'comboSaved': 'KOMBO SELAMAT!',
-    'shielded': 'TERLINDUNGI!'
+    'shielded': 'TERLINDUNGI!',
+    'boom': 'DUAR!'
   },
   'tutorial': {
     'catchThis': 'Tangkap yang ini',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Harian',
     'oneShot': 'Satu percobaan per hari — kembali besok',
     'comeBack': 'Tantangan berikutnya dalam {t}'
+  },
+  'endless': {
+    'title': 'Tanpa Batas',
+    'badge': 'Tanpa Batas',
+    'survived': 'Bertahan',
+    'newRecord': 'REKOR BARU!',
+    'runOver': 'RONDE SELESAI'
   },
   'boosters': {
     'title': 'Booster',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Tonton & lanjutkan',
     'retry': 'Coba lagi',
     'home': 'Beranda',
-    'next': 'Level berikutnya'
+    'next': 'Level berikutnya',
+    'doubleCoins': '2× Koin',
+    'doubled': 'Koin digandakan!',
+    'missionsDone': '{n} misi siap',
+    'achievementsDue': '{n} penghargaan siap'
   },
   'ads': {
     'watch': 'Tonton',

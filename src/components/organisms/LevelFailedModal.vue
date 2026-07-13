@@ -16,6 +16,11 @@ import { isRewardedReady } from '@/use/useAds'
 const props = defineProps<{
   level: number
   isDaily?: boolean
+  isEndless?: boolean
+  /** Endless run score / survival clock / whether it beat the record. */
+  endlessScore?: number
+  endlessTime?: string
+  endlessIsRecord?: boolean
   /** Fraction of the level's quota that was already caught — shown to make the
    *  continue offer concrete ("you were 80% there"). */
   progress: number
@@ -50,12 +55,37 @@ const { t } = useI18n()
     )
       h1.banner.font-black.uppercase.game-text.text-center.leading-none(
         :class="isShortViewport ? 'text-2xl' : 'text-3xl sm:text-5xl'"
-      ) {{ t('result.failed') }}
+      )
+        template(v-if="isEndless") {{ t('endless.runOver') }}
+        template(v-else) {{ t('result.failed') }}
 
       div.text-center.font-black.uppercase.game-text.tracking-widest.opacity-70(
         class="text-white"
         :class="isShortViewport ? 'text-xs' : 'text-sm sm:text-base'"
       ) {{ t('result.outOfMisses') }}
+
+      //- Endless has no quota, so the "how close were you" rail below would be a
+      //- meaningless zero. It gets the two numbers it IS scored on instead.
+      div.flex.items-center.justify-center.w-full(
+        v-if="isEndless"
+        :class="isShortViewport ? 'gap-4' : 'gap-6 sm:gap-10'"
+      )
+        div.flex.flex-col.items-center
+          span.opacity-60.uppercase.game-text(class="text-[0.6rem] sm:text-xs tracking-widest") {{ t('result.score') }}
+          span.font-black.game-text.tabular-nums.text-white(
+            :class="isShortViewport ? 'text-lg' : 'text-xl sm:text-3xl'"
+          ) {{ (endlessScore ?? 0).toLocaleString() }}
+        div.flex.flex-col.items-center
+          span.opacity-60.uppercase.game-text(class="text-[0.6rem] sm:text-xs tracking-widest") {{ t('endless.survived') }}
+          span.font-black.game-text.tabular-nums(
+            class="text-[#5affc8]"
+            :class="isShortViewport ? 'text-lg' : 'text-xl sm:text-3xl'"
+          ) {{ endlessTime }}
+
+      div.record-tag.font-black.uppercase.game-text.tracking-widest(
+        v-if="isEndless && endlessIsRecord"
+        class="text-[#ffd23c] text-xs sm:text-sm"
+      ) {{ t('endless.newRecord') }}
 
       //- The Daily is one attempt a day. Saying so here is what stops the player
       //- hunting for a Retry button that deliberately isn't there.
@@ -66,7 +96,7 @@ const { t } = useI18n()
       ) {{ t('daily.oneShot') }}
 
       //- How close they were. This is the whole pitch for the rewarded watch.
-      div.w-full(:class="isShortViewport ? 'px-2' : 'px-4 sm:px-8'")
+      div.w-full(v-if="!isEndless" :class="isShortViewport ? 'px-2' : 'px-4 sm:px-8'")
         div.flex.justify-between.items-baseline.mb-1
           span.uppercase.game-text.opacity-60.text-white(class="text-[0.6rem] sm:text-xs tracking-widest")
             template(v-if="isDaily") {{ t('daily.title') }}
@@ -100,6 +130,7 @@ const { t } = useI18n()
             )
 
         //- No Retry on the Daily: one attempt a day is what gives it stakes.
+        //- Endless keeps it — "again" is the entire loop of a score-chasing mode.
         button.circle-btn.is-retry.cursor-pointer(
           v-if="!isDaily"
           :class="isShortViewport ? 'w-14 h-14' : 'w-16 h-16 sm:w-20 sm:h-20'"
@@ -123,6 +154,9 @@ const { t } = useI18n()
 .banner
   color: #ffffff
   text-shadow: 0 0 0.6rem #ff2d55, 0 0 1.6rem rgba(255, 45, 85, 0.9), 0 0.25rem 0 rgba(0, 0, 0, 0.5)
+
+.record-tag
+  text-shadow: 0 0 0.6rem rgba(255, 196, 0, 0.9)
 
 .rail
   background: rgba(0, 0, 0, 0.5)

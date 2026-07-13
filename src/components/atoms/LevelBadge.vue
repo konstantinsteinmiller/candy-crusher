@@ -6,7 +6,10 @@ import { registerChordTap } from '@/use/useVConsole'
 // face. It also carries the vConsole tap-chord (N taps in 60s) that the rest of
 // the platform tooling expects to live on the HUD's stage badge.
 
-withDefaults(defineProps<{ level: number; isDaily?: boolean }>(), { isDaily: false })
+withDefaults(
+  defineProps<{ level: number; isDaily?: boolean; isEndless?: boolean }>(),
+  { isDaily: false, isEndless: false }
+)
 
 const { t } = useI18n()
 </script>
@@ -18,7 +21,9 @@ const { t } = useI18n()
     @touchstart="registerChordTap"
     @click="registerChordTap"
   )
-    template(v-if="isDaily")
+    template(v-if="isEndless")
+      span(class="text-[#5affc8]") {{ t('endless.badge') }}
+    template(v-else-if="isDaily")
       span(class="text-[#ff6be0]") {{ t('daily.badge') }}
     template(v-else)
       span.opacity-70 {{ t('hud.level') }}

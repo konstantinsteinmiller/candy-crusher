@@ -2,6 +2,7 @@ import { ref, reactive, computed, type Ref } from 'vue'
 import {
   getLevel, totalQuota, levelColors, CANDY_COLORS,
   LANE_COUNT, LANES, START_LANE, laneX,
+  MIN_FALL_MS, MIN_SPAWN_INTERVAL_MS,
   type CandyColor, type LevelDef
 } from '@/use/useCandyLevels'
 import useSounds from '@/use/useSound'
@@ -36,8 +37,13 @@ import { isGamePaused } from '@/use/useGamePause'
 
 export type Phase = 'idle' | 'playing' | 'cleared' | 'failed'
 
+/** What a falling object IS. `candy` is caught; `bomb` must be dodged; `golden`
+ *  is candy worth three. */
+export type ItemKind = 'candy' | 'bomb' | 'golden'
+
 export interface Item {
   id: number
+  kind: ItemKind
   color: CandyColor
   /** 0 → 1 progress along the trajectory, spawn node to cube face. */
   t: number
@@ -56,6 +62,9 @@ export interface Item {
    *  on the same candy. */
   autoPiloted?: boolean
 }
+
+/** How many quota ticks one golden candy is worth. */
+export const GOLDEN_VALUE = 3
 
 /**
  * Particle shapes. Having several is what stops a burst reading as "a puff of
@@ -167,6 +176,18 @@ export const game = {
 
   /** Combo shield (streak insurance) — once per level. */
   comboShieldUsed: false,
+
+  /** Seconds of ENDLESS survived — drives the continuous ramp and the score. */
+  endlessSec: 0,
+
+  /**
+   * The next few items, rolled BEFORE they spawn.
+   *
+   * Two jobs. It backs the level-start preview (the player sees the opening
+   * three coming and can plan a first move instead of reacting to a surprise),
+   * and it means the preview cannot lie: the queue IS what spawns.
+   */
+  preview: [] as Array<{ kind: ItemKind; color: CandyColor; lane: number }>,
 
   // ─── Tutorial (first-ever level only) ───
   /** While true the closest item is HELD in mid-air and the renderer dims
@@ -571,6 +592,64 @@ const burstCatch = (x: number, y: number, color: string, intensity: number): voi
 // You should be able to tell a catch from a miss with the sound off, out of the
 // corner of your eye.
 
+/**
+ * A bomb going off. `dodged` = it hit an empty floor, so it is a small, cool,
+ * harmless pop; otherwise it is a hot orange detonation on the cube.
+ *
+ * The two have to look completely different, because they mean opposite things —
+ * one is the player doing it right, and the pop is their reward for reading it.
+ */
+const burstBomb = (x: number, y: number, dodged = false): void => {
+  const heat = dodged ? 0.45 : 1
+
+  spawnParticle({
+    x, y, vx: 0, vy: 0,
+    life: dodged ? 0.22 : 0.38,
+    size: 0.014 * heat,
+    color: dodged ? '#8a94a6' : '#ff9a3c',
+    shape: 'ring',
+    drag: 1,
+    growth: dodged ? 3.5 : 9,
+    glow: dodged ? 0.6 : 1.5
+  })
+
+  const n = dodged ? 8 : 26
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2)
+    const sp = rand(0.12, 0.55) * heat
+    spawnParticle({
+      x, y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (dodged ? 0.02 : 0.14),
+      life: rand(0.25, dodged ? 0.45 : 0.75),
+      size: rand(0.004, 0.012),
+      color: dodged
+        ? pick(MISS_GREYS)
+        : pick(['#ff9a3c', '#ffd23c', '#ff2d55', '#ffffff'] as const),
+      shape: Math.random() < 0.4 ? 'shard' : 'spark',
+      drag: 0.05,
+      grav: dodged ? 1.6 : 0.9,
+      rotVel: rand(-12, 12),
+      glow: dodged ? 0.4 : 1.3
+    })
+  }
+
+  // Only a real detonation smokes.
+  if (!dodged) {
+    for (let i = 0; i < 5; i++) {
+      spawnParticle({
+        x: x + rand(-0.03, 0.03), y: y + rand(-0.02, 0.02),
+        vx: rand(-0.06, 0.06), vy: rand(-0.12, -0.04),
+        life: rand(0.7, 1.1),
+        size: rand(0.02, 0.036),
+        color: pick(SMOKE_TONES),
+        shape: 'smoke',
+        drag: 0.35, grav: -0.14, rotVel: rand(-1.2, 1.2),
+        growth: rand(2, 2.8), glow: 0
+      })
+    }
+  }
+}
+
 const MISS_GREYS = ['#8a94a6', '#5b6478', '#c3cbd9'] as const
 /** Smoke has to be LIGHTER than the backdrop it drifts across, or there is
  *  nothing for it to occlude and it simply doesn't appear. */
@@ -689,9 +768,24 @@ let lastSpawnColor: CandyColor | null = null
 let sameColorRun = 0
 let laneCursor = 0
 
+/** Quota ticks a given item is worth if caught. Golden candy is worth three. */
+const itemValue = (kind: ItemKind): number => (kind === 'golden' ? GOLDEN_VALUE : 1)
+
+/** Quota ticks already promised by items still falling. Bombs are worth nothing
+ *  — counting one as a pending catch would make the director under-spawn and
+ *  strand the level one candy short of its quota, forever. */
 const inFlight = (color: CandyColor): number => {
   let n = 0
-  for (const it of game.items) if (!it.dead && it.color === color) n++
+  for (const it of game.items) {
+    if (it.dead || it.kind === 'bomb' || it.color !== color) continue
+    n += itemValue(it.kind)
+  }
+  // The preview is a commitment too — it's what will spawn next — so it counts
+  // against the debt as well, or the director double-books the same quota.
+  for (const p of game.preview) {
+    if (p.kind === 'bomb' || p.color !== color) continue
+    n += itemValue(p.kind)
+  }
   return n
 }
 
@@ -724,49 +818,117 @@ const pickColor = (): CandyColor | null => {
   return pool[pool.length - 1] ?? null
 }
 
-const spawnItem = (): void => {
-  let color = pickColor()
-  if (!color) return
+/**
+ * Roll one upcoming item onto the preview queue.
+ *
+ * The queue is what the spawner CONSUMES — it is not a parallel forecast. A
+ * preview that can diverge from what actually falls is worse than no preview at
+ * all: it teaches the player to distrust the one thing on screen that is
+ * supposed to be helping them.
+ */
+export const PREVIEW_COUNT = 3
 
+const rollNext = (): boolean => {
   const level = game.level
+
+  // ── The tutorial's first candy ──
+  //
+  // Constrained HERE, at roll time, not at spawn time — for two reasons.
+  //
+  // One: the preview is what the player is shown, and the spawner consumes it,
+  // so overriding the item later would make the preview a lie about the very
+  // first thing a beginner ever sees.
+  //
+  // Two: `outstanding()` counts the preview as already-booked quota, so by spawn
+  // time every alternative colour can legitimately read as "nothing owed" and an
+  // override there has nothing left to pick. It must happen before the queue
+  // reserves anything.
+  const isTutorialFirst =
+    game.tutorialHold && game.items.length === 0 && game.preview.length === 0
+
+  if (isTutorialFirst) {
+    const up = topColor()
+    // Any colour the level uses that isn't already facing up. Chosen off the
+    // QUOTA, not off `outstanding` — at the first item of the level nothing can
+    // possibly be filled yet, and this must never come back empty.
+    const options = levelColors(level).filter((c) => c !== up)
+    const color = options[Math.floor(Math.random() * options.length)] ?? pickColor()
+    if (!color) return false
+
+    const lanes = LANES.filter((l) => l !== game.cubeLane)
+    const lane = lanes[Math.floor(Math.random() * lanes.length)]!
+    laneCursor = lane
+
+    // Never a bomb, never a golden: a beginner's one lesson is the core read.
+    game.preview.push({ kind: 'candy', color, lane })
+    return true
+  }
+
+  const color = pickColor()
+  if (!color) return false
 
   // Round-robin the spawn lanes (with a jitter) rather than randomising: pure
   // random clumps items into one column, which both looks broken and lets the
   // player park the cube in one lane and stop moving.
-  let lane = (laneCursor + 1 + Math.floor(Math.random() * (LANE_COUNT - 1))) % LANE_COUNT
+  const lane = (laneCursor + 1 + Math.floor(Math.random() * (LANE_COUNT - 1))) % LANE_COUNT
   laneCursor = lane
+
+  let kind: ItemKind = 'candy'
+  if (Math.random() < (level.hazardChance ?? 0)) kind = 'bomb'
+  else if (Math.random() < (level.goldenChance ?? 0)) kind = 'golden'
+
+  game.preview.push({ kind, color, lane })
+  return true
+}
+
+const refillPreview = (): void => {
+  while (game.preview.length < PREVIEW_COUNT) {
+    if (!rollNext()) break
+  }
+}
+
+const spawnItem = (): void => {
+  refillPreview()
+  const next = game.preview.shift()
+  if (!next) return
+
+  const level = game.level
+  let { kind, color, lane } = next
+  const isTutorialFirst = game.tutorialHold && game.items.length === 0
+
+  // The queue is rolled ahead of time, so a colour on it can go stale — the
+  // player may have filled that quota in the meantime. Re-pick rather than spawn
+  // an item nobody needs.
+  //
+  // Never on the tutorial's first candy: that one was deliberately constrained
+  // at roll time to demand both a move and a turn, and a re-pick here would
+  // quietly undo it.
+  if (!isTutorialFirst && outstanding(color) <= 0) {
+    const fresh = pickColor()
+    if (!fresh) return
+    color = fresh
+  }
 
   // Cross-lane candy: drift to a NEIGHBOURING lane (never a two-lane jump — that
   // reads as teleporting rather than curving). Decided here, at spawn, so the
   // arc is honest from the first frame.
+  //
+  // A bomb NEVER drifts. Its whole point is that you read where it lands and get
+  // out; a bomb that changes lanes mid-fall is a trap, not a decision.
   let targetLane = lane
-  if (Math.random() < level.crossLaneChance) {
+  if (kind !== 'bomb' && Math.random() < level.crossLaneChance) {
     const options = [lane - 1, lane + 1].filter((l) => l >= 0 && l < LANE_COUNT)
     targetLane = options[Math.floor(Math.random() * options.length)] ?? lane
   }
 
-  // ── The tutorial's first candy ──
-  //
-  // Force it to require BOTH inputs: a different lane, and a different colour.
-  //
-  // Otherwise the roll can hand a brand-new player a candy that already matches
-  // where the cube is standing and what it has facing up. The tutorial then sees
-  // it as "solved" the instant it engages, releases without teaching anything,
-  // and drops a player who has never pressed a key into a live level — which
-  // they promptly fail. The one lesson has to actually be teachable.
-  if (game.tutorialHold && game.items.length === 0) {
-    const otherLanes = LANES.filter((l) => l !== game.cubeLane)
-    lane = otherLanes[Math.floor(Math.random() * otherLanes.length)]!
-    targetLane = lane   // no drift on the very first candy — one thing at a time
-    laneCursor = lane
-
-    const up = topColor()
-    const owed = levelColors(level).filter((c) => c !== up && outstanding(c) > 0)
-    if (owed.length > 0) color = owed[Math.floor(Math.random() * owed.length)]!
-  }
+  // The tutorial's first candy was already constrained at roll time (see
+  // `rollNext`) to demand both a move and a turn. All that's left here is to
+  // stop it drifting: one lesson at a time.
+  if (isTutorialFirst) targetLane = lane
 
   game.items.push({
     id: nextItemId++,
+    kind,
     color,
     t: 0,
     lane,
@@ -777,8 +939,14 @@ const spawnItem = (): void => {
   })
 
   game.nodePulse[lane] = 1
-  sameColorRun = color === lastSpawnColor ? sameColorRun + 1 : 0
-  lastSpawnColor = color
+  // Bombs carry a colour for the renderer's aura but are not part of the colour
+  // rhythm, so they don't count toward the same-colour-run guard.
+  if (kind !== 'bomb') {
+    sameColorRun = color === lastSpawnColor ? sameColorRun + 1 : 0
+    lastSpawnColor = color
+  }
+
+  refillPreview()
 }
 
 // ─── Resolution ─────────────────────────────────────────────────────────────
@@ -794,28 +962,87 @@ export const setCubeFaceY = (y: number): void => { cubeFaceY = y }
 const onCatch = (item: Item): void => {
   const level = game.level
   const pos = itemPos(item, level, cubeFaceY)
+  const golden = item.kind === 'golden'
+  const value = itemValue(item.kind)
 
   caught[item.color] = Math.min(
     (level.quotas[item.color] ?? 0),
-    caught[item.color] + 1
+    caught[item.color] + value
   )
   combo.value += 1
   peakCombo.value = Math.max(peakCombo.value, combo.value)
-  score.value += Math.round(100 * comboMult.value)
+  score.value += Math.round(100 * comboMult.value * value)
 
   const intensity = Math.min(1, combo.value / 12)
-  burstCatch(pos.x, pos.y, item.color, intensity)
-  game.squash = 1
+  burstCatch(pos.x, pos.y, item.color, golden ? 1 : intensity)
+  if (golden) {
+    // A golden candy is worth three, so it should LOOK worth three: a second
+    // burst in gold on top of the colour one, and a louder squash.
+    burstCatch(pos.x, pos.y, '#ffd23c', 1)
+    pushFloat(`×${GOLDEN_VALUE}`, pos.x, pos.y - 0.05, '#ffd23c', 1.2)
+  }
+  game.squash = golden ? 1.5 : 1
   game.flash = 1
 
   // Pitch climbs with the combo so a streak audibly builds.
-  playSound('catch', 0.05, 1 + Math.min(0.6, combo.value * 0.04))
+  playSound('catch', golden ? 0.07 : 0.05, golden ? 1.5 : 1 + Math.min(0.6, combo.value * 0.04))
+  if (golden) playSound('star', 0.06, 1.3)
 
   const praise = praiseFor(combo.value)
   if (praise) {
     pushFloat(translate(praise.key), cubeX(), cubeFaceY - 0.18, '#ffffff', praise.scale)
     playSound('praise', 0.05)
   }
+}
+
+// ─── Bombs ──────────────────────────────────────────────────────────────────
+//
+// A bomb inverts the question. Every other item asks "get into my lane"; a bomb
+// asks "be anywhere else". That is what turns a lane change from a chore into a
+// decision, and it is why bombs never drift lanes — you must be able to read
+// where one is going to land and commit.
+
+/** The bomb landed on the cube. This is a real mistake: it costs a miss and the
+ *  streak, and it hits harder than a fumbled candy because you had to actively
+ *  fail to move out of the way. */
+const onBombHit = (item: Item): void => {
+  const pos = itemPos(item, game.level, cubeFaceY)
+
+  // A Shield charge eats a bomb exactly as it eats any other miss.
+  if (game.shieldCharges > 0) {
+    game.shieldCharges -= 1
+    misses.value += 1
+    game.shieldedMisses += 1
+    combo.value = 0
+    burstMiss(pos.x, pos.y, false)
+    game.shieldFlash = 1
+    pushFloat(translate('praise.shielded'), cubeX(), cubeFaceY - 0.18, '#3cc9ff', 1)
+    playSound('shield', 0.06)
+    return
+  }
+
+  misses.value += 1
+  combo.value = 0                 // no near-miss mercy: you were AT the bomb
+  game.comboShieldUsed = true     // and streak insurance doesn't cover carelessness
+
+  burstBomb(pos.x, pos.y)
+  game.shake = 1
+  game.flash = -1
+  game.errorGlow = 1
+  triggerShake('big')
+  playSound('fail', 0.05)
+  pushFloat(translate('praise.boom'), cubeX(), cubeFaceY - 0.22, '#ff2d55', 1.15)
+}
+
+/** The bomb hit the floor of an empty lane — exactly as intended. Costs nothing,
+ *  breaks nothing, and pays a small score bonus: a mechanic whose only feedback
+ *  is "nothing bad happened" teaches the player nothing about playing it well. */
+const onBombDodged = (item: Item): void => {
+  const pos = itemPos(item, game.level, cubeFaceY)
+  score.value += 50
+  burstBomb(pos.x, pos.y, true)
+  game.nodePulse[item.targetLane] = 1
+  playSound('miss', 0.025, 0.7)
 }
 
 /**
@@ -957,6 +1184,8 @@ export const resetForLevelDef = (level: LevelDef): void => {
   game.autoPilotCharges = 0
   game.comboShieldUsed = false
   game.tutorialHold = false
+  game.endlessSec = 0
+  game.preview = []
 
   for (const c of CANDY_COLORS) caught[c] = 0
   score.value = 0
@@ -1009,8 +1238,25 @@ export const effectiveMisses = (): number =>
 export const begin = (): void => {
   if (phase.value === 'playing') return
   phase.value = 'playing'
-  spawnTimer = -450 // ms of grace before the first spawn
+
+  // Seed the preview and give the player time to actually READ it.
+  //
+  // The grace window used to be 450ms — enough to blink, not enough to plan. On
+  // the heavy cross-lane levels the first candy could feel like a gotcha before
+  // you had learned to read an arc. Now the opening three are shown up front and
+  // you get a beat to pick a lane before anything moves.
+  game.preview = []
+  refillPreview()
+  spawnTimer = -PREVIEW_GRACE_MS
 }
+
+/** How long the board holds still at level start, showing what is coming. */
+export const PREVIEW_GRACE_MS = 1600
+
+/** True while the level-start preview is still on screen (nothing has spawned
+ *  yet and the grace window has not run out). */
+export const isPreviewing = (): boolean =>
+  phase.value === 'playing' && game.items.length === 0 && spawnTimer < 0
 
 /** Rotate the cube. `dir` is +1 (clockwise) or −1 (counter-clockwise). */
 export const rotate = (dir: 1 | -1): void => {
@@ -1188,6 +1434,23 @@ const tick = (dtMs: number): void => {
   // stays on real time so the controls keep their snap. See `setTimeScale`.
   const gameMs = dtMs * timeScale
 
+  // ── Endless ramp ──
+  //
+  // The pace tightens continuously instead of in level-sized steps: it opens as a
+  // warm-up and finishes as a wall, and the moment it beats you is your score.
+  // It decays toward the same floors the campaign respects, so it never becomes
+  // unreadable — it just stops leaving you any slack.
+  if (level.endless) {
+    game.endlessSec += gameMs / 1000
+  }
+  const rampT = level.endless ? Math.pow(0.994, game.endlessSec) : 1
+  const fallMs = level.endless
+    ? Math.max(MIN_FALL_MS, MIN_FALL_MS + (level.fallMs - MIN_FALL_MS) * rampT)
+    : level.fallMs
+  const spawnGapMs = level.endless
+    ? Math.max(MIN_SPAWN_INTERVAL_MS, MIN_SPAWN_INTERVAL_MS + (level.spawnIntervalMs - MIN_SPAWN_INTERVAL_MS) * rampT)
+    : level.spawnIntervalMs
+
   // ── Tutorial hold ──
   //
   // Freeze the WHOLE BOARD — not just the candy being taught — until the
@@ -1218,7 +1481,7 @@ const tick = (dtMs: number): void => {
 
   // ── Spawning ──
   spawnTimer += gameMs
-  const gap = level.spawnIntervalMs + (Math.random() - 0.5) * 2 * level.spawnJitterMs
+  const gap = spawnGapMs + (Math.random() - 0.5) * 2 * level.spawnJitterMs
   if (spawnTimer >= gap) {
     spawnTimer = 0
     spawnItem()
@@ -1241,7 +1504,7 @@ const tick = (dtMs: number): void => {
   }
 
   // ── Items ──
-  const perStep = gameMs / level.fallMs
+  const perStep = gameMs / fallMs
   for (const item of game.items) {
     if (item.dead) continue
     item.t += perStep
@@ -1252,7 +1515,13 @@ const tick = (dtMs: number): void => {
       // Resolve against the LOGICAL lane + rotation, not the tweened visuals:
       // input must feel instant. Both tweens are fast enough (~150ms) that a
       // last-moment move or spin still visibly lands before the burst plays.
-      if (item.targetLane !== game.cubeLane) {
+      const inMyLane = item.targetLane === game.cubeLane
+
+      if (item.kind === 'bomb') {
+        // A bomb inverts the read: being in its lane is the MISTAKE.
+        if (inMyLane) onBombHit(item)
+        else onBombDodged(item)
+      } else if (!inMyLane) {
         onMiss(item, true)          // wasn't there at all
       } else if (item.color === topColor()) {
         onCatch(item)               // right lane, right face
@@ -1283,7 +1552,8 @@ const tick = (dtMs: number): void => {
     return
   }
 
-  if (isQuotaComplete.value) {
+  // Endless has no quota to satisfy — the run ends only when the misses do.
+  if (!level.endless && isQuotaComplete.value) {
     phase.value = 'cleared'
     clearItems()
     playSound('level-clear', 0.07)
@@ -1351,6 +1621,7 @@ const useCandyGame = () => ({
   isQuotaComplete,
   topColorRef,
   shieldPips,
+  isPreviewing,
   resetForLevel,
   resetForLevelDef,
   armBoosters,

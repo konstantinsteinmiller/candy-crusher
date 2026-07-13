@@ -42,7 +42,8 @@ export default {
     'excellent': 'ЧУДОВО!',
     'soClose': 'МАЙЖЕ!',
     'comboSaved': 'КОМБО ВРЯТОВАНО!',
-    'shielded': 'ЗАХИЩЕНО!'
+    'shielded': 'ЗАХИЩЕНО!',
+    'boom': 'БУМ!'
   },
   'tutorial': {
     'catchThis': 'Спіймайте цю',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Щоденний',
     'oneShot': 'Одна спроба на день — повертайтеся завтра',
     'comeBack': 'Наступний виклик за {t}'
+  },
+  'endless': {
+    'title': 'Нескінченний',
+    'badge': 'Нескінченний',
+    'survived': 'Протримались',
+    'newRecord': 'НОВИЙ РЕКОРД!',
+    'runOver': 'ЗАБІГ ЗАВЕРШЕНО'
   },
   'boosters': {
     'title': 'Підсилення',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Переглянути й продовжити',
     'retry': 'Ще раз',
     'home': 'Додому',
-    'next': 'Наступний рівень'
+    'next': 'Наступний рівень',
+    'doubleCoins': '2× Монети',
+    'doubled': 'Монети подвоєно!',
+    'missionsDone': 'Готова місія: {n}',
+    'achievementsDue': 'Готова нагорода: {n}'
   },
   'ads': {
     'watch': 'Дивитися',

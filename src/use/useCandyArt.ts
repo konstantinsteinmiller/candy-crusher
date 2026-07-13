@@ -16,7 +16,8 @@
 
 import {
   game, itemPos, cubeX, phase, combo, cubeFaceY,
-  setCubeFaceY, setViewAspect, type Item
+  setCubeFaceY, setViewAspect, isPreviewing, PREVIEW_COUNT,
+  type Item, type ItemKind
 } from '@/use/useCandyGame'
 import {
   COLOR_HEX, laneX, LANE_COUNT, LANES,
@@ -265,6 +266,111 @@ const itemSprite = (theme: CandyTheme, color: CandyColor): HTMLCanvasElement => 
   return c
 }
 
+/** The bomb. Deliberately NOT candy-shaped and NOT one of the four hues — a
+ *  hazard the player could mistake for catchable is a hazard that reads as a bug.
+ *  Dark iron body, hot fuse, spikes. */
+const bombSprite = (): HTMLCanvasElement => {
+  const key = 'bomb'
+  const hit = spriteCache.get(key)
+  if (hit) return hit
+
+  const c = makeCanvas(SPRITE_PX)
+  const g = c.getContext('2d')!
+  const cx = SPRITE_PX / 2
+  const R = SPRITE_PX * 0.31
+
+  // Spiked mine silhouette — reads as "danger" at a glance, at any size.
+  g.fillStyle = '#2b3346'
+  g.strokeStyle = '#ff2d55'
+  g.lineWidth = SPRITE_PX * 0.022
+  g.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2
+    const rr = R * 1.32
+    g.moveTo(cx, cx)
+    g.lineTo(cx + Math.cos(a) * rr, cx + Math.sin(a) * rr)
+  }
+  g.stroke()
+
+  const body = g.createRadialGradient(cx - R * 0.3, cx - R * 0.3, R * 0.1, cx, cx, R)
+  body.addColorStop(0, '#5b6478')
+  body.addColorStop(1, '#141a28')
+  g.fillStyle = body
+  g.beginPath()
+  g.arc(cx, cx, R, 0, Math.PI * 2)
+  g.fill()
+
+  g.strokeStyle = '#ff2d55'
+  g.lineWidth = SPRITE_PX * 0.026
+  g.beginPath()
+  g.arc(cx, cx, R, 0, Math.PI * 2)
+  g.stroke()
+
+  // Hot core.
+  g.fillStyle = '#ff9a3c'
+  g.beginPath()
+  g.arc(cx, cx, R * 0.26, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#fff2c9'
+  g.beginPath()
+  g.arc(cx, cx, R * 0.12, 0, Math.PI * 2)
+  g.fill()
+
+  spriteCache.set(key, c)
+  return c
+}
+
+/** Golden candy: the normal sprite under a gold shell. Same silhouette, so it
+ *  still reads as CATCHABLE — it just reads as catchable and precious. */
+const goldenSprite = (theme: CandyTheme, color: CandyColor): HTMLCanvasElement => {
+  const key = `golden:${theme}:${color}`
+  const hit = spriteCache.get(key)
+  if (hit) return hit
+
+  const c = makeCanvas(SPRITE_PX)
+  const g = c.getContext('2d')!
+  const cx = SPRITE_PX / 2
+
+  g.drawImage(itemSprite(theme, color), 0, 0)
+
+  // Gold rim + sheen, clipped to the body so it can't halo past the silhouette.
+  g.save()
+  g.beginPath()
+  g.arc(cx, cx, SPRITE_PX * 0.37, 0, Math.PI * 2)
+  g.clip()
+  g.globalCompositeOperation = 'lighter'
+  const sheen = g.createLinearGradient(0, 0, SPRITE_PX, SPRITE_PX)
+  sheen.addColorStop(0, 'rgba(255, 210, 60, 0)')
+  sheen.addColorStop(0.45, 'rgba(255, 210, 60, 0.55)')
+  sheen.addColorStop(0.6, 'rgba(255, 255, 255, 0.35)')
+  sheen.addColorStop(1, 'rgba(255, 210, 60, 0)')
+  g.fillStyle = sheen
+  g.fillRect(0, 0, SPRITE_PX, SPRITE_PX)
+  g.restore()
+
+  g.strokeStyle = '#ffd23c'
+  g.lineWidth = SPRITE_PX * 0.045
+  g.beginPath()
+  g.arc(cx, cx, SPRITE_PX * 0.35, 0, Math.PI * 2)
+  g.stroke()
+  g.strokeStyle = '#fff2c9'
+  g.lineWidth = SPRITE_PX * 0.014
+  g.beginPath()
+  g.arc(cx, cx, SPRITE_PX * 0.35, 0, Math.PI * 2)
+  g.stroke()
+
+  spriteCache.set(key, c)
+  return c
+}
+
+/** The aura colour a falling object gets. Bombs glow red — never one of the four
+ *  gameplay hues, which would make them look catchable. */
+const itemGlow = (item: { kind: ItemKind; color: CandyColor }): string => {
+  if (item.kind === 'bomb') return '#ff2d55'
+  if (item.kind === 'golden') return '#ffc400'
+  return COLOR_HEX[item.color].glow
+}
+
 // ─── Scene ──────────────────────────────────────────────────────────────────
 
 const drawBackground = (ctx: CanvasRenderingContext2D, t: number): void => {
@@ -454,26 +560,38 @@ const drawItems = (ctx: CanvasRenderingContext2D): void => {
     // Items ease up to full size over the first slice of the fall so they
     // don't pop into existence at the spawn node.
     const grow = Math.min(1, item.t * 6)
-    const r = itemR * (0.75 + grow * 0.25)
-    const { glow } = COLOR_HEX[item.color]
+    const isBomb = item.kind === 'bomb'
+    const isGolden = item.kind === 'golden'
+    const r = itemR * (0.75 + grow * 0.25) * (isGolden ? 1.12 : 1)
+    const glow = itemGlow(item)
 
-    // Aura
+    // Aura. A bomb PULSES — a steady glow reads as scenery, and the one thing a
+    // bomb must never do is fade into the background.
     ctx.save()
     ctx.globalCompositeOperation = 'lighter'
     const gs = glowSprite(glow)
-    const d = r * 5.2
-    ctx.globalAlpha = 0.75
+    const pulse = isBomb ? 0.72 + Math.sin(game.clock * 9 + item.id) * 0.28 : 1
+    const d = r * (isBomb ? 6.0 : 5.2) * pulse
+    ctx.globalAlpha = (isGolden ? 0.95 : 0.75) * pulse
     ctx.drawImage(gs, px - d / 2, py - d / 2, d, d)
     ctx.restore()
 
     // Body (override sprite if the player dropped one in, else procedural)
-    const override = artImage(`item-${theme}-${item.color}` as const)
-    const sprite = override ?? itemSprite(theme, item.color)
+    const override = isBomb || isGolden
+      ? null
+      : artImage(`item-${theme}-${item.color}` as const)
+    const sprite = isBomb
+      ? bombSprite()
+      : isGolden
+        ? goldenSprite(theme, item.color)
+        : override ?? itemSprite(theme, item.color)
     const bodyD = r * (override ? 2.4 : 3.0)
 
     ctx.save()
     ctx.translate(px, py)
-    ctx.rotate(Math.sin(item.spin) * 0.18)
+    // A bomb SPINS rather than bobbing — a different motion, so it separates from
+    // the candy even in peripheral vision.
+    ctx.rotate(isBomb ? item.spin * 1.4 : Math.sin(item.spin) * 0.18)
     ctx.drawImage(sprite, -bodyD / 2, -bodyD / 2, bodyD, bodyD)
     ctx.restore()
 
@@ -485,6 +603,18 @@ const drawItems = (ctx: CanvasRenderingContext2D): void => {
     const td = r * 3.4
     ctx.drawImage(gs, px - td / 2, py - td / 2 - r * 1.1, td, td)
     ctx.restore()
+
+    // A bomb marks the lane it is going to land in, all the way down. You cannot
+    // ask a player to get OUT of the way and then hide where the way is.
+    if (isBomb) {
+      const laneCX = x + laneX(item.targetLane) * w
+      ctx.save()
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalAlpha = 0.18 + Math.sin(game.clock * 9 + item.id) * 0.1
+      ctx.fillStyle = '#ff2d55'
+      ctx.fillRect(laneCX - (w / LANE_COUNT) * 0.34, py, (w / LANE_COUNT) * 0.68, layout.cubeCY - py)
+      ctx.restore()
+    }
   }
 }
 
@@ -962,6 +1092,62 @@ const drawErrorGlow = (ctx: CanvasRenderingContext2D): void => {
   ctx.restore()
 }
 
+/**
+ * Level-start preview: the first few items, shown in their lanes before anything
+ * moves.
+ *
+ * On the heavy cross-lane levels the opening candy could feel like a gotcha
+ * before the player had learned to read an arc. This lets them pick a lane
+ * *before* the board comes alive — it converts a reaction into a decision, which
+ * is the whole difference between "unfair" and "hard".
+ *
+ * It draws the actual spawn queue, not a guess: the spawner CONSUMES this list,
+ * so the preview cannot lie about what is coming.
+ */
+const drawPreview = (ctx: CanvasRenderingContext2D): void => {
+  if (!isPreviewing()) return
+  const items = game.preview.slice(0, PREVIEW_COUNT)
+  if (items.length === 0) return
+
+  const { x, y, w, h, unit, itemR } = layout
+  const theme = game.level.theme
+
+  ctx.save()
+  items.forEach((p, i) => {
+    // Stagger them down the lane in the order they will arrive, so the queue
+    // reads as a queue rather than as three things happening at once.
+    const px = x + laneX(p.lane) * w
+    const py = y + h * (0.08 + i * 0.075)
+    const fade = 1 - i * 0.22
+    const bob = Math.sin(game.clock * 3 + i) * unit * 0.006
+
+    const glow = itemGlow(p)
+    const r = itemR * 0.8
+
+    ctx.globalCompositeOperation = 'lighter'
+    const gs = glowSprite(glow)
+    const d = r * 4.4
+    ctx.globalAlpha = 0.5 * fade
+    ctx.drawImage(gs, px - d / 2, py + bob - d / 2, d, d)
+
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.globalAlpha = 0.85 * fade
+    const sprite = p.kind === 'bomb' ? bombSprite() : itemSprite(theme, p.color)
+    const bd = r * 2.6
+    ctx.drawImage(sprite, px - bd / 2, py + bob - bd / 2, bd, bd)
+
+    // "1st, 2nd, 3rd" — without the order, three items in three lanes is a
+    // puzzle rather than a plan.
+    ctx.globalAlpha = 0.55 * fade
+    ctx.font = `900 ${unit * 0.028}px "Angry", system-ui, sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#eaf6ff'
+    ctx.fillText(String(i + 1), px, py + bob + r * 2.0)
+  })
+  ctx.restore()
+}
+
 /** One frame. `ctx` is expected to be pre-scaled to DPR by the caller. */
 export const drawScene = (ctx: CanvasRenderingContext2D): void => {
   const t = game.clock
@@ -971,6 +1157,7 @@ export const drawScene = (ctx: CanvasRenderingContext2D): void => {
   drawBorders(ctx, t)
   drawLanes(ctx)
   drawItems(ctx)
+  drawPreview(ctx)
   drawCube(ctx)
   drawParticles(ctx)
   // The spotlight sits UNDER the float texts (so praise still reads over it) but

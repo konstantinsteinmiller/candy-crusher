@@ -42,7 +42,8 @@ export default {
     'excellent': 'ممتاز!',
     'soClose': 'كدت تنجح!',
     'comboSaved': 'تم إنقاذ التتابع!',
-    'shielded': 'محميّ!'
+    'shielded': 'محميّ!',
+    'boom': 'بووم!'
   },
   'tutorial': {
     'catchThis': 'التقط هذه',
@@ -54,6 +55,13 @@ export default {
     'badge': 'يومي',
     'oneShot': 'محاولة واحدة يوميًا — عد غدًا',
     'comeBack': 'التحدي التالي بعد {t}'
+  },
+  'endless': {
+    'title': 'لا نهائي',
+    'badge': 'لا نهائي',
+    'survived': 'الصمود',
+    'newRecord': 'رقم قياسي جديد!',
+    'runOver': 'انتهت الجولة'
   },
   'boosters': {
     'title': 'المعززات',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'شاهد وتابع',
     'retry': 'إعادة المحاولة',
     'home': 'الرئيسية',
-    'next': 'المستوى التالي'
+    'next': 'المستوى التالي',
+    'doubleCoins': '2× عملات',
+    'doubled': 'تضاعفت العملات!',
+    'missionsDone': '{n} مهمة جاهزة',
+    'achievementsDue': '{n} جائزة جاهزة'
   },
   'ads': {
     'watch': 'مشاهدة',

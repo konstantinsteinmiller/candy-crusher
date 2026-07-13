@@ -73,6 +73,6 @@ pnpm build:itch           pnpm build:glitch         pnpm build:yandex
 ## Test
 
 ```sh
-pnpm test          # 320 unit tests
+pnpm test          # 348 unit tests
 pnpm type-check
 ```

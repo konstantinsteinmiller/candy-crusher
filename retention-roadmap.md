@@ -4,10 +4,15 @@
 metric it moves and why, and a concrete implementation against the code that
 exists today.
 
-**Items 1-8 are shipped (✅).** The game now also has a level-select grid with
-star-gated reward chests, six cube skins, an interactive first-play tutorial,
-near-miss feedback, three pre-level boosters (coin *or* rewarded ad), a Daily
-Challenge, and combo insurance. Items 9-18 remain.
+**16 of 18 are shipped (✅) — everything except 9 and 12.** The game now has a
+level-select grid with star-gated reward chests, six cube skins, an interactive
+first-play tutorial, near-miss feedback, three pre-level boosters (coin *or*
+rewarded ad), a Daily Challenge, combo insurance, a meta panel on the result
+screen, combo-driven music tempo, bombs, golden candy, an Endless mode, an 8-hour
+offline chest, a level-start preview, and a post-clear 2× coins rewarded button.
+
+**Still open:** #9 (score leaderboard — needs the platform `postScore` calls) and
+#12 (mobile haptics — needs an Options toggle to sit behind).
 
 ---
 
@@ -108,30 +113,31 @@ counts: it protects the streak, not the level.
 
 ---
 
-## Remaining (9-18)
+## Tier 2 (cont.) — result-screen meta and game feel
 
-### 9. Score-based leaderboard
+### 9. Score-based leaderboard — ⬜ OPEN
 **Moves:** competition, return rate.
 **How:** `bestScore` is already persisted, and `gamesPlayedTotal` /
 `maxStageReached` are already exported from `useCandyProgress` for the GamePix
 plugin. Wire `postScore` on the platforms that offer it (GamePix, CrazyGames,
 Playgama) at the level-clear checkpoint in `CandyScene`'s phase watcher.
 
-### 10. Surface the meta during the result screen
-**Moves:** conversion into the meta loop.
-The chest, missions, battle pass and achievements live only on the idle overlay —
-which players blow straight past by tapping Next. Most never discover them.
-**How:** On the Level Complete panel, show a battle-pass XP bar filling and a
-"+1 mission complete" toast. If an achievement just completed, show its badge with
-a claim button right there.
+### 10. ~~Surface the meta during the result screen~~ — ✅ SHIPPED
+`ResultMetaPanel`, on the Level Complete screen directly above the Next button:
+a Battle Pass XP rail that fills toward the next tier, plus a pill for each of
+"*n* missions ready" and "*n* awards ready" whenever something is actually
+claimable. The pills are suppressed when there is nothing to claim, so the panel
+never nags — it only ever reports real, waiting rewards.
 
-### 11. Escalating audio intensity
-**Moves:** game feel.
-**How:** `setMusicRate()` already exists in `useSound` (the old runner drove it
-per-frame). Feed it from the combo: `1.0 → 1.12×` as the combo climbs, snapping
-back on a miss. A rising layer of tension for one line of code.
+### 11. ~~Escalating audio intensity~~ — ✅ SHIPPED
+The music tempo rides the combo: `1 + min(1, combo / 15) × 0.12`, so the track
+tightens from 1.0× to a capped **1.12×** across a 15-catch streak and snaps back
+to 1.0× the instant the streak drops (or the run ends). It rises gently and falls
+fast on purpose — the climb should feel earned, and the drop should land on the
+same frame as the miss that caused it. The band stays narrow deliberately: past
+~1.12× the track stops reading as tension and starts reading as a fault.
 
-### 12. Haptics on mobile
+### 12. Haptics on mobile — ⬜ OPEN
 **Moves:** game feel, perceived responsiveness.
 **How:** `navigator.vibrate(8)` on catch, `vibrate([12, 40, 12])` on miss. Gate
 behind a new Options toggle (persist as `candy_haptics` in the blob) — some
@@ -141,44 +147,73 @@ players hate it, and an un-toggleable buzz is a 1-star review.
 
 ## Tier 3 — Depth and variety
 
-### 13. Hazard / bomb items
-**Moves:** average playtime, skill ceiling.
-Today every item is catchable; the only decision is *which colour*. A bomb you
-must NOT catch (rotate any other colour up) adds a second decision axis.
-**How:** Add `hazardChance` to `LevelDef`; spawn a `color: 'bomb'` item. In
-`onCatch`, a bomb hit on any facet = miss. Introduce at level 12+.
+### 13. ~~Hazard / bomb items~~ — ✅ SHIPPED
+An `ItemKind` of `'bomb'` (not a `color`, so it can never satisfy a quota), from
+**level 12** at a 10% → 20% hazard rate. It **inverts the read**: standing in its
+lane is the mistake, and no facet saves you. Dodging one pays a small score bonus
+and *keeps* the combo — a mechanic whose only feedback is "nothing bad happened"
+teaches nothing about playing it well, and breaking the streak for good play
+would just teach players to stop dodging. Neither the near-miss nor the
+combo-shield mercy forgives a bomb hit: streak insurance covers a fumbled catch,
+not walking into a bomb.
 
-### 14. Multi-catch / golden candy
-**Moves:** score variance, excitement.
-**How:** A rare golden item worth 3 quota ticks and a fat particle burst. Add a
-`golden: boolean` to `Item`, roll it in `spawnItem` at ~4%.
+Bombs **never drift lanes** (`targetLane === lane`, pinned by a test on L24, the
+level with both the heaviest cross-lane and hazard pressure). A bomb that changes
+lanes mid-fall is a trap, not a decision. It reads as a dark spiked mine with a
+hot core, a pulsing red aura, and a red danger column marking its lane all the
+way down to the floor.
 
-### 15. Speed-run / endless mode
-**Moves:** average playtime for engaged players.
-**How:** The procedural generator is already unbounded and deterministic. An
-endless mode is: don't stop at the quota, ramp `fallMs` continuously, track
-survival time. Reuse `bestScore`-style persistence under `candy_best_endless`.
+### 14. ~~Multi-catch / golden candy~~ — ✅ SHIPPED
+A golden item worth **3 quota ticks and 3× the score** (`GOLDEN_VALUE`), rolled at
+6% from **level 3** — deliberately long before bombs arrive at 12, because a new
+mechanic should reward before it punishes. It carries a real colour, so it still
+has to be *read*; it is a fat bonus, not a free one. `inFlight()` counts it as
+three so the spawner can't over-commit a quota it has already promised.
 
-### 16. Offline / idle chest earnings
-**Moves:** Day-1 return rate.
-**How:** `TreasureChest` already has a timed-refill mechanic. Extend it to accrue
-while the game is closed, using the persisted timestamp, capped at ~8 hours. The
-"your chest is full" pull is one of the most reliable return hooks there is.
+### 15. ~~Speed-run / endless mode~~ — ✅ SHIPPED
+`useEndless` + an Endless button on the idle overlay. No quota, so it can never be
+cleared — it ends only when the misses do. `fallMs` ramps continuously with
+survival time (`0.994^sec`) toward the readable floor and never past it: an
+unreadable endless mode is a broken one. The result screen swaps the quota rail
+for **score + survival clock**, and the personal best banks to `candy_best_endless`
+ranked on **score, not time** — ranking on time would reward standing still and
+dodging, which is the opposite of the game. Endless writes no stars and never
+moves the campaign frontier.
 
-### 17. Level-start colour preview
-**Moves:** perceived fairness on the heavy cross-lane levels.
-On L11/L17/L22 most candy curves out of its spawn lane, and the first one can
-feel like a gotcha before the player has learned to read the arc.
-**How:** Show the first 3 items' colours as a small queue at the top of the
-playfield for 1.5s before the first spawn (`begin()` already grants a −450ms
-grace window — widen it and render the preview there).
+### 16. ~~Offline / idle chest earnings~~ — ✅ SHIPPED
+The chest now keeps filling while the game is **closed**, for up to **8 hours**:
+25 → 100 → 250 coins at 3min / 10min / 1h, then +50/hour to a **600-coin cap**. A
+capped chest pulses, because money sitting on the table should be impossible to
+walk past. Eight hours and not twenty-four, so the optimal play is to come back
+*tomorrow morning* — not to skip a week.
 
-### 18. Post-clear "2× coins" rewarded placement
-**Moves:** rewarded impressions (revenue), coin velocity.
-**How:** A **2× COINS** button on the Level Complete panel next to Next. It is the
-highest-intent moment in the whole session. `showRewardedAd()` and
-`isRewardedReady` are already wired — this is a button and ~15 lines, gated on
-readiness exactly like the continue button in `LevelFailedModal`.
+The trap here, and the one bug this feature shipped: a player who has never
+collected has no timestamp, and reading that as epoch made a **brand-new player's
+first chest fully capped at 600 coins** — the largest offline payout in the game,
+for never having played. A fresh player is now seeded just past the small-reward
+line instead: the chest is waiting on their first session (a cheap early taste of
+the meta loop, which is the entire reason it sits on the idle overlay) but it pays
+25, not 600.
+
+### 17. ~~Level-start colour preview~~ — ✅ SHIPPED
+The first **3** items — kind, colour and lane — are shown as a queue above the
+playfield for a **1.6s** grace window before anything spawns, with the board held
+completely still so it can actually be read.
+
+The spawner **consumes** the queue it showed rather than re-rolling. A preview
+that can diverge from what falls is worse than no preview: it teaches the player
+to distrust the one thing trying to help them.
+
+### 18. ~~Post-clear "2× coins" rewarded placement~~ — ✅ SHIPPED
+A **2× COINS** button on the Level Complete panel — the highest-intent moment in
+the session, since the player is looking at a number they just earned and being
+offered double it. Gated on `isRewardedReady`, so it is **hidden rather than
+disabled** when no ad can fill: a tappable reward that silently does nothing
+spends the player's trust at the exact moment they chose to engage.
+
+The modal emits; only the scene pays, and only after the ad *reports success* —
+and it pays the **second half only**, since the first was banked at clear time.
+Once taken it says so rather than vanishing, which would just look like a glitch.
 
 ---
 

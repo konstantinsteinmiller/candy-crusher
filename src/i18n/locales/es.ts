@@ -42,7 +42,8 @@ export default {
     'excellent': '¡EXCELENTE!',
     'soClose': '¡CASI!',
     'comboSaved': '¡COMBO SALVADO!',
-    'shielded': '¡PROTEGIDO!'
+    'shielded': '¡PROTEGIDO!',
+    'boom': '¡PUM!'
   },
   'tutorial': {
     'catchThis': 'Atrapa este',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Diario',
     'oneShot': 'Un intento al día: vuelve mañana',
     'comeBack': 'Próximo reto en {t}'
+  },
+  'endless': {
+    'title': 'Infinito',
+    'badge': 'Infinito',
+    'survived': 'Sobreviviste',
+    'newRecord': '¡NUEVO RÉCORD!',
+    'runOver': 'PARTIDA TERMINADA'
   },
   'boosters': {
     'title': 'Mejoras',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Ver y continuar',
     'retry': 'Reintentar',
     'home': 'Inicio',
-    'next': 'Siguiente nivel'
+    'next': 'Siguiente nivel',
+    'doubleCoins': '2× Monedas',
+    'doubled': '¡Monedas duplicadas!',
+    'missionsDone': '{n} misión lista',
+    'achievementsDue': '{n} premio listo'
   },
   'ads': {
     'watch': 'Ver',

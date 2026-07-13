@@ -42,7 +42,8 @@ export default {
     'excellent': 'ТАМАША!',
     'soClose': 'АЗ ҚАЛДЫ!',
     'comboSaved': 'КОМБО САҚТАЛДЫ!',
-    'shielded': 'ҚОРҒАЛДЫ!'
+    'shielded': 'ҚОРҒАЛДЫ!',
+    'boom': 'БУМ!'
   },
   'tutorial': {
     'catchThis': 'Мынаны іліңіз',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Күнделікті',
     'oneShot': 'Күніне бір талпыныс — ертең қайта келіңіз',
     'comeBack': 'Келесі сынақ {t} кейін'
+  },
+  'endless': {
+    'title': 'Шексіз',
+    'badge': 'Шексіз',
+    'survived': 'Аман қалды',
+    'newRecord': 'ЖАҢА РЕКОРД!',
+    'runOver': 'ОЙЫН БІТТІ'
   },
   'boosters': {
     'title': 'Күшейткіштер',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Көру және жалғастыру',
     'retry': 'Қайталау',
     'home': 'Басты бет',
-    'next': 'Келесі деңгей'
+    'next': 'Келесі деңгей',
+    'doubleCoins': '2× Тиын',
+    'doubled': 'Тиындар екі есе!',
+    'missionsDone': '{n} тапсырма дайын',
+    'achievementsDue': '{n} марапат дайын'
   },
   'ads': {
     'watch': 'Көру',

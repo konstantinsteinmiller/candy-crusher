@@ -42,7 +42,8 @@ export default {
     'excellent': '完美！',
     'soClose': '就差一点！',
     'comboSaved': '连击保住了！',
-    'shielded': '已抵挡！'
+    'shielded': '已抵挡！',
+    'boom': '轰！'
   },
   'tutorial': {
     'catchThis': '接住这颗',
@@ -54,6 +55,13 @@ export default {
     'badge': '每日',
     'oneShot': '每天一次机会 —— 明天再来',
     'comeBack': '下次挑战还有 {t}'
+  },
+  'endless': {
+    'title': '无尽模式',
+    'badge': '无尽',
+    'survived': '存活',
+    'newRecord': '新纪录！',
+    'runOver': '本局结束'
   },
   'boosters': {
     'title': '强化道具',
@@ -98,7 +106,11 @@ export default {
     'continueAd': '观看并继续',
     'retry': '重试',
     'home': '主页',
-    'next': '下一关'
+    'next': '下一关',
+    'doubleCoins': '2× 金币',
+    'doubled': '金币翻倍！',
+    'missionsDone': '{n} 个任务可领',
+    'achievementsDue': '{n} 个成就可领'
   },
   'ads': {
     'watch': '观看',

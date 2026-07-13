@@ -42,7 +42,8 @@ export default {
     'excellent': 'AJOYIB!',
     'soClose': 'OZGINA QOLDI!',
     'comboSaved': 'KOMBO SAQLANDI!',
-    'shielded': 'HIMOYALANDI!'
+    'shielded': 'HIMOYALANDI!',
+    'boom': 'BUM!'
   },
   'tutorial': {
     'catchThis': 'Shuni ushlang',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Kunlik',
     'oneShot': 'Kuniga bitta urinish — ertaga qayting',
     'comeBack': 'Keyingi sinov {t} dan keyin'
+  },
+  'endless': {
+    'title': 'Cheksiz',
+    'badge': 'Cheksiz',
+    'survived': 'Omon qoldi',
+    'newRecord': 'YANGI REKORD!',
+    'runOver': 'OYIN TUGADI'
   },
   'boosters': {
     'title': 'Kuchaytirgichlar',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Ko‘rish va davom etish',
     'retry': 'Qayta urinish',
     'home': 'Bosh sahifa',
-    'next': 'Keyingi daraja'
+    'next': 'Keyingi daraja',
+    'doubleCoins': '2× Tanga',
+    'doubled': 'Tangalar ikki barobar!',
+    'missionsDone': '{n} topshiriq tayyor',
+    'achievementsDue': '{n} mukofot tayyor'
   },
   'ads': {
     'watch': 'Koʻrish',

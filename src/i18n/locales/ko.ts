@@ -42,7 +42,8 @@ export default {
     'excellent': '완벽해요!',
     'soClose': '아깝다!',
     'comboSaved': '콤보 유지!',
-    'shielded': '보호됨!'
+    'shielded': '보호됨!',
+    'boom': '펑!'
   },
   'tutorial': {
     'catchThis': '이걸 받으세요',
@@ -54,6 +55,13 @@ export default {
     'badge': '일일',
     'oneShot': '하루 한 번 — 내일 다시 오세요',
     'comeBack': '다음 도전까지 {t}'
+  },
+  'endless': {
+    'title': '엔드리스',
+    'badge': '엔드리스',
+    'survived': '생존',
+    'newRecord': '신기록!',
+    'runOver': '런 종료'
   },
   'boosters': {
     'title': '부스터',
@@ -98,7 +106,11 @@ export default {
     'continueAd': '시청하고 계속하기',
     'retry': '다시 하기',
     'home': '홈',
-    'next': '다음 레벨'
+    'next': '다음 레벨',
+    'doubleCoins': '2× 코인',
+    'doubled': '코인 2배!',
+    'missionsDone': '미션 {n}개 완료',
+    'achievementsDue': '보상 {n}개 대기'
   },
   'ads': {
     'watch': '시청',

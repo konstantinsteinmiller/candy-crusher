@@ -42,7 +42,8 @@ export default {
     'excellent': 'DOSKONALE!',
     'soClose': 'BLISKO!',
     'comboSaved': 'COMBO URATOWANE!',
-    'shielded': 'OSŁONIĘTE!'
+    'shielded': 'OSŁONIĘTE!',
+    'boom': 'BUM!'
   },
   'tutorial': {
     'catchThis': 'Złap ten',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Codzienne',
     'oneShot': 'Jedna próba dziennie — wróć jutro',
     'comeBack': 'Następne wyzwanie za {t}'
+  },
+  'endless': {
+    'title': 'Bez końca',
+    'badge': 'Bez końca',
+    'survived': 'Przetrwano',
+    'newRecord': 'NOWY REKORD!',
+    'runOver': 'KONIEC GRY'
   },
   'boosters': {
     'title': 'Wzmocnienia',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Obejrzyj i kontynuuj',
     'retry': 'Spróbuj ponownie',
     'home': 'Start',
-    'next': 'Następny poziom'
+    'next': 'Następny poziom',
+    'doubleCoins': '2× Monety',
+    'doubled': 'Monety podwojone!',
+    'missionsDone': '{n} misja gotowa',
+    'achievementsDue': '{n} nagroda gotowa'
   },
   'ads': {
     'watch': 'Obejrzyj',

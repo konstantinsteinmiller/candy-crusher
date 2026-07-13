@@ -45,7 +45,8 @@ export default {
     'excellent': 'EXCELLENT!',
     'soClose': 'SO CLOSE!',
     'comboSaved': 'COMBO SAVED!',
-    'shielded': 'SHIELDED!'
+    'shielded': 'SHIELDED!',
+    'boom': 'BOOM!'
   },
   'tutorial': {
     'catchThis': 'Catch this one',
@@ -57,6 +58,13 @@ export default {
     'badge': 'Daily',
     'oneShot': 'One attempt per day — come back tomorrow',
     'comeBack': 'Next challenge in {t}'
+  },
+  'endless': {
+    'title': 'Endless',
+    'badge': 'Endless',
+    'survived': 'Survived',
+    'newRecord': 'NEW RECORD!',
+    'runOver': 'RUN OVER'
   },
   'boosters': {
     'title': 'Boosters',
@@ -101,7 +109,11 @@ export default {
     'continueAd': 'Watch & Continue',
     'retry': 'Retry',
     'home': 'Home',
-    'next': 'Next Level'
+    'next': 'Next Level',
+    'doubleCoins': '2× Coins',
+    'doubled': 'Coins doubled!',
+    'missionsDone': '{n} mission ready',
+    'achievementsDue': '{n} award ready'
   },
   'ads': {
     'watch': 'Watch',
@@ -116,21 +128,66 @@ export default {
     'claimed': 'Claimed',
     'progress': '{c} / {t}',
     'items': {
-      'catches100': { 'name': 'Sweet Tooth', 'desc': 'Catch 100 candies in total.' },
-      'catches500': { 'name': 'Candy Hoarder', 'desc': 'Catch 500 candies in total.' },
-      'catches2k': { 'name': 'Sugar Rush', 'desc': 'Catch 2,000 candies in total.' },
-      'catches10k': { 'name': 'Candy Crusher', 'desc': 'Catch 10,000 candies in total.' },
-      'level5': { 'name': 'Getting Started', 'desc': 'Reach level 5.' },
-      'level11': { 'name': 'Prism Master', 'desc': 'Reach level 11.' },
-      'level24': { 'name': 'Neon Legend', 'desc': 'Reach level 24.' },
-      'clears25': { 'name': 'Clearing House', 'desc': 'Clear 25 levels in total.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Clear 100 levels in total.' },
-      'perfect1': { 'name': 'Spotless', 'desc': 'Clear a level without a single miss.' },
-      'perfect10': { 'name': 'Precision', 'desc': 'Clear 10 levels flawlessly.' },
-      'perfect30': { 'name': 'Untouchable', 'desc': 'Clear 30 levels flawlessly.' },
-      'combo15': { 'name': 'On a Roll', 'desc': 'Reach a 15-catch combo.' },
-      'combo30': { 'name': 'Unstoppable', 'desc': 'Reach a 30-catch combo.' },
-      'coins5k': { 'name': 'Coin Collector', 'desc': 'Earn 5,000 coins in total.' }
+      'catches100': {
+        'name': 'Sweet Tooth',
+        'desc': 'Catch 100 candies in total.'
+      },
+      'catches500': {
+        'name': 'Candy Hoarder',
+        'desc': 'Catch 500 candies in total.'
+      },
+      'catches2k': {
+        'name': 'Sugar Rush',
+        'desc': 'Catch 2,000 candies in total.'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'Catch 10,000 candies in total.'
+      },
+      'level5': {
+        'name': 'Getting Started',
+        'desc': 'Reach level 5.'
+      },
+      'level11': {
+        'name': 'Prism Master',
+        'desc': 'Reach level 11.'
+      },
+      'level24': {
+        'name': 'Neon Legend',
+        'desc': 'Reach level 24.'
+      },
+      'clears25': {
+        'name': 'Clearing House',
+        'desc': 'Clear 25 levels in total.'
+      },
+      'clears100': {
+        'name': 'Centurion',
+        'desc': 'Clear 100 levels in total.'
+      },
+      'perfect1': {
+        'name': 'Spotless',
+        'desc': 'Clear a level without a single miss.'
+      },
+      'perfect10': {
+        'name': 'Precision',
+        'desc': 'Clear 10 levels flawlessly.'
+      },
+      'perfect30': {
+        'name': 'Untouchable',
+        'desc': 'Clear 30 levels flawlessly.'
+      },
+      'combo15': {
+        'name': 'On a Roll',
+        'desc': 'Reach a 15-catch combo.'
+      },
+      'combo30': {
+        'name': 'Unstoppable',
+        'desc': 'Reach a 30-catch combo.'
+      },
+      'coins5k': {
+        'name': 'Coin Collector',
+        'desc': 'Earn 5,000 coins in total.'
+      }
     }
   },
   'missions': {
@@ -189,7 +246,7 @@ export default {
     }
   },
   'adsBlocked': {
-    'title': "Couldn't show ad",
+    'title': 'Couldn\'t show ad',
     'body': 'We tried to show you a video so you could earn your reward, but something on your browser is blocking ads.',
     'allowPrefix': 'Please allow ads on',
     'allowSuffix': '(or pause your ad-blocker for this game) and try again.',

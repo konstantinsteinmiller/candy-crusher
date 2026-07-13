@@ -33,6 +33,25 @@ const setupLevel = async (levelId = 1) => {
   return g
 }
 
+/**
+ * A level with the first-play tutorial armed.
+ *
+ * The arm MUST happen before `begin()` — that is the order production uses
+ * (`CandyScene.launch`), and it matters: `begin()` seeds the preview queue, and
+ * the constraint that the beginner's first candy demands BOTH a move and a turn
+ * is applied when that candy is ROLLED, not when it spawns.
+ */
+const setupTutorial = async (levelId = 1) => {
+  const g = await loadGame()
+  g.resetForLevel(levelId)
+  g.game.facets = ['pink', 'green', 'blue', 'yellow']
+  g.game.rot = 0            // pink is up
+  g.game.cubeLane = 1
+  g.armTutorial()
+  g.begin()
+  return g
+}
+
 const drop = (
   g: Awaited<ReturnType<typeof loadGame>>,
   color: 'green' | 'pink' | 'blue' | 'yellow',
@@ -355,8 +374,7 @@ describe('daily challenge', () => {
 
 describe('first-play tutorial', () => {
   it('holds the candy in mid-air until BOTH axes are solved', async () => {
-    const g = await setupLevel()
-    g.armTutorial()
+    const g = await setupTutorial()
     g.game.cubeLane = 0
 
     // A yellow candy bearing down on lane 2, frozen past the hold point.
@@ -386,8 +404,7 @@ describe('first-play tutorial', () => {
   })
 
   it('freezes the WHOLE board, so a player who reads the card cannot fail', async () => {
-    const g = await setupLevel(1)
-    g.armTutorial()
+    const g = await setupTutorial(1)
 
     // Play the level for a full 30 seconds without touching a single control —
     // a brand-new player stopping to actually read the coach card.
@@ -404,8 +421,7 @@ describe('first-play tutorial', () => {
   })
 
   it('resumes the whole board — spawns included — once the player solves it', async () => {
-    const g = await setupLevel(1)
-    g.armTutorial()
+    const g = await setupTutorial(1)
     for (let i = 0; i < 10 * 60; i++) g.step(1000 / 60)   // let it freeze
 
     const held = g.game.items.find((i) => !i.dead)!
@@ -435,7 +451,7 @@ describe('first-play tutorial', () => {
       const g = await loadGame()
       g.resetForLevel(1)
       g.armTutorial()
-      g.begin()
+      g.begin()   // arm BEFORE begin: begin() seeds the preview the roll constrains
 
       // Let the first candy spawn and reach the hold point.
       for (let i = 0; i < 10 * 60; i++) g.step(1000 / 60)

@@ -42,7 +42,8 @@ export default {
     'excellent': 'UITSTEKEND!',
     'soClose': 'BIJNA!',
     'comboSaved': 'COMBO GERED!',
-    'shielded': 'BESCHERMD!'
+    'shielded': 'BESCHERMD!',
+    'boom': 'BOEM!'
   },
   'tutorial': {
     'catchThis': 'Vang deze',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Dagelijks',
     'oneShot': 'Eén poging per dag — kom morgen terug',
     'comeBack': 'Volgende uitdaging over {t}'
+  },
+  'endless': {
+    'title': 'Eindeloos',
+    'badge': 'Eindeloos',
+    'survived': 'Overleefd',
+    'newRecord': 'NIEUW RECORD!',
+    'runOver': 'RONDE VOORBIJ'
   },
   'boosters': {
     'title': 'Boosters',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Bekijken en doorgaan',
     'retry': 'Opnieuw',
     'home': 'Home',
-    'next': 'Volgend level'
+    'next': 'Volgend level',
+    'doubleCoins': '2× Munten',
+    'doubled': 'Munten verdubbeld!',
+    'missionsDone': '{n} missie klaar',
+    'achievementsDue': '{n} beloning klaar'
   },
   'ads': {
     'watch': 'Bekijk',

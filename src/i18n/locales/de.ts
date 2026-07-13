@@ -42,7 +42,8 @@ export default {
     'excellent': 'AUSGEZEICHNET!',
     'soClose': 'FAST!',
     'comboSaved': 'COMBO GERETTET!',
-    'shielded': 'GESCHÜTZT!'
+    'shielded': 'GESCHÜTZT!',
+    'boom': 'BUMM!'
   },
   'tutorial': {
     'catchThis': 'Fang dieses hier',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Täglich',
     'oneShot': 'Ein Versuch pro Tag — komm morgen wieder',
     'comeBack': 'Nächste Herausforderung in {t}'
+  },
+  'endless': {
+    'title': 'Endlos',
+    'badge': 'Endlos',
+    'survived': 'Überlebt',
+    'newRecord': 'NEUER REKORD!',
+    'runOver': 'LAUF VORBEI'
   },
   'boosters': {
     'title': 'Booster',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Ansehen & weiter',
     'retry': 'Nochmal',
     'home': 'Start',
-    'next': 'Nächstes Level'
+    'next': 'Nächstes Level',
+    'doubleCoins': '2× Münzen',
+    'doubled': 'Münzen verdoppelt!',
+    'missionsDone': '{n} Mission bereit',
+    'achievementsDue': '{n} Auszeichnung bereit'
   },
   'ads': {
     'watch': 'Ansehen',

@@ -75,6 +75,24 @@ export interface LevelDef {
   crossLaneChance: number
   /** Misses allowed before the level fails. */
   maxMisses: number
+
+  /**
+   * Chance (0..1) an item spawns as a BOMB instead of candy.
+   *
+   * A bomb inverts the whole read: you must NOT be in its lane when it lands.
+   * Every other item asks "get here"; a bomb asks "be anywhere else", which is
+   * what turns a lane change from a chore into a decision.
+   */
+  hazardChance?: number
+
+  /** Chance (0..1) an item spawns GOLDEN — worth three quota ticks. */
+  goldenChance?: number
+
+  /**
+   * Endless mode: the quota is never satisfiable, the pace ramps continuously,
+   * and the run ends only when the miss budget does. Survival is the score.
+   */
+  endless?: boolean
 }
 
 /** Total items the player must catch to clear a level. */
@@ -154,26 +172,33 @@ const LEVELS: readonly LevelDef[] = [
   { id: 11, theme: 'fruit', quotas: { pink: 1, green: 2, blue: 3, yellow: 4 }, fallMs: 2350, spawnIntervalMs: 1550, spawnJitterMs: 200, crossLaneChance: 0.55, maxMisses: 4 },
 
   // ── Four colours, escalating ──
-  { id: 12, theme: 'bakery', quotas: { green: 3, pink: 3, blue: 3, yellow: 2 }, fallMs: 2180, spawnIntervalMs: 1420, spawnJitterMs: 200, crossLaneChance: 0.3, maxMisses: 4 },
-  { id: 13, theme: 'bakery', quotas: { green: 4, pink: 3, blue: 3, yellow: 3 }, fallMs: 2120, spawnIntervalMs: 1380, spawnJitterMs: 200, crossLaneChance: 0.35, maxMisses: 3 },
-  { id: 14, theme: 'fruit', quotas: { green: 4, pink: 4, blue: 3, yellow: 3 }, fallMs: 2060, spawnIntervalMs: 1340, spawnJitterMs: 220, crossLaneChance: 0.35, maxMisses: 3 },
-  { id: 15, theme: 'fruit', quotas: { green: 4, pink: 4, blue: 4, yellow: 3 }, fallMs: 2000, spawnIntervalMs: 1300, spawnJitterMs: 220, crossLaneChance: 0.4, maxMisses: 3 },
-  { id: 16, theme: 'bakery', quotas: { green: 4, pink: 4, blue: 4, yellow: 3 }, fallMs: 1950, spawnIntervalMs: 1270, spawnJitterMs: 220, crossLaneChance: 0.4, maxMisses: 3 },
+  // Bombs arrive at L12 — the moment the player has four colours under control
+  // and needs a NEW question to answer.
+  { id: 12, theme: 'bakery', quotas: { green: 3, pink: 3, blue: 3, yellow: 2 }, fallMs: 2180, spawnIntervalMs: 1420, spawnJitterMs: 200, crossLaneChance: 0.3, maxMisses: 4, hazardChance: 0.10 },
+  { id: 13, theme: 'bakery', quotas: { green: 4, pink: 3, blue: 3, yellow: 3 }, fallMs: 2120, spawnIntervalMs: 1380, spawnJitterMs: 200, crossLaneChance: 0.35, maxMisses: 3, hazardChance: 0.12 },
+  { id: 14, theme: 'fruit', quotas: { green: 4, pink: 4, blue: 3, yellow: 3 }, fallMs: 2060, spawnIntervalMs: 1340, spawnJitterMs: 220, crossLaneChance: 0.35, maxMisses: 3, hazardChance: 0.12 },
+  { id: 15, theme: 'fruit', quotas: { green: 4, pink: 4, blue: 4, yellow: 3 }, fallMs: 2000, spawnIntervalMs: 1300, spawnJitterMs: 220, crossLaneChance: 0.4, maxMisses: 3, hazardChance: 0.14 },
+  { id: 16, theme: 'bakery', quotas: { green: 4, pink: 4, blue: 4, yellow: 3 }, fallMs: 1950, spawnIntervalMs: 1270, spawnJitterMs: 220, crossLaneChance: 0.4, maxMisses: 3, hazardChance: 0.14 },
 
   // ── Heavy cross-lane pressure (these get extra air to stay fair) ──
-  { id: 17, theme: 'bakery', quotas: { green: 4, pink: 4, blue: 4, yellow: 3 }, fallMs: 2020, spawnIntervalMs: 1320, spawnJitterMs: 200, crossLaneChance: 0.6, maxMisses: 3 },
-  { id: 18, theme: 'fruit', quotas: { green: 5, pink: 4, blue: 4, yellow: 4 }, fallMs: 1900, spawnIntervalMs: 1240, spawnJitterMs: 220, crossLaneChance: 0.45, maxMisses: 3 },
+  { id: 17, theme: 'bakery', quotas: { green: 4, pink: 4, blue: 4, yellow: 3 }, fallMs: 2020, spawnIntervalMs: 1320, spawnJitterMs: 200, crossLaneChance: 0.6, maxMisses: 3, hazardChance: 0.12 },
+  { id: 18, theme: 'fruit', quotas: { green: 5, pink: 4, blue: 4, yellow: 4 }, fallMs: 1900, spawnIntervalMs: 1240, spawnJitterMs: 220, crossLaneChance: 0.45, maxMisses: 3, hazardChance: 0.16 },
 
   // ── L19 — "faster patterns than L4" (GDD): L11's colour load, faster ──
-  { id: 19, theme: 'fruit', quotas: { pink: 3, green: 4, blue: 4, yellow: 5 }, fallMs: 1820, spawnIntervalMs: 1190, spawnJitterMs: 200, crossLaneChance: 0.45, maxMisses: 3 },
+  { id: 19, theme: 'fruit', quotas: { pink: 3, green: 4, blue: 4, yellow: 5 }, fallMs: 1820, spawnIntervalMs: 1190, spawnJitterMs: 200, crossLaneChance: 0.45, maxMisses: 3, hazardChance: 0.16 },
 
   // ── Endgame ──
-  { id: 20, theme: 'bakery', quotas: { green: 5, pink: 5, blue: 4, yellow: 4 }, fallMs: 1780, spawnIntervalMs: 1160, spawnJitterMs: 200, crossLaneChance: 0.45, maxMisses: 3 },
-  { id: 21, theme: 'bakery', quotas: { green: 5, pink: 5, blue: 5, yellow: 5 }, fallMs: 1740, spawnIntervalMs: 1130, spawnJitterMs: 180, crossLaneChance: 0.5, maxMisses: 3 },
-  { id: 22, theme: 'fruit', quotas: { green: 5, pink: 6, blue: 5, yellow: 5 }, fallMs: 1800, spawnIntervalMs: 1170, spawnJitterMs: 180, crossLaneChance: 0.65, maxMisses: 3 },
-  { id: 23, theme: 'fruit', quotas: { green: 6, pink: 6, blue: 5, yellow: 5 }, fallMs: 1700, spawnIntervalMs: 1100, spawnJitterMs: 160, crossLaneChance: 0.5, maxMisses: 3 },
-  { id: 24, theme: 'bakery', quotas: { green: 7, pink: 6, blue: 6, yellow: 6 }, fallMs: 1650, spawnIntervalMs: 1070, spawnJitterMs: 160, crossLaneChance: 0.55, maxMisses: 3 }
+  { id: 20, theme: 'bakery', quotas: { green: 5, pink: 5, blue: 4, yellow: 4 }, fallMs: 1780, spawnIntervalMs: 1160, spawnJitterMs: 200, crossLaneChance: 0.45, maxMisses: 3, hazardChance: 0.18 },
+  { id: 21, theme: 'bakery', quotas: { green: 5, pink: 5, blue: 5, yellow: 5 }, fallMs: 1740, spawnIntervalMs: 1130, spawnJitterMs: 180, crossLaneChance: 0.5, maxMisses: 3, hazardChance: 0.18 },
+  { id: 22, theme: 'fruit', quotas: { green: 5, pink: 6, blue: 5, yellow: 5 }, fallMs: 1800, spawnIntervalMs: 1170, spawnJitterMs: 180, crossLaneChance: 0.65, maxMisses: 3, hazardChance: 0.16 },
+  { id: 23, theme: 'fruit', quotas: { green: 6, pink: 6, blue: 5, yellow: 5 }, fallMs: 1700, spawnIntervalMs: 1100, spawnJitterMs: 160, crossLaneChance: 0.5, maxMisses: 3, hazardChance: 0.20 },
+  { id: 24, theme: 'bakery', quotas: { green: 7, pink: 6, blue: 6, yellow: 6 }, fallMs: 1650, spawnIntervalMs: 1070, spawnJitterMs: 160, crossLaneChance: 0.55, maxMisses: 3, hazardChance: 0.20 }
 ] as const
+
+/** Golden candy appears from level 3. A new mechanic's first act should be to
+ *  REWARD you — bombs (which punish) are held back until level 12. */
+export const GOLDEN_FROM_LEVEL = 3
+export const GOLDEN_CHANCE = 0.06
 
 /** Last handcrafted level. Beyond this the generator takes over. */
 export const HANDCRAFTED_COUNT = LEVELS.length
@@ -242,7 +267,10 @@ const generateLevel = (id: number): LevelDef => {
     spawnIntervalMs,
     spawnJitterMs: 160,
     crossLaneChance: Math.min(0.7, 0.4 + past * 0.01),
-    maxMisses: 3
+    maxMisses: 3,
+    // Bombs keep climbing but stop at a quarter of the board: past that they
+    // stop being a hazard you read and start being noise you survive.
+    hazardChance: Math.min(0.25, 0.18 + past * 0.004)
   }
 }
 
@@ -250,8 +278,41 @@ const generateLevel = (id: number): LevelDef => {
  *  beyond. Ids below 1 clamp to level 1. */
 export const getLevel = (id: number): LevelDef => {
   const n = Math.max(1, Math.floor(id))
-  return LEVELS[n - 1] ?? generateLevel(n)
+  const level = LEVELS[n - 1] ?? generateLevel(n)
+  // Golden candy is pure upside, so it turns up long before bombs do — but never
+  // on levels 1–2, which are still teaching the core read.
+  if (level.goldenChance === undefined && n >= GOLDEN_FROM_LEVEL) {
+    return { ...level, goldenChance: GOLDEN_CHANCE }
+  }
+  return level
 }
+
+// ─── Endless mode ───────────────────────────────────────────────────────────
+
+export const ENDLESS_LEVEL_ID = -2
+
+/**
+ * Endless. The quota is set beyond any reachable number, so the level can never
+ * be "cleared" — the run ends when the miss budget does, and survival IS the
+ * score. The pace ramps continuously from a gentle opening (see the engine's
+ * `endlessRamp`), so it starts as a warm-up and finishes as a wall.
+ *
+ * A single miss budget of 3 keeps it tense; a generous one would just make the
+ * early minutes a formality nobody wants to sit through twice.
+ */
+export const getEndlessLevel = (): LevelDef => ({
+  id: ENDLESS_LEVEL_ID,
+  theme: Math.random() < 0.5 ? 'fruit' : 'bakery',
+  quotas: { green: 9999, pink: 9999, blue: 9999, yellow: 9999 },
+  fallMs: 2600,
+  spawnIntervalMs: 1700,
+  spawnJitterMs: 180,
+  crossLaneChance: 0.25,
+  maxMisses: 3,
+  hazardChance: 0.10,
+  goldenChance: 0.06,
+  endless: true
+})
 
 // ─── Daily Challenge ────────────────────────────────────────────────────────
 //

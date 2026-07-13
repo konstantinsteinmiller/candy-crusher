@@ -42,7 +42,8 @@ export default {
     'excellent': 'MÜKEMMEL!',
     'soClose': 'ÇOK YAKIN!',
     'comboSaved': 'KOMBO KURTARILDI!',
-    'shielded': 'KORUNDU!'
+    'shielded': 'KORUNDU!',
+    'boom': 'BUM!'
   },
   'tutorial': {
     'catchThis': 'Bunu yakala',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Günlük',
     'oneShot': 'Günde bir deneme — yarın tekrar gel',
     'comeBack': 'Sonraki görev {t} sonra'
+  },
+  'endless': {
+    'title': 'Sonsuz',
+    'badge': 'Sonsuz',
+    'survived': 'Hayatta kalma',
+    'newRecord': 'YENİ REKOR!',
+    'runOver': 'TUR BİTTİ'
   },
   'boosters': {
     'title': 'Güçlendiriciler',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'İzle ve devam et',
     'retry': 'Tekrar dene',
     'home': 'Ana ekran',
-    'next': 'Sonraki seviye'
+    'next': 'Sonraki seviye',
+    'doubleCoins': '2× Madeni Para',
+    'doubled': 'Paralar ikiye katlandı!',
+    'missionsDone': '{n} görev hazır',
+    'achievementsDue': '{n} ödül hazır'
   },
   'ads': {
     'watch': 'İzle',

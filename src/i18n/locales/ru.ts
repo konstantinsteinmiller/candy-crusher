@@ -42,7 +42,8 @@ export default {
     'excellent': 'ПРЕВОСХОДНО!',
     'soClose': 'ПОЧТИ!',
     'comboSaved': 'КОМБО СПАСЕНО!',
-    'shielded': 'ЗАЩИЩЕНО!'
+    'shielded': 'ЗАЩИЩЕНО!',
+    'boom': 'БУМ!'
   },
   'tutorial': {
     'catchThis': 'Поймайте эту',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Ежедневно',
     'oneShot': 'Одна попытка в день — возвращайтесь завтра',
     'comeBack': 'Следующий вызов через {t}'
+  },
+  'endless': {
+    'title': 'Бесконечный',
+    'badge': 'Бесконечный',
+    'survived': 'Продержались',
+    'newRecord': 'НОВЫЙ РЕКОРД!',
+    'runOver': 'ЗАБЕГ ОКОНЧЕН'
   },
   'boosters': {
     'title': 'Усиления',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Смотреть и продолжить',
     'retry': 'Заново',
     'home': 'Домой',
-    'next': 'Следующий уровень'
+    'next': 'Следующий уровень',
+    'doubleCoins': '2× Монеты',
+    'doubled': 'Монеты удвоены!',
+    'missionsDone': 'Готова миссия: {n}',
+    'achievementsDue': 'Готова награда: {n}'
   },
   'ads': {
     'watch': 'Смотреть',

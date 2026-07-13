@@ -42,7 +42,8 @@ export default {
     'excellent': 'EXCELLENT !',
     'soClose': 'PRESQUE !',
     'comboSaved': 'COMBO SAUVÉ !',
-    'shielded': 'PROTÉGÉ !'
+    'shielded': 'PROTÉGÉ !',
+    'boom': 'BOUM !'
   },
   'tutorial': {
     'catchThis': 'Attrape celui-ci',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Quotidien',
     'oneShot': 'Un essai par jour — revenez demain',
     'comeBack': 'Prochain défi dans {t}'
+  },
+  'endless': {
+    'title': 'Infini',
+    'badge': 'Infini',
+    'survived': 'Survie',
+    'newRecord': 'NOUVEAU RECORD !',
+    'runOver': 'PARTIE TERMINÉE'
   },
   'boosters': {
     'title': 'Bonus',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Regarder et continuer',
     'retry': 'Réessayer',
     'home': 'Accueil',
-    'next': 'Niveau suivant'
+    'next': 'Niveau suivant',
+    'doubleCoins': '2× Pièces',
+    'doubled': 'Pièces doublées !',
+    'missionsDone': '{n} mission prête',
+    'achievementsDue': '{n} récompense prête'
   },
   'ads': {
     'watch': 'Regarder',

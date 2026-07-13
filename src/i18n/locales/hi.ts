@@ -42,7 +42,8 @@ export default {
     'excellent': 'लाजवाब!',
     'soClose': 'बस थोड़ा और!',
     'comboSaved': 'कॉम्बो बचा!',
-    'shielded': 'सुरक्षित!'
+    'shielded': 'सुरक्षित!',
+    'boom': 'धमाका!'
   },
   'tutorial': {
     'catchThis': 'इसे पकड़ें',
@@ -54,6 +55,13 @@ export default {
     'badge': 'दैनिक',
     'oneShot': 'दिन में एक मौका — कल फिर आएँ',
     'comeBack': 'अगली चुनौती {t} में'
+  },
+  'endless': {
+    'title': 'अंतहीन',
+    'badge': 'अंतहीन',
+    'survived': 'टिके रहे',
+    'newRecord': 'नया रिकॉर्ड!',
+    'runOver': 'दौड़ खत्म'
   },
   'boosters': {
     'title': 'बूस्टर',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'देखें और जारी रखें',
     'retry': 'फिर से',
     'home': 'होम',
-    'next': 'अगला लेवल'
+    'next': 'अगला लेवल',
+    'doubleCoins': '2× सिक्के',
+    'doubled': 'सिक्के दोगुने!',
+    'missionsDone': '{n} मिशन तैयार',
+    'achievementsDue': '{n} इनाम तैयार'
   },
   'ads': {
     'watch': 'देखें',

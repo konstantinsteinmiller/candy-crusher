@@ -2,8 +2,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StarRating from '@/components/atoms/StarRating.vue'
+import ResultMetaPanel from '@/components/organisms/ResultMetaPanel.vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
+import IconMovie from '@/components/icons/IconMovie.vue'
 import { isShortViewport } from '@/use/useUser'
+import { isRewardedReady } from '@/use/useAds'
 
 // The GDD's Level Complete screen (3.2): a big COMPLETED! banner, the 3-star
 // panel, a red Home button and a green Next button.
@@ -25,11 +28,14 @@ const props = defineProps<{
   /** Disables Next while the interstitial is in flight, so a double-tap can't
    *  queue two level loads. */
   busy: boolean
+  /** The 2× reward has already been taken for this clear. */
+  doubled: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'next'): void
   (e: 'home'): void
+  (e: 'double'): void
 }>()
 
 const { t } = useI18n()
@@ -93,6 +99,30 @@ const headline = computed(() =>
         class="text-[#3cff8f] text-xs sm:text-sm"
       ) {{ t('result.flawless') }}
 
+      //- 2× COINS. The highest-intent moment in the entire session: the player is
+      //- looking at a number they just earned and is being offered double it.
+      //- Gated on `isRewardedReady` exactly like the continue button, so a player
+      //- can never tap a reward that silently does nothing.
+      button.double-btn.cursor-pointer.flex.items-center.justify-center.rounded-xl.font-black.uppercase.game-text.w-full(
+        v-if="!doubled && isRewardedReady"
+        :class="isShortViewport ? 'gap-2 py-2 px-4 text-sm max-w-xs' : 'gap-2 sm:gap-3 py-2.5 px-6 text-base sm:text-lg max-w-sm'"
+        :disabled="busy"
+        @click="emit('double')"
+      )
+        IconMovie(class="w-5 h-5 sm:w-6 sm:h-6 shrink-0")
+        span {{ t('result.doubleCoins') }}
+
+      //- Already taken — say so, rather than silently removing the button and
+      //- leaving the player wondering whether it worked.
+      div.doubled-tag.font-black.uppercase.game-text.tracking-widest(
+        v-else-if="doubled"
+        class="text-[#ffd23c] text-xs sm:text-sm"
+      ) {{ t('result.doubled') }}
+
+      //- The meta, surfaced at the moment it actually moved.
+      div.w-full(:class="isShortViewport ? 'px-2' : 'px-2 sm:px-6'")
+        ResultMetaPanel
+
       //- Home (red) + Next (green), per GDD 3.2.
       div.flex.items-center.justify-center(
         :class="isShortViewport ? 'gap-6 mt-1' : 'gap-8 sm:gap-12 mt-2'"
@@ -141,6 +171,35 @@ const headline = computed(() =>
 
 .perfect-tag
   text-shadow: 0 0 0.6rem rgba(0, 255, 157, 0.9)
+
+.doubled-tag
+  text-shadow: 0 0 0.6rem rgba(255, 196, 0, 0.9)
+
+.double-btn
+  color: #3a2a00
+  background: linear-gradient(180deg, #ffd95e, #f7a000)
+  border: 2px solid rgba(255, 255, 255, 0.8)
+  box-shadow: 0 0 0.7rem rgba(255, 196, 0, 0.9), 0 0 1.8rem rgba(255, 196, 0, 0.5)
+  transition: transform 130ms ease-out
+  animation: double-pulse 1.7s ease-in-out infinite
+
+  &:active
+    transform: scale(0.96)
+
+  &:disabled
+    filter: saturate(0.35) brightness(0.7)
+    cursor: not-allowed
+    animation: none
+
+@keyframes double-pulse
+  0%, 100%
+    box-shadow: 0 0 0.7rem rgba(255, 196, 0, 0.9), 0 0 1.8rem rgba(255, 196, 0, 0.5)
+  50%
+    box-shadow: 0 0 1rem rgba(255, 196, 0, 1), 0 0 2.8rem rgba(255, 196, 0, 0.85)
+
+@media (prefers-reduced-motion: reduce)
+  .double-btn
+    animation: none
 
 .circle-btn
   display: flex

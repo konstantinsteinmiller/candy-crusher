@@ -9,10 +9,13 @@ import useCandyGame, {
 } from '@/use/useCandyGame'
 import { configureGeometry, drawScene, type Insets } from '@/use/useCandyArt'
 import { primeArtOverrides } from '@/use/useArtOverrides'
-import { starsForMisses, totalQuota, DAILY_LEVEL_ID } from '@/use/useCandyLevels'
+import {
+  starsForMisses, totalQuota, DAILY_LEVEL_ID, ENDLESS_LEVEL_ID, getEndlessLevel
+} from '@/use/useCandyLevels'
 import useCandyProgress from '@/use/useCandyProgress'
 import useBoosters, { boosterEffects } from '@/use/useBoosters'
 import useDailyChallenge from '@/use/useDailyChallenge'
+import useEndless from '@/use/useEndless'
 import { ONBOARDED_KEY } from '@/keys'
 import { getState, setState } from '@/use/useCandyState'
 import useCandyConfig from '@/use/useCandyConfig'
@@ -20,7 +23,7 @@ import useMissions from '@/use/useMissions'
 import useAchievements from '@/use/useAchievements'
 import useBattlePass from '@/use/useBattlePass'
 
-import { useMusic } from '@/use/useSound'
+import { useMusic, setMusicRate } from '@/use/useSound'
 import { useScreenshake } from '@/use/useScreenshake'
 import { isGamePaused, acquireAppPause } from '@/use/useGamePause'
 import { isAnyModalOpen } from '@/use/useModalState'
@@ -46,6 +49,7 @@ import LevelSelectButton from '@/components/organisms/LevelSelectButton.vue'
 import SkinButton from '@/components/organisms/SkinButton.vue'
 import DailyChallengeButton from '@/components/organisms/DailyChallengeButton.vue'
 import BoosterBar from '@/components/organisms/BoosterBar.vue'
+import EndlessButton from '@/components/organisms/EndlessButton.vue'
 import TutorialCoach from '@/components/organisms/TutorialCoach.vue'
 import MissionsModal from '@/components/organisms/MissionsModal.vue'
 import AdRewardButton from '@/components/organisms/AdRewardButton.vue'
@@ -61,6 +65,7 @@ const { recordLevel: recordAchievementLevel } = useAchievements()
 const { awardXp } = useBattlePass()
 const { consume: consumeBoosters } = useBoosters()
 const daily = useDailyChallenge()
+const endless = useEndless()
 const { startBattleMusic, stopBattleMusic } = useMusic()
 const { shakeStyle } = useScreenshake()
 
@@ -178,12 +183,39 @@ const tutorialLaneDir = computed(() => {
   return it ? Math.sign(it.targetLane - game.cubeLane) : 0
 })
 
+/**
+ * Music tempo rides the combo.
+ *
+ * A flat backing track makes a 20-catch streak sound exactly like a 0-catch one,
+ * which quietly tells the player their best moment doesn't matter. Nudging the
+ * rate up as the streak builds — and snapping it back the instant they drop it —
+ * gives the run an arc for free.
+ *
+ * The band is deliberately narrow (1.0 → 1.12). Past that the track starts to
+ * sound like a fault rather than like tension.
+ */
+const MUSIC_RATE_MAX = 1.12
+let musicRate = 1
+
+const updateMusicIntensity = (dtMs: number): void => {
+  const target = phase.value === 'playing'
+    ? 1 + Math.min(1, combo.value / 15) * (MUSIC_RATE_MAX - 1)
+    : 1
+  // Rise slowly, fall fast: the climb should feel earned and the drop should
+  // land at the same instant as the miss that caused it.
+  const rate = target > musicRate ? 0.0025 : 1e-6
+  musicRate += (target - musicRate) * (1 - Math.pow(rate, dtMs / 1000))
+  setMusicRate(musicRate)
+}
+
 const loop = (ts: number): void => {
   const frameMs = lastTs ? ts - lastTs : 16.7
   lastTs = ts
 
   step(frameMs)
+  updateMusicIntensity(frameMs)
   if (ctx) drawScene(ctx)
+  if (isEndless.value && phase.value === 'playing') endlessTick.value++
 
   // Bump for one frame PAST the release, not just while holding. Stopping the
   // instant `tutorialHold` clears leaves the computeds stale on their last
@@ -395,6 +427,8 @@ const launch = (): void => {
 
   progress.recordGamePlayed()
   continueUsed.value = false
+  coinsDoubled.value = false
+  endlessIsRecord.value = false
   startBattleMusic()
   begin()
   startGameplay()
@@ -409,6 +443,47 @@ const isFirstEverLevel = computed(() =>
 
 /** True while the level on screen is today's Daily, not a campaign level. */
 const isDaily = computed(() => currentLevel.value.id === DAILY_LEVEL_ID)
+
+// ─── Endless ────────────────────────────────────────────────────────────────
+
+const isEndless = computed(() => currentLevel.value.id === ENDLESS_LEVEL_ID)
+/** Bumped per frame during an endless run so the survival clock ticks live. */
+const endlessTick = ref(0)
+const endlessSeconds = computed(() => {
+  void endlessTick.value
+  return Math.floor(game.endlessSec)
+})
+const endlessClock = computed(() => {
+  const s = endlessSeconds.value
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+})
+/** True once the run has beaten the record — shown live, because watching your
+ *  own best fall behind you is most of the fun of an endless mode. */
+const endlessBeatingRecord = computed(() => {
+  void endlessTick.value
+  return endless.best.value.score > 0 && score.value > endless.best.value.score
+})
+const endlessIsRecord = ref(false)
+
+const handlePlayEndless = async (): Promise<void> => {
+  if (busy.value) return
+  resetForLevelDef(getEndlessLevel())
+  await nextTick()
+  busy.value = true
+  try {
+    await playFirstStartInterstitial()
+  } finally {
+    busy.value = false
+  }
+  launch()
+}
+
+/** After an endless run there is no "next" — send them back to the campaign. */
+const handleNextFromEndless = (): void => {
+  if (busy.value) return
+  stopBattleMusic()
+  loadLevel(progress.level.value)
+}
 
 const handlePlayDaily = async (): Promise<void> => {
   if (busy.value || daily.isDailyDone.value) return
@@ -507,6 +582,32 @@ const handleNextFromDaily = (): void => {
   loadLevel(progress.level.value)
 }
 
+/** The 2× coins rewarded placement. The highest-intent moment in the session:
+ *  the player is staring at a number they just earned, being offered double. */
+const coinsDoubled = ref(false)
+
+const handleDoubleCoins = async (): Promise<void> => {
+  if (busy.value || coinsDoubled.value) return
+  busy.value = true
+  let granted = false
+  try {
+    granted = await showRewardedAd()
+  } finally {
+    busy.value = false
+  }
+  if (!granted) return
+
+  coinsDoubled.value = true
+  // Pay the SECOND half. The first was already banked when the level cleared, so
+  // paying the full doubled amount here would hand out three times the reward.
+  addCoins(earnedCoins.value)
+  earnedCoins.value *= 2
+  if (coinBadgeEl.value) {
+    const src = document.querySelector('.double-btn') as HTMLElement | null
+    if (src) spawnCoinExplosion({ sourceEl: src, targetEl: coinBadgeEl.value })
+  }
+}
+
 const handleContinue = async (): Promise<void> => {
   if (busy.value || continueUsed.value) return
   busy.value = true
@@ -592,6 +693,37 @@ watch(phase, (p, prev) => {
     stopBattleMusic()
 
     const level = currentLevel.value
+
+    // ── Endless ──
+    // It can only ever END by failing — there is no quota to satisfy. The run's
+    // score is the whole point, so it is banked here, not on a clear that never
+    // comes. It writes no stars, spends no fail counter, and never touches the
+    // campaign frontier.
+    if (level.id === ENDLESS_LEVEL_ID) {
+      let catches = 0
+      for (const c of Object.keys(caught) as Array<keyof typeof caught>) {
+        catches += caught[c] ?? 0
+      }
+      endlessIsRecord.value = endless.recordRun({
+        score: score.value,
+        time: Math.floor(game.endlessSec),
+        catches
+      })
+      // The coins are earned either way — an endless run that pays nothing is a
+      // run nobody does twice.
+      earnedCoins.value = Math.floor(score.value / 30)
+      addCoins(earnedCoins.value)
+      progress.recordCombo(peakCombo.value)
+      recordMissionLevel({
+        catches, coins: earnedCoins.value, perfect: false,
+        cleared: false, bestCombo: peakCombo.value, level: level.id
+      })
+      recordAchievementLevel({
+        catches, coins: earnedCoins.value, perfect: false,
+        cleared: false, bestCombo: peakCombo.value, level: level.id
+      })
+      return
+    }
 
     // The Daily's one attempt is spent whether you win or lose — that is what
     // gives it stakes. No payout, and no fail counter (there is no retry to
@@ -743,7 +875,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           TreasureChest(v-show="phase !== 'playing'" :target-el="coinBadgeEl")
 
         div.flex.items-center(class="gap-1.5 sm:gap-2")
-          LevelBadge(:level="currentLevel.id" :is-daily="isDaily")
+          LevelBadge(:level="currentLevel.id" :is-daily="isDaily" :is-endless="isEndless")
           FMuteButton
           button.pause-btn.pointer-events-auto.cursor-pointer.rounded-lg.flex.items-center.justify-center(
             class="w-8 h-8 sm:w-10 sm:h-10"
@@ -759,11 +891,26 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
         class="px-2"
         :style="{ top: `calc(${isMobileLandscape ? '2.9rem' : '3.6rem'} + env(safe-area-inset-top, 0px))` }"
       )
+        //- Endless has no quota, so a target bar would be four numbers that never
+        //- move. It gets a survival clock instead — the thing it IS scored on.
         TargetBar(
+          v-if="!isEndless"
           :level="currentLevel"
           :caught="caught"
           :top-color="topColorRef"
         )
+        div.flex.items-center.justify-center.font-black.game-text(
+          v-else
+          class="gap-2"
+        )
+          span.tabular-nums(
+            class="text-lg sm:text-2xl text-[#5affc8]"
+            style="text-shadow: 0 0 0.6rem rgba(90,255,200,0.9)"
+          ) {{ endlessClock }}
+          span.uppercase.tracking-widest(
+            v-if="endlessBeatingRecord"
+            class="text-[0.6rem] sm:text-xs text-[#ffd23c] animate-pulse"
+          ) {{ t('endless.newRecord') }}
         MissMeter(
           v-show="phase === 'playing'"
           :max="currentLevel.maxMisses"
@@ -821,7 +968,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))'\
         }"
       )
-        LevelProgressSlider(:progress="levelProgress")
+        LevelProgressSlider(v-if="!isEndless" :progress="levelProgress")
 
     //- ── Idle overlay: tap to start + the meta hub ──
     div.absolute.inset-0.z-20.flex.flex-col.items-center.justify-center(
@@ -860,6 +1007,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
         )
           LevelSelectButton(@select="handleSelectLevel" @coins-awarded="onCoinsAwarded")
           DailyChallengeButton(@play="handlePlayDaily")
+          EndlessButton(@play="handlePlayEndless")
           SkinButton
           DailyRewards(@coins-awarded="onCoinsAwarded")
           BattlePass(@coins-awarded="onCoinsAwarded")
@@ -877,20 +1025,26 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
       :coins="earnedCoins"
       :is-perfect="isPerfect"
       :busy="busy"
+      :doubled="coinsDoubled"
       @next="isDaily ? handleNextFromDaily() : handleNext()"
       @home="handleHome"
+      @double="handleDoubleCoins"
     )
 
     LevelFailedModal(
       v-if="phase === 'failed'"
       :level="currentLevel.id"
       :is-daily="isDaily"
+      :is-endless="isEndless"
+      :endless-score="score"
+      :endless-time="endlessClock"
+      :endless-is-record="endlessIsRecord"
       :progress="levelProgress"
       :busy="busy"
       :can-continue="!continueUsed && !isDaily"
       @continue="handleContinue"
-      @retry="handleRetry"
-      @home="handleHome"
+      @retry="isEndless ? handlePlayEndless() : handleRetry()"
+      @home="isEndless ? handleNextFromEndless() : handleHome()"
     )
 
     OptionsModal(:is-open="isOptionsOpen" @close="isOptionsOpen = false")

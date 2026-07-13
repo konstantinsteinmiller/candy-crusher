@@ -42,7 +42,8 @@ export default {
     'excellent': 'XUẤT SẮC!',
     'soClose': 'SUÝT NỮA!',
     'comboSaved': 'GIỮ ĐƯỢC COMBO!',
-    'shielded': 'ĐÃ CHẶN!'
+    'shielded': 'ĐÃ CHẶN!',
+    'boom': 'BÙM!'
   },
   'tutorial': {
     'catchThis': 'Bắt viên này',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Hằng ngày',
     'oneShot': 'Một lượt mỗi ngày — quay lại vào ngày mai',
     'comeBack': 'Thử thách kế tiếp sau {t}'
+  },
+  'endless': {
+    'title': 'Bất tận',
+    'badge': 'Bất tận',
+    'survived': 'Trụ được',
+    'newRecord': 'KỶ LỤC MỚI!',
+    'runOver': 'KẾT THÚC'
   },
   'boosters': {
     'title': 'Tăng lực',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Xem & tiếp tục',
     'retry': 'Thử lại',
     'home': 'Trang chủ',
-    'next': 'Màn tiếp theo'
+    'next': 'Màn tiếp theo',
+    'doubleCoins': '2× Xu',
+    'doubled': 'Nhân đôi xu!',
+    'missionsDone': '{n} nhiệm vụ sẵn sàng',
+    'achievementsDue': '{n} phần thưởng sẵn sàng'
   },
   'ads': {
     'watch': 'Xem',

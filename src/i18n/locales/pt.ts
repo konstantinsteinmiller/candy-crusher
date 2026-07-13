@@ -42,7 +42,8 @@ export default {
     'excellent': 'EXCELENTE!',
     'soClose': 'QUASE!',
     'comboSaved': 'COMBO SALVO!',
-    'shielded': 'PROTEGIDO!'
+    'shielded': 'PROTEGIDO!',
+    'boom': 'BUM!'
   },
   'tutorial': {
     'catchThis': 'Pegue este',
@@ -54,6 +55,13 @@ export default {
     'badge': 'Diário',
     'oneShot': 'Uma tentativa por dia — volte amanhã',
     'comeBack': 'Próximo desafio em {t}'
+  },
+  'endless': {
+    'title': 'Infinito',
+    'badge': 'Infinito',
+    'survived': 'Sobreviveu',
+    'newRecord': 'NOVO RECORDE!',
+    'runOver': 'PARTIDA ENCERRADA'
   },
   'boosters': {
     'title': 'Turbos',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'Assistir e continuar',
     'retry': 'Tentar de novo',
     'home': 'Início',
-    'next': 'Próximo nível'
+    'next': 'Próximo nível',
+    'doubleCoins': '2× Moedas',
+    'doubled': 'Moedas dobradas!',
+    'missionsDone': '{n} missão pronta',
+    'achievementsDue': '{n} prêmio pronto'
   },
   'ads': {
     'watch': 'Assistir',

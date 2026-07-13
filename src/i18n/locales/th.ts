@@ -42,7 +42,8 @@ export default {
     'excellent': 'ยอดเยี่ยม!',
     'soClose': 'เกือบแล้ว!',
     'comboSaved': 'รักษาคอมโบไว้ได้!',
-    'shielded': 'ป้องกันไว้!'
+    'shielded': 'ป้องกันไว้!',
+    'boom': 'บึ้ม!'
   },
   'tutorial': {
     'catchThis': 'รับอันนี้',
@@ -54,6 +55,13 @@ export default {
     'badge': 'รายวัน',
     'oneShot': 'วันละหนึ่งครั้ง — กลับมาพรุ่งนี้',
     'comeBack': 'ภารกิจถัดไปในอีก {t}'
+  },
+  'endless': {
+    'title': 'ไม่รู้จบ',
+    'badge': 'ไม่รู้จบ',
+    'survived': 'รอดมาได้',
+    'newRecord': 'สถิติใหม่!',
+    'runOver': 'จบรอบ'
   },
   'boosters': {
     'title': 'บูสเตอร์',
@@ -98,7 +106,11 @@ export default {
     'continueAd': 'ดูแล้วไปต่อ',
     'retry': 'ลองใหม่',
     'home': 'หน้าหลัก',
-    'next': 'ด่านถัดไป'
+    'next': 'ด่านถัดไป',
+    'doubleCoins': '2× เหรียญ',
+    'doubled': 'เหรียญคูณสอง!',
+    'missionsDone': 'ภารกิจพร้อม {n}',
+    'achievementsDue': 'รางวัลพร้อม {n}'
   },
   'ads': {
     'watch': 'ดู',
