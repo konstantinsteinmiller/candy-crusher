@@ -1,10 +1,10 @@
 import { ref, computed, watch, type Ref } from 'vue'
-import useEpicConfig from '@/use/useEpicConfig'
+import useCandyConfig from '@/use/useCandyConfig'
 import { saveDataVersion, flushSaveNow } from '@/use/useSaveStatus'
-import { getState, setState } from '@/use/useEpicState'
+import { getState, setState } from '@/use/useCandyState'
 
 /**
- * Lightweight battle pass for Epicrolla. 30 stages, 100 xp per stage.
+ * Lightweight battle pass for candy-crusher. 30 stages, 100 xp per stage.
  *   - start an attempt → +12 xp (participation)
  *   - finish a stage   → +50 xp (additional, on win)
  * Each level grants a coin payout on a linear ramp 30 → 600 across the
@@ -90,7 +90,7 @@ export const bpCoinReward = (stage: number): number => {
   return Math.round(raw / 5) * 5
 }
 
-const { addCoins } = useEpicConfig()
+const { addCoins } = useCandyConfig()
 
 const addXp = (amount: number) => {
   if (amount <= 0) return

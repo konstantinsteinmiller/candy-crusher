@@ -1,9 +1,10 @@
 import { onMounted, onUnmounted, ref, nextTick } from 'vue'
-import useEpicConfig from '@/use/useEpicConfig'
-import useEpicGame from '@/use/useEpicGame'
-import { setState } from '@/use/useEpicState'
+import useCandyConfig from '@/use/useCandyConfig'
+import { resetForLevel, begin, setTimeScale } from '@/use/useCandyGame'
+import { assistTimeScale } from '@/use/useCandyProgress'
+import { setState } from '@/use/useCandyState'
 import { toggleDebug } from '@/use/useMatch'
-import { STAGE_KEY } from '@/keys'
+import { LEVEL_KEY, MAX_LEVEL_KEY } from '@/keys'
 
 // `cheat` stays a top-level localStorage flag — it's an explicit dev toggle
 // that gates the whole keyboard-shortcut module, so we don't want it living
@@ -60,56 +61,56 @@ installDebugUnlock()
 const useCheats = () => {
   if (!isCheat.value) return {}
 
-  const { addCoins } = useEpicConfig()
-  const { spawnTestItemBoxes, spawnTestCratePile, resetForStage } = useEpicGame()
+  const { addCoins } = useCandyConfig()
 
-  // Epicrolla has open-ended stages (tilesToClear scales with stage), so just
-  // write the stage into the save blob. `useEpicProgress` watches the blob and
-  // refreshes its `stage` ref — but that refresh is a reactive effect that flushes
-  // on the next tick, so we `nextTick` before `resetForStage()` (which reads
-  // `progress.stage`). That regenerates the field at the new stage IMMEDIATELY
-  // (the old behaviour only applied on the next run, so the cheat looked dead).
-  const setStage = (stageId: number) => {
-    if (stageId < 1) {
-      console.warn(`[CHEAT] Invalid stage ${stageId}. Must be >= 1.`)
+  // Jump straight to a level. The id is written into the save blob AND unlocked
+  // (`MAX_LEVEL_KEY`) — otherwise `useCandyProgress.setLevel` would clamp the
+  // jump back down to whatever the player had legitimately reached.
+  //
+  // `useCandyProgress` refreshes its refs from a blob watcher, which flushes on
+  // the next tick — hence the `nextTick` before `resetForLevel`, which reads the
+  // level definition. Without it the cheat would only take effect on the level
+  // AFTER the one you asked for.
+  const setLevel = (levelId: number) => {
+    if (levelId < 1) {
+      console.warn(`[CHEAT] Invalid level ${levelId}. Must be >= 1.`)
       return
     }
-    setState(STAGE_KEY, stageId)
+    setState(LEVEL_KEY, levelId)
+    setState(MAX_LEVEL_KEY, levelId)
     void nextTick(() => {
-      resetForStage()
-      console.warn(`[CHEAT] Stage set to ${stageId} (applied now).`)
+      resetForLevel(levelId)
+      // Re-derive the rubber-band assist for the level we jumped INTO. Without
+      // this, a cheat jump keeps whatever time scale the previous level was
+      // running at — so hopping out of a level you had failed three times would
+      // silently drag its 60% slow-motion along with you.
+      setTimeScale(assistTimeScale(levelId))
+      begin()
+      console.warn(`[CHEAT] Level set to ${levelId} (applied now).`)
     })
   }
 
   const cheatsMap: Record<string, () => void> = {
-    'ctrl+shift+1': () => setStage(1),
-    'ctrl+shift+2': () => setStage(2),
-    'ctrl+shift+3': () => setStage(3),
-    'ctrl+shift+4': () => setStage(4),
-    'ctrl+shift+5': () => setStage(5),
-    'ctrl+shift+6': () => setStage(6),
-    'ctrl+shift+7': () => setStage(7),
-    'ctrl+shift+8': () => setStage(8),
-    'ctrl+shift+9': () => setStage(9),
-    'ctrl+shift+alt+0': () => setStage(10),
-    'ctrl+shift+alt+1': () => setStage(11),
-    'ctrl+shift+alt+2': () => setStage(12),
-    'ctrl+shift+alt+3': () => setStage(13),
-    'ctrl+shift+alt+4': () => setStage(14),
-    'ctrl+shift+alt+k': () => addCoins(3000),
-    // Jump to the stage-10 difficulty test level (the old, dense "stage 1").
-    'ctrl+shift+alt+t': () => setStage(10),
-    // Spawn a normal item box 1 tile ahead + a GOLDEN box 4 tiles ahead on the
-    // ball's path — for testing the Racer dash (golden = 40-tile dash).
-    'ctrl+shift+alt+i': () => {
-      spawnTestItemBoxes()
-      console.warn('[CHEAT] Spawned 1 item box + 1 golden box ahead.')
-    },
-    // Spawn a 2×2 crate-pile a few tiles ahead — to eyeball the new cluster.
-    'ctrl+shift+alt+c': () => {
-      spawnTestCratePile()
-      console.warn('[CHEAT] Spawned a 2×2 crate-pile ahead.')
-    }
+    'ctrl+shift+1': () => setLevel(1),
+    'ctrl+shift+2': () => setLevel(2),
+    'ctrl+shift+3': () => setLevel(3),
+    'ctrl+shift+4': () => setLevel(4),
+    'ctrl+shift+5': () => setLevel(5),
+    'ctrl+shift+6': () => setLevel(6),
+    'ctrl+shift+7': () => setLevel(7),
+    'ctrl+shift+8': () => setLevel(8),
+    'ctrl+shift+9': () => setLevel(9),
+    'ctrl+shift+alt+0': () => setLevel(10),
+    // L11 is the GDD's set piece (four colours, heavy lane-crossing candy) —
+    // the single most useful level to be able to drop straight into.
+    'ctrl+shift+alt+1': () => setLevel(11),
+    'ctrl+shift+alt+2': () => setLevel(12),
+    'ctrl+shift+alt+3': () => setLevel(17),
+    'ctrl+shift+alt+4': () => setLevel(19),
+    // First PROCEDURAL level — verifies the generator takes over cleanly past
+    // the handcrafted campaign.
+    'ctrl+shift+alt+5': () => setLevel(25),
+    'ctrl+shift+alt+k': () => addCoins(3000)
   }
 
   const heldKeys = new Set<string>()

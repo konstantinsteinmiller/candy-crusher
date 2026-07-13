@@ -295,6 +295,45 @@ export const useMusic = () => {
 // that fails to start throws synchronously from `start()` and we map that
 // to an immediate 'ended' dispatch so caller cleanup logic still runs.
 
+// ─── Drop-in SFX overrides ──────────────────────────────────────────────────
+//
+// Call sites use the FINAL sound names Candy Crusher wants (`catch`, `miss`,
+// `rotate`, …). Those files don't ship yet — so each one maps to a placeholder
+// from the existing library, and `playSound` transparently substitutes it.
+//
+// Dropping `public/audio/sfx/catch.ogg` into the folder is all it takes to
+// switch over: the background preload probes every FINAL name, and the moment
+// one decodes successfully it is marked present and takes over from its
+// placeholder. No code change, no call-site edit. See `sound-todo.md`.
+//
+// A name is only considered present once a decode has PROVEN it — until then we
+// deliberately resolve to the placeholder, so the game is never silent while
+// the probe is in flight.
+export const SFX_FALLBACKS: Readonly<Record<string, string>> = {
+  catch: 'coin-pickup',
+  miss: 'obstacle-hit',
+  rotate: 'anchor-swap',
+  move: 'dodge',
+  praise: 'happy',
+  star: 'level-up',
+  'level-clear': 'win',
+  fail: 'lose'
+}
+
+const presentSfx = new Set<string>()
+
+/** Called by the preload probe when a FINAL sound file decoded successfully. */
+export const markSfxPresent = (name: string): void => { presentSfx.add(name) }
+
+/** The basename `playSound` should actually load for a requested sound. */
+export const resolveSfxName = (name: string): string => {
+  if (presentSfx.has(name)) return name
+  return SFX_FALLBACKS[name] ?? name
+}
+
+/** Test-only: forget which overrides were discovered. */
+export const __resetSfxOverrides = (): void => { presentSfx.clear() }
+
 export type SoundHandle = Pick<
   HTMLAudioElement,
   'addEventListener' | 'removeEventListener'
@@ -391,7 +430,9 @@ const useSounds = () => {
     // "pause all sounds during ads" guarantee QA asked for.
     if (isAudioSuspended()) return null
 
-    const src = prependBaseUrl(`audio/sfx/${effect}.ogg`)
+    // Substitute the shipped placeholder when the final sound hasn't been
+    // dropped in yet (see SFX_FALLBACKS).
+    const src = prependBaseUrl(`audio/sfx/${resolveSfxName(effect)}.ogg`)
 
     // Fast path: preloaded AudioBuffer + Web Audio.
     const buffer = resourceCache.audioBuffers.get(src)
@@ -438,7 +479,7 @@ const useSounds = () => {
     // on screen / tab hidden). Gameplay is paused in that window anyway, so
     // nothing should be requesting a new loop — this is belt-and-braces.
     if (isAudioSuspended()) return null
-    const src = prependBaseUrl(`audio/sfx/${effect}.ogg`)
+    const src = prependBaseUrl(`audio/sfx/${resolveSfxName(effect)}.ogg`)
     const ctx = getAudioContext()
     if (!ctx) return null
     let source: AudioBufferSourceNode | null = null

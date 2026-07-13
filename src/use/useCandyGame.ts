@@ -1,0 +1,1115 @@
+import { ref, reactive, computed, type Ref } from 'vue'
+import {
+  getLevel, totalQuota, levelColors, CANDY_COLORS,
+  LANE_COUNT, START_LANE, laneX,
+  type CandyColor, type LevelDef
+} from '@/use/useCandyLevels'
+import useSounds from '@/use/useSound'
+import { useScreenshake } from '@/use/useScreenshake'
+import { isGamePaused } from '@/use/useGamePause'
+
+// ─── Candy Crusher engine ───────────────────────────────────────────────────
+//
+// One fixed-step logic loop (120 Hz accumulator) driven from a single RAF in
+// the scene; the renderer (`useCandyArt`) reads the same plain `game` object.
+//
+// **The hot path deliberately bypasses Vue reactivity.** Items, particles and
+// float-texts live in plain arrays on the module-level `game` object and are
+// mutated in place. Only the handful of values the HUD actually renders
+// (score, combo, misses, per-colour caught counts, phase) are refs. Making the
+// item list reactive would fire a dependency notification for every particle
+// integration — several hundred per frame.
+//
+// **Motion is parameterised by TIME, not pixels.** An item carries `t` ∈ [0,1],
+// its progress from spawn node to the cube's catching face, advanced by
+// `dt / level.fallMs`. `itemPos()` maps that onto the current playfield rect at
+// draw time. A 320×658 phone and a 4K desktop therefore play identically — a
+// px/s fall speed would make tall screens strictly harder.
+//
+// **Three lanes.** Candy falls down one of three fixed columns; the cube slides
+// between them. Every item is therefore two decisions — be in its lane, and have
+// its colour facing up — and there are three distinct outcomes rather than two:
+//   • right lane + right colour → CATCH
+//   • right lane + wrong colour → wrong-colour collision (the cube shakes)
+//   • wrong lane                → the item is missed outright (GDD's "completely
+//     missed"), and it detonates on the floor where it lands.
+
+export type Phase = 'idle' | 'playing' | 'cleared' | 'failed'
+
+export interface Item {
+  id: number
+  color: CandyColor
+  /** 0 → 1 progress along the trajectory, spawn node to cube face. */
+  t: number
+  /** Lane it launched from — the renderer pulses that spawn node. */
+  lane: number
+  /** Lane it will LAND in. Differs from `lane` on a cross-lane item, which
+   *  curves out of its spawn column during the fall. This is the lane the cube
+   *  has to be standing in, and it is decided at spawn — never mid-flight, so a
+   *  player who reads the arc is never cheated. */
+  targetLane: number
+  /** Free-running phase for the sprite's idle bob/spin. */
+  spin: number
+  /** Set the frame the item resolves, so the renderer can pop it out. */
+  dead: boolean
+}
+
+/**
+ * Particle shapes. Having several is what stops a burst reading as "a puff of
+ * identical dots" — the eye latches onto the DIFFERENCES between marks, so a
+ * mix of a few shapes at different sizes looks dramatically richer than more
+ * copies of one shape (and costs the same).
+ */
+export type ParticleShape =
+  | 'spark'    // glowing dot — the bright core of every burst
+  | 'shard'    // tumbling chip of the candy itself
+  | 'ring'     // expanding shockwave ring, drawn as a stroke
+  | 'star'     // 4-point twinkle
+  | 'streak'   // motion-stretched dash, oriented along its velocity
+  | 'smoke'    // soft dark puff that swells and rises (failure only)
+
+export interface Particle {
+  x: number; y: number       // normalised playfield coords
+  vx: number; vy: number     // normalised units / second
+  life: number; maxLife: number
+  size: number
+  color: string
+  shape: ParticleShape
+  rot: number; rotVel: number
+  /** Gravity multiplier. Negative = the mark rises (smoke). */
+  grav: number
+  /** Velocity retained per second: 0.02 brakes hard, 0.9 barely slows. */
+  drag: number
+  /** Size multiplier at end of life. >1 swells (rings, smoke), <1 shrinks. */
+  growth: number
+  /** Extra brightness for the additive pass. */
+  glow: number
+}
+
+export interface FloatText {
+  text: string
+  x: number; y: number
+  life: number; maxLife: number
+  color: string
+  scale: number
+}
+
+// ─── Pools ──────────────────────────────────────────────────────────────────
+// Fixed-capacity, index-swept pools. Nothing is allocated during play: a burst
+// reuses dead slots, and when the pool is saturated the oldest particle is
+// recycled rather than growing the array (a sustained 60-catch combo would
+// otherwise let GC hitch the frame).
+const MAX_PARTICLES = 320
+const MAX_FLOATS = 6
+
+const makeParticle = (): Particle => ({
+  x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, size: 0,
+  color: '#fff', shape: 'spark', rot: 0, rotVel: 0,
+  grav: 0, drag: 0.02, growth: 1, glow: 1
+})
+const makeFloat = (): FloatText => ({
+  text: '', x: 0, y: 0, life: 0, maxLife: 1, color: '#fff', scale: 1
+})
+
+/** The mutable world the renderer draws. Plain object on purpose — see the
+ *  file header. */
+export const game = {
+  items: [] as Item[],
+  particles: Array.from({ length: MAX_PARTICLES }, makeParticle),
+  floats: Array.from({ length: MAX_FLOATS }, makeFloat),
+
+  /** Integer facet rotation. Negative = counter-clockwise. */
+  rot: 0,
+  /** Tweened rotation in the same units as `rot`, chasing it with overshoot. */
+  rotVisual: 0,
+  rotVel: 0,
+  /** Colour bound to each LOCAL facet index (0=up, 1=right, 2=down, 3=left at
+   *  rotation 0). Fixed for the run; the SQUARE turns, not the paint. */
+  facets: ['green', 'pink', 'blue', 'yellow'] as CandyColor[],
+
+  /** Lane the cube is standing in (integer, 0..LANE_COUNT-1). This is the
+   *  LOGICAL position — catches resolve against it, so a lane change registers
+   *  the instant the key is pressed rather than when the slide animation ends. */
+  cubeLane: START_LANE,
+  /** Tweened lane, chasing `cubeLane`. Fractional mid-slide; the renderer reads
+   *  THIS for the cube's x so the movement is smooth. */
+  cubeLaneVisual: START_LANE as number,
+  cubeLaneVel: 0,
+
+  /** Horizontal cube shake on a wrong-colour hit (GDD 2.1 "failure catch"). */
+  shake: 0,
+  /** Squash-and-stretch impulse on a successful catch. */
+  squash: 0,
+  /** Rim-light flash: >0 on a catch (white), <0 on a miss (red). */
+  flash: 0,
+  /** Guide-node pulse energy, one per lane. */
+  nodePulse: [0, 0, 0] as number[],
+  /** Full-screen error vignette, decays after a miss. */
+  errorGlow: 0,
+  /** Free-running clock (seconds) — drives ambient shimmer in the renderer. */
+  clock: 0,
+
+  /** Level being played. */
+  level: getLevel(1) as LevelDef
+}
+
+let nextItemId = 1
+let particleCursor = 0
+let floatCursor = 0
+
+// ─── HUD-facing reactive state ──────────────────────────────────────────────
+
+export const phase: Ref<Phase> = ref('idle')
+export const score = ref(0)
+export const combo = ref(0)
+export const misses = ref(0)
+/** Per-colour catches this level. Reactive so the target bar ticks live. */
+export const caught = reactive<Record<CandyColor, number>>({
+  green: 0, pink: 0, blue: 0, yellow: 0
+})
+/** Peak combo this level (banked into the personal best on finish). */
+export const peakCombo = ref(0)
+/** Level definition, exposed for the HUD (quotas, theme, maxMisses). */
+export const currentLevel: Ref<LevelDef> = ref(getLevel(1))
+
+/** Score multiplier from the current combo, capped so a long clean streak
+ *  can't run away with the scoreboard. */
+export const comboMult = computed(() => Math.min(4, 1 + combo.value * 0.15))
+
+/** Items caught / items required — drives the bottom progress slider (GDD 3.2). */
+export const levelProgress = computed(() => {
+  const total = totalQuota(currentLevel.value)
+  if (total <= 0) return 0
+  let done = 0
+  for (const c of CANDY_COLORS) {
+    done += Math.min(caught[c], currentLevel.value.quotas[c] ?? 0)
+  }
+  return Math.min(1, done / total)
+})
+
+/** True once every colour's quota is filled. */
+export const isQuotaComplete = computed(() => {
+  for (const c of CANDY_COLORS) {
+    if (caught[c] < (currentLevel.value.quotas[c] ?? 0)) return false
+  }
+  return true
+})
+
+/** Misses left before the level fails. */
+export const missesLeft = computed(() =>
+  Math.max(0, currentLevel.value.maxMisses - misses.value)
+)
+
+/** The colour currently facing UP — the catching surface.
+ *
+ *  `facets[i]` is painted on the facet whose local direction is `i`. Turning
+ *  the square by `rot` quarter-turns sends local direction `i` to world
+ *  direction `i + rot`, so the facet now pointing at world-up (0) is the one
+ *  with local index `-rot` (mod 4). */
+export const topColor = (): CandyColor =>
+  game.facets[((-game.rot % 4) + 4) % 4]!
+
+/** Reactive mirror of `topColor()` — the HUD highlights the matching chip. */
+export const topColorRef: Ref<CandyColor> = ref('green')
+
+// ─── Trajectories ───────────────────────────────────────────────────────────
+
+const easeInOutCubic = (t: number): number =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+/**
+ * Normalised playfield position of an item at progress `t`.
+ * Returns coordinates in 0..1 space; the renderer maps them onto the current
+ * playfield rect. `cubeY` is where the catching face sits (also normalised).
+ *
+ * A cross-lane item eases from its spawn lane to its target lane over the whole
+ * fall. The ease is deliberately front-loaded-slow / back-loaded-slow (cubic
+ * in-out): the item commits to its new column EARLY and visibly, so the player
+ * can read the destination and reposition. A linear slide (or worse, a late
+ * jump) would be indistinguishable from cheating.
+ */
+export const itemPos = (
+  item: Item,
+  _level: LevelDef,
+  cubeY: number
+): { x: number; y: number } => {
+  const from = laneX(item.lane)
+  const to = laneX(item.targetLane)
+  return {
+    x: from + (to - from) * easeInOutCubic(item.t),
+    y: item.t * cubeY
+  }
+}
+
+/** Normalised x of the cube right now (fractional while it slides). */
+export const cubeX = (): number => laneX(game.cubeLaneVisual)
+
+// ─── VFX spawners ───────────────────────────────────────────────────────────
+
+/**
+ * Playfield aspect (width / height), published by the renderer.
+ *
+ * Particle positions are normalised per-axis (x over the playfield WIDTH, y over
+ * its HEIGHT), so a velocity that is equal in both axes covers different pixel
+ * distances on a non-square playfield — a radial burst would render as an
+ * ellipse, badly squashed in portrait. Scaling the y-velocity by the aspect at
+ * spawn (and gravity by it per tick) makes the motion isotropic in PIXELS again,
+ * whatever the viewport. Everything else stays resolution-independent.
+ */
+export let viewAspect = 0.6
+export const setViewAspect = (a: number): void => {
+  if (Number.isFinite(a) && a > 0) viewAspect = a
+}
+
+/**
+ * Gameplay time scale — the rubber-band assist (see `useCandyProgress`). 1 is
+ * full speed; 0.85 means candy falls and spawns 15% slower.
+ *
+ * It scales the GAMEPLAY clock only — how fast candy descends and how often it
+ * spawns. It deliberately does NOT touch the cube's rotation/slide tweens, the
+ * particles, or the impulse decays.
+ *
+ * That distinction matters: "slow the game down" must mean the player gets more
+ * time to THINK, not that their controls turn to treacle. Scaling the input
+ * tweens too would make an assisted level feel laggy and broken — the exact
+ * opposite of the help it is trying to give.
+ */
+export let timeScale = 1
+export const setTimeScale = (s: number): void => {
+  timeScale = Number.isFinite(s) && s > 0 ? Math.min(1, Math.max(0.4, s)) : 1
+}
+
+interface ParticleOpts {
+  x: number; y: number
+  vx: number; vy: number
+  life: number
+  size: number
+  color: string
+  shape: ParticleShape
+  grav?: number
+  drag?: number
+  growth?: number
+  glow?: number
+  rot?: number
+  rotVel?: number
+}
+
+const spawnParticle = (o: ParticleOpts): void => {
+  const p = game.particles[particleCursor]!
+  particleCursor = (particleCursor + 1) % MAX_PARTICLES
+  p.x = o.x; p.y = o.y
+  p.vx = o.vx
+  // Aspect-correct the vertical velocity so a radial burst stays CIRCULAR in
+  // pixels on a tall portrait board (see `setViewAspect`).
+  p.vy = o.vy * viewAspect
+  p.life = o.life; p.maxLife = o.life
+  p.size = o.size
+  p.color = o.color
+  p.shape = o.shape
+  p.grav = o.grav ?? 0
+  p.drag = o.drag ?? 0.02
+  p.growth = o.growth ?? 1
+  p.glow = o.glow ?? 1
+  p.rot = o.rot ?? Math.random() * Math.PI * 2
+  p.rotVel = o.rotVel ?? (Math.random() - 0.5) * 12
+}
+
+const rand = (a: number, b: number): number => a + Math.random() * (b - a)
+const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)]!
+
+const WHITE = '#ffffff'
+
+// ─── Catch VFX ──────────────────────────────────────────────────────────────
+//
+// Four burst STYLES, picked at random per catch and never repeating back to
+// back. Two consecutive catches should not look like a copy-paste of each other
+// — the variation BETWEEN emissions is most of what makes feedback feel
+// expensive, far more than raw particle count. Each style then randomises its
+// own angles, speeds, sizes and lifetimes, so even the same style twice differs.
+//
+// All four share a signature so a catch is instantly recognisable: a white-hot
+// core flash, a shockwave ring, the candy's own colour on the debris, and an
+// upward bias — the burst blooms UP off the cube rather than dribbling down it.
+
+export type BurstStyle = 'bloom' | 'confetti' | 'starburst' | 'pop'
+const BURST_STYLES: readonly BurstStyle[] = ['bloom', 'confetti', 'starburst', 'pop']
+let lastBurstStyle: BurstStyle | null = null
+
+/** The style the most recent catch used. Exposed so a test can assert the
+ *  no-repeat rule directly — the shape-set is a leaky proxy for it (`pop` and
+ *  `confetti` happen to emit the same shapes, just very differently). */
+export const getLastBurstStyle = (): BurstStyle | null => lastBurstStyle
+
+/** Shockwave ring — the punch that sells the impact. */
+const spawnShockRing = (x: number, y: number, color: string, scale: number): void => {
+  spawnParticle({
+    x, y, vx: 0, vy: 0,
+    life: rand(0.24, 0.34),
+    size: 0.012 * scale,
+    color,
+    shape: 'ring',
+    drag: 1,
+    growth: rand(5.5, 7.5),
+    glow: 1.4
+  })
+}
+
+/**
+ * The successful-catch burst. `intensity` (0..1, from the combo) scales count
+ * and energy, so a hot streak visibly escalates without changing the effect's
+ * character.
+ */
+const burstCatch = (x: number, y: number, color: string, intensity: number): void => {
+  let style = pick(BURST_STYLES)
+  if (style === lastBurstStyle) {
+    style = pick(BURST_STYLES.filter((s) => s !== lastBurstStyle))
+  }
+  lastBurstStyle = style
+
+  const boost = 1 + intensity * 0.6
+  spawnShockRing(x, y, color, boost)
+
+  // White-hot core: the flash at t=0 that makes the impact read before any of
+  // the debris has had time to move.
+  for (let i = 0; i < 3; i++) {
+    spawnParticle({
+      x, y,
+      vx: rand(-0.06, 0.06), vy: rand(-0.06, 0.02),
+      life: rand(0.10, 0.18),
+      size: rand(0.012, 0.020) * boost,
+      color: WHITE,
+      shape: 'spark',
+      drag: 0.01,
+      growth: 0.3,
+      glow: 1.6
+    })
+  }
+
+  if (style === 'bloom') {
+    // Even radial ring of sparks + slow drifting stars. Clean, symmetrical.
+    const n = Math.round(rand(14, 18) * boost)
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rand(-0.18, 0.18)
+      const sp = rand(0.20, 0.42) * boost
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.10,
+        life: rand(0.40, 0.70),
+        size: rand(0.005, 0.011),
+        color: Math.random() < 0.25 ? WHITE : color,
+        shape: 'spark',
+        drag: 0.03, grav: 0.35, growth: 0.4, glow: 1.1
+      })
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = rand(0, Math.PI * 2)
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * rand(0.06, 0.14), vy: Math.sin(a) * rand(0.06, 0.14) - 0.05,
+        life: rand(0.5, 0.8),
+        size: rand(0.010, 0.016),
+        color,
+        shape: 'star',
+        drag: 0.08, growth: 0.2, glow: 1.3
+      })
+    }
+    return
+  }
+
+  if (style === 'confetti') {
+    // A fountain of tumbling shards — the candy visibly breaking apart.
+    const n = Math.round(rand(12, 16) * boost)
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + rand(-1.05, 1.05)
+      const sp = rand(0.24, 0.52) * boost
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: rand(0.55, 0.95),
+        size: rand(0.008, 0.015),
+        color: Math.random() < 0.2 ? WHITE : color,
+        shape: 'shard',
+        drag: 0.55, grav: 1.5, rotVel: rand(-14, 14), growth: 0.85, glow: 0.8
+      })
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = rand(0, Math.PI * 2)
+      const sp = rand(0.15, 0.3)
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.08,
+        life: rand(0.3, 0.5),
+        size: rand(0.005, 0.009),
+        color,
+        shape: 'spark',
+        drag: 0.02, glow: 1.1
+      })
+    }
+    return
+  }
+
+  if (style === 'starburst') {
+    // Long streaks fired along a few spokes + twinkles. Reads as "sharp".
+    const spokes = Math.round(rand(5, 8))
+    const base = rand(0, Math.PI * 2)
+    for (let i = 0; i < spokes; i++) {
+      const a = base + (i / spokes) * Math.PI * 2 + rand(-0.1, 0.1)
+      const sp = rand(0.42, 0.72) * boost
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.06,
+        life: rand(0.24, 0.40),
+        size: rand(0.010, 0.018),
+        color: Math.random() < 0.3 ? WHITE : color,
+        shape: 'streak',
+        drag: 0.01, growth: 0.15, glow: 1.4
+      })
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * sp * 0.45, vy: Math.sin(a) * sp * 0.45,
+        life: rand(0.35, 0.6),
+        size: rand(0.005, 0.009),
+        color,
+        shape: 'spark',
+        drag: 0.03, grav: 0.4
+      })
+    }
+    for (let i = 0; i < Math.round(rand(3, 6)); i++) {
+      const a = rand(0, Math.PI * 2)
+      spawnParticle({
+        x, y,
+        vx: Math.cos(a) * rand(0.05, 0.18), vy: Math.sin(a) * rand(0.05, 0.18) - 0.06,
+        life: rand(0.45, 0.75),
+        size: rand(0.009, 0.015),
+        color: WHITE,
+        shape: 'star',
+        drag: 0.06, rotVel: rand(-5, 5), growth: 0.25, glow: 1.5
+      })
+    }
+    return
+  }
+
+  // 'pop' — dense, short, punchy. Plain on its own, which is exactly why it
+  // only ever turns up as one of four.
+  const n = Math.round(rand(18, 24) * boost)
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2)
+    const sp = rand(0.10, 0.50) * boost
+    spawnParticle({
+      x, y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.12,
+      life: rand(0.22, 0.48),
+      size: rand(0.004, 0.010),
+      color: Math.random() < 0.3 ? WHITE : color,
+      shape: 'spark',
+      drag: 0.015, grav: 0.5, growth: 0.3, glow: 1.2
+    })
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = rand(0, Math.PI * 2)
+    spawnParticle({
+      x, y,
+      vx: Math.cos(a) * rand(0.2, 0.36), vy: Math.sin(a) * rand(0.2, 0.36),
+      life: rand(0.4, 0.7),
+      size: rand(0.008, 0.013),
+      color,
+      shape: 'shard',
+      drag: 0.5, grav: 1.3, rotVel: rand(-12, 12), glow: 0.7
+    })
+  }
+}
+
+// ─── Failure VFX ────────────────────────────────────────────────────────────
+//
+// Deliberately the OPPOSITE of a catch on every axis the eye reads:
+//   colour    — desaturated grey + a sick red, never the candy's own colour
+//   direction — sags DOWNWARD under heavy gravity instead of blooming upward
+//   energy    — slow, smeary smoke instead of fast, crisp sparks
+//   shape     — no stars, no streaks; broken shards and soot
+// You should be able to tell a catch from a miss with the sound off, out of the
+// corner of your eye.
+
+const MISS_GREYS = ['#8a94a6', '#5b6478', '#c3cbd9'] as const
+/** Smoke has to be LIGHTER than the backdrop it drifts across, or there is
+ *  nothing for it to occlude and it simply doesn't appear. */
+const SMOKE_TONES = ['#5b6478', '#6f7a88', '#4a5468'] as const
+
+/**
+ * `wrongLane` = the candy hit the FLOOR, not the cube, so it gets a flat, wide
+ * ground-splat that sprays sideways. A wrong-COLOUR hit gets a sharp vertical
+ * shatter off the cube's face. Two different mistakes, two different pictures.
+ */
+const burstMiss = (x: number, y: number, wrongLane: boolean): void => {
+  // A dull red shockwave — the same beat as the catch's ring, in the wrong
+  // colour. The rhyme is the point: it lands on the same frame, so the
+  // DIFFERENCE is what registers.
+  spawnParticle({
+    x, y, vx: 0, vy: 0,
+    life: rand(0.28, 0.40),
+    size: 0.012,
+    color: '#ff2d55',
+    shape: 'ring',
+    drag: 1,
+    growth: rand(3.5, 4.5),
+    glow: 0.9
+  })
+
+  const shards = Math.round(rand(8, 12))
+  for (let i = 0; i < shards; i++) {
+    const a = wrongLane
+      ? (Math.random() < 0.5 ? Math.PI : 0) + rand(-0.7, 0.7) // sideways splat
+      : -Math.PI / 2 + rand(-0.9, 0.9)                        // vertical shatter
+    const sp = wrongLane ? rand(0.16, 0.34) : rand(0.20, 0.40)
+    spawnParticle({
+      x, y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: rand(0.5, 0.8),
+      size: rand(0.006, 0.012),
+      color: Math.random() < 0.3 ? '#ff4d6d' : pick(MISS_GREYS),
+      shape: 'shard',
+      drag: 0.6,
+      grav: 2.4,   // markedly heavier than any catch debris — it SAGS
+      rotVel: rand(-9, 9),
+      glow: 0.35   // barely glows; a miss must look DULL next to a catch
+    })
+  }
+
+  // Soot. The single strongest "that was bad" cue, because nothing in a
+  // successful catch produces smoke.
+  //
+  // The colour is a LIGHT slate, not near-black. Soot darker than the backdrop
+  // has nothing to occlude on a near-black playfield — it was invisible. Smoke
+  // has to be lighter than what it drifts across to read as smoke at all.
+  const puffs = Math.round(rand(3, 5))
+  for (let i = 0; i < puffs; i++) {
+    spawnParticle({
+      x: x + rand(-0.02, 0.02), y: y + rand(-0.01, 0.01),
+      vx: rand(-0.05, 0.05), vy: rand(-0.10, -0.03),
+      life: rand(0.6, 1.0),
+      size: rand(0.016, 0.030),
+      color: pick(SMOKE_TONES),
+      shape: 'smoke',
+      drag: 0.35,
+      grav: -0.12,  // rises
+      rotVel: rand(-1.2, 1.2),
+      growth: rand(1.8, 2.6),
+      glow: 0
+    })
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const a = rand(0, Math.PI * 2)
+    spawnParticle({
+      x, y,
+      vx: Math.cos(a) * rand(0.05, 0.16), vy: Math.sin(a) * rand(0.05, 0.16),
+      life: rand(0.25, 0.45),
+      size: rand(0.004, 0.007),
+      color: '#ff2d55',
+      shape: 'spark',
+      drag: 0.05, grav: 1.2, growth: 0.3, glow: 0.8
+    })
+  }
+}
+
+const pushFloat = (text: string, x: number, y: number, color: string, scale = 1): void => {
+  const f = game.floats[floatCursor]!
+  floatCursor = (floatCursor + 1) % MAX_FLOATS
+  f.text = text; f.x = x; f.y = y
+  f.life = 1.1; f.maxLife = 1.1
+  f.color = color; f.scale = scale
+}
+
+/** Praise tiers. The GDD calls out giant "NICE" / "EXCELLENT!" popups; they
+ *  fire on combo milestones so they stay meaningful instead of on every catch. */
+const praiseFor = (c: number): { key: string; scale: number } | null => {
+  if (c === 3) return { key: 'praise.nice', scale: 1 }
+  if (c === 6) return { key: 'praise.great', scale: 1.15 }
+  if (c === 10) return { key: 'praise.excellent', scale: 1.3 }
+  if (c > 10 && c % 5 === 0) return { key: 'praise.excellent', scale: 1.3 }
+  return null
+}
+
+/** Set by the scene so the engine can emit already-translated praise strings
+ *  without importing vue-i18n (which would need an active component instance). */
+let translate: (key: string) => string = (k) => k
+export const setTranslator = (fn: (key: string) => string): void => { translate = fn }
+
+// ─── Spawn director ─────────────────────────────────────────────────────────
+//
+// Spawns only colours the player still OWES. `outstanding` subtracts both the
+// catches already banked and the items of that colour currently in flight, so
+// the director never over-spawns — and when an item is fumbled, its colour's
+// debt goes back up and a replacement is queued automatically. That's what
+// makes "the level runs until every quota is filled" fall out for free.
+
+let spawnTimer = 0
+let lastSpawnColor: CandyColor | null = null
+let sameColorRun = 0
+let laneCursor = 0
+
+const inFlight = (color: CandyColor): number => {
+  let n = 0
+  for (const it of game.items) if (!it.dead && it.color === color) n++
+  return n
+}
+
+const outstanding = (color: CandyColor): number => {
+  const quota = game.level.quotas[color] ?? 0
+  return quota - caught[color] - inFlight(color)
+}
+
+/** Pick the next colour to spawn: weighted by how much is still owed, but
+ *  refusing a third consecutive repeat when an alternative exists — a long
+ *  same-colour run means no rotation, which is no gameplay. */
+const pickColor = (): CandyColor | null => {
+  const owed = levelColors(game.level).filter((c) => outstanding(c) > 0)
+  if (owed.length === 0) return null
+
+  let pool = owed
+  if (lastSpawnColor && sameColorRun >= 2 && owed.length > 1) {
+    pool = owed.filter((c) => c !== lastSpawnColor)
+  }
+
+  // Weight by remaining debt so the quotas finish at roughly the same time
+  // instead of the last colour trickling out alone at the end.
+  let total = 0
+  for (const c of pool) total += outstanding(c)
+  let roll = Math.random() * total
+  for (const c of pool) {
+    roll -= outstanding(c)
+    if (roll <= 0) return c
+  }
+  return pool[pool.length - 1] ?? null
+}
+
+const spawnItem = (): void => {
+  const color = pickColor()
+  if (!color) return
+
+  const level = game.level
+
+  // Round-robin the spawn lanes (with a jitter) rather than randomising: pure
+  // random clumps items into one column, which both looks broken and lets the
+  // player park the cube in one lane and stop moving.
+  const lane = (laneCursor + 1 + Math.floor(Math.random() * (LANE_COUNT - 1))) % LANE_COUNT
+  laneCursor = lane
+
+  // Cross-lane candy: drift to a NEIGHBOURING lane (never a two-lane jump — that
+  // reads as teleporting rather than curving). Decided here, at spawn, so the
+  // arc is honest from the first frame.
+  let targetLane = lane
+  if (Math.random() < level.crossLaneChance) {
+    const options = [lane - 1, lane + 1].filter((l) => l >= 0 && l < LANE_COUNT)
+    targetLane = options[Math.floor(Math.random() * options.length)] ?? lane
+  }
+
+  game.items.push({
+    id: nextItemId++,
+    color,
+    t: 0,
+    lane,
+    targetLane,
+    spin: Math.random() * Math.PI * 2,
+    dead: false
+  })
+
+  game.nodePulse[lane] = 1
+  sameColorRun = color === lastSpawnColor ? sameColorRun + 1 : 0
+  lastSpawnColor = color
+}
+
+// ─── Resolution ─────────────────────────────────────────────────────────────
+
+const { playSound } = useSounds()
+const { triggerShake } = useScreenshake()
+
+/** Where the cube's catching face sits, normalised. Kept in sync by the
+ *  renderer (it owns the layout); the engine needs it to place VFX. */
+export let cubeFaceY = 0.82
+export const setCubeFaceY = (y: number): void => { cubeFaceY = y }
+
+const onCatch = (item: Item): void => {
+  const level = game.level
+  const pos = itemPos(item, level, cubeFaceY)
+
+  caught[item.color] = Math.min(
+    (level.quotas[item.color] ?? 0),
+    caught[item.color] + 1
+  )
+  combo.value += 1
+  peakCombo.value = Math.max(peakCombo.value, combo.value)
+  score.value += Math.round(100 * comboMult.value)
+
+  const intensity = Math.min(1, combo.value / 12)
+  burstCatch(pos.x, pos.y, item.color, intensity)
+  game.squash = 1
+  game.flash = 1
+
+  // Pitch climbs with the combo so a streak audibly builds.
+  playSound('catch', 0.05, 1 + Math.min(0.6, combo.value * 0.04))
+
+  const praise = praiseFor(combo.value)
+  if (praise) {
+    pushFloat(translate(praise.key), cubeX(), cubeFaceY - 0.18, '#ffffff', praise.scale)
+    playSound('praise', 0.05)
+  }
+}
+
+/**
+ * A failed item. `wrongLane` distinguishes the two failure modes, because they
+ * are different mistakes and must not feel the same:
+ *
+ *   • wrong COLOUR (you were there, you just had the wrong face up) — the cube
+ *     takes the hit and shakes horizontally, per GDD 2.1.
+ *   • wrong LANE (you weren't there at all) — the candy detonates on the floor
+ *     where it landed and the cube is untouched. Shaking the cube for an item
+ *     that never reached it would be a lie about what happened.
+ */
+const onMiss = (item: Item, wrongLane: boolean): void => {
+  const level = game.level
+  const pos = itemPos(item, level, cubeFaceY)
+
+  misses.value += 1
+  combo.value = 0
+  burstMiss(pos.x, pos.y, wrongLane)
+
+  game.errorGlow = 1
+  if (wrongLane) {
+    triggerShake('small')
+  } else {
+    game.shake = 1
+    game.flash = -1
+    triggerShake('small')
+  }
+  playSound('miss', 0.05)
+}
+
+const clearItems = (): void => { game.items.length = 0 }
+
+// ─── Lifecycle ──────────────────────────────────────────────────────────────
+
+/** Load a level and return to the pre-start (`idle`) state. */
+export const resetForLevel = (id: number): void => {
+  const level = getLevel(id)
+  game.level = level
+  currentLevel.value = level
+
+  clearItems()
+  for (const p of game.particles) p.life = 0
+  for (const f of game.floats) f.life = 0
+  for (let i = 0; i < game.nodePulse.length; i++) game.nodePulse[i] = 0
+
+  // Shuffle which colour sits on which facet each level, so muscle memory from
+  // the previous level doesn't trivialise the next one. Only the level's own
+  // colours need to be reachable, but all four are always painted (the cube has
+  // four faces regardless of how many the quota uses).
+  const shuffled = [...CANDY_COLORS]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!]
+  }
+  game.facets = shuffled
+
+  game.rot = 0
+  game.rotVisual = 0
+  game.rotVel = 0
+  game.cubeLane = START_LANE
+  game.cubeLaneVisual = START_LANE
+  game.cubeLaneVel = 0
+  game.shake = 0
+  game.squash = 0
+  game.flash = 0
+  game.errorGlow = 0
+
+  for (const c of CANDY_COLORS) caught[c] = 0
+  score.value = 0
+  combo.value = 0
+  peakCombo.value = 0
+  misses.value = 0
+  topColorRef.value = topColor()
+
+  spawnTimer = 0
+  lastSpawnColor = null
+  sameColorRun = 0
+  laneCursor = 0
+  phase.value = 'idle'
+}
+
+/** Begin play. The first item is given a beat of air so the player can read the
+ *  board before anything is falling at them. */
+export const begin = (): void => {
+  if (phase.value === 'playing') return
+  phase.value = 'playing'
+  spawnTimer = -450 // ms of grace before the first spawn
+}
+
+/** Rotate the cube. `dir` is +1 (clockwise) or −1 (counter-clockwise). */
+export const rotate = (dir: 1 | -1): void => {
+  if (phase.value !== 'playing') return
+  game.rot += dir
+  // Kick the tween so the spin starts with visible momentum instead of easing
+  // in from zero — this is what makes the input feel crisp.
+  game.rotVel += dir * 6
+  topColorRef.value = topColor()
+  playSound('rotate', 0.03, 0.95 + Math.random() * 0.1)
+}
+
+/**
+ * Slide the cube one lane. `dir` is −1 (left) or +1 (right).
+ *
+ * `cubeLane` (the LOGICAL lane) updates instantly, so a catch resolves against
+ * the lane the player asked for even if the slide animation is still in flight.
+ * Movement is a timing act; making the player wait out an animation before their
+ * input counts would feel broken. The tween is fast enough (~150ms) that the
+ * cube visibly arrives anyway.
+ *
+ * At the edge lanes the move is refused rather than wrapping — wrapping from
+ * lane 2 to lane 0 would send the cube flying across the whole board on what the
+ * player thought was a one-step nudge.
+ */
+export const moveLane = (dir: 1 | -1): void => {
+  if (phase.value !== 'playing') return
+  const next = game.cubeLane + dir
+  if (next < 0 || next >= LANE_COUNT) return
+  game.cubeLane = next
+  playSound('move', 0.035, 0.95 + Math.random() * 0.1)
+}
+
+/** Rewarded-ad continue: wipe the board, hand back the miss budget, resume.
+ *  Quota progress is deliberately KEPT — that's the whole value of the watch. */
+export const revive = (): void => {
+  if (phase.value !== 'failed') return
+  clearItems()
+  misses.value = 0
+  combo.value = 0
+  game.errorGlow = 0
+  spawnTimer = -600
+  phase.value = 'playing'
+}
+
+// ─── Fixed-step tick ────────────────────────────────────────────────────────
+
+const STEP_MS = 1000 / 120
+const MAX_CATCHUP_MS = 250
+let accumulator = 0
+
+/** Advance the simulation by `frameMs` of wall time, in fixed 120 Hz steps.
+ *  Called once per RAF from the scene. */
+export const step = (frameMs: number): void => {
+  // A paused game still gets its RAF (the scene keeps drawing so the canvas
+  // doesn't go stale under a modal), but must not advance.
+  if (isGamePaused.value) return
+
+  // Clamp the catch-up budget. After a tab-restore `frameMs` can be seconds;
+  // without this the loop would try to run hundreds of steps in one frame and
+  // stall the main thread — the classic spiral of death.
+  accumulator += Math.min(frameMs, MAX_CATCHUP_MS)
+
+  while (accumulator >= STEP_MS) {
+    accumulator -= STEP_MS
+    tick(STEP_MS)
+  }
+}
+
+const tick = (dtMs: number): void => {
+  const dt = dtMs / 1000
+  const level = game.level
+  game.clock += dt
+
+  // ── Cube rotation tween ──
+  //
+  // Exponential approach, NOT a spring. This used to be an under-damped spring
+  // so the cube would overshoot and wobble into place — "juice". In practice the
+  // wobble fights the player: the cube is the thing you are reading to decide
+  // whether to turn again, and a face that keeps swinging past its mark is a
+  // face you cannot trust at a glance. It pulled attention off the falling
+  // candy, which is where attention belongs.
+  //
+  // Now it turns fast and STOPS. Reaches ~95% in ~120ms, never crosses the mark.
+  const TURN_RESPONSE = 5e-9 // smaller = snappier; frame-rate independent
+  game.rotVisual += (game.rot - game.rotVisual) * (1 - Math.pow(TURN_RESPONSE, dt))
+  game.rotVel = 0
+
+  // ── Cube lane slide ──
+  //
+  // Same treatment, and for a stronger reason: lane position is INFORMATION. An
+  // under-damped slide sailed ~0.65 of a lane past its target and rang for the
+  // better part of a second, during which the cube was drawn in a lane it was
+  // not logically in — so "which lane am I in?" became unanswerable by looking,
+  // and that is the one question the whole mechanic rests on.
+  //
+  // Reaches ~90% of the distance in ~150ms and never crosses the target.
+  const SLIDE_RESPONSE = 2e-7
+  const prevVisual = game.cubeLaneVisual
+  game.cubeLaneVisual += (game.cubeLane - game.cubeLaneVisual) * (1 - Math.pow(SLIDE_RESPONSE, dt))
+  // Kept purely so the renderer can BANK the cube slightly into its movement —
+  // a hint of momentum, without lying about position.
+  game.cubeLaneVel = (game.cubeLaneVisual - prevVisual) / dt
+
+  // ── Impulse decays ──
+  const decay = (v: number, rate: number): number => {
+    const next = v * Math.pow(rate, dt)
+    return Math.abs(next) < 0.001 ? 0 : next
+  }
+  game.shake = decay(game.shake, 0.0008)
+  game.squash = decay(game.squash, 0.0005)
+  game.flash = decay(game.flash, 0.0002)
+  game.errorGlow = decay(game.errorGlow, 0.02)
+  for (let i = 0; i < game.nodePulse.length; i++) {
+    game.nodePulse[i] = decay(game.nodePulse[i]!, 0.02)
+  }
+
+  // ── Particles ──
+  // Every mark carries its OWN drag and gravity now, which is what lets one
+  // burst hold heavy tumbling shards, brake-hard sparks and rising smoke at the
+  // same time. Gravity is aspect-scaled for the same reason spawn velocities are
+  // (see `setViewAspect`) — otherwise debris falls visibly faster in portrait.
+  for (const p of game.particles) {
+    if (p.life <= 0) continue
+    p.life -= dt
+    p.x += p.vx * dt
+    p.y += p.vy * dt
+
+    const d = Math.pow(p.drag, dt)
+    p.vx *= d
+    p.vy *= d
+    p.vy += p.grav * viewAspect * dt
+    p.rot += p.rotVel * dt
+  }
+
+  // ── Float texts ──
+  for (const f of game.floats) {
+    if (f.life <= 0) continue
+    f.life -= dt
+    f.y -= 0.06 * dt
+  }
+
+  if (phase.value !== 'playing') return
+
+  // The GAMEPLAY clock. `timeScale` < 1 (the rubber-band assist) slows candy and
+  // spawning only — everything above this line, notably the cube's own tweens,
+  // stays on real time so the controls keep their snap. See `setTimeScale`.
+  const gameMs = dtMs * timeScale
+
+  // ── Spawning ──
+  spawnTimer += gameMs
+  const gap = level.spawnIntervalMs + (Math.random() - 0.5) * 2 * level.spawnJitterMs
+  if (spawnTimer >= gap) {
+    spawnTimer = 0
+    spawnItem()
+  }
+
+  // ── Items ──
+  const perStep = gameMs / level.fallMs
+  for (const item of game.items) {
+    if (item.dead) continue
+    item.t += perStep
+    item.spin += dt * 1.6
+
+    if (item.t >= 1) {
+      item.dead = true
+      // Resolve against the LOGICAL lane + rotation, not the tweened visuals:
+      // input must feel instant. Both tweens are fast enough (~150ms) that a
+      // last-moment move or spin still visibly lands before the burst plays.
+      if (item.targetLane !== game.cubeLane) {
+        onMiss(item, true)          // wasn't there at all
+      } else if (item.color === topColor()) {
+        onCatch(item)               // right lane, right face
+      } else {
+        onMiss(item, false)         // right lane, wrong face
+      }
+    }
+  }
+
+  // Compact the item list once per tick (cheap: the list is tiny).
+  if (game.items.some((i) => i.dead)) {
+    game.items = game.items.filter((i) => !i.dead)
+  }
+
+  // ── Win / lose ──
+  // Fail first: a miss that both busts the budget AND fills the last quota
+  // should read as a failure, not a clear.
+  if (misses.value > level.maxMisses) {
+    phase.value = 'failed'
+    clearItems()
+    triggerShake('strong')
+    playSound('fail', 0.06)
+    return
+  }
+
+  if (isQuotaComplete.value) {
+    phase.value = 'cleared'
+    clearItems()
+    playSound('level-clear', 0.07)
+  }
+}
+
+// ─── DEV debug handle ───────────────────────────────────────────────────────
+//
+// Exposes the live engine on `window.__candy` so the game can be driven and
+// asserted against from the browser console / a DevTools MCP session — the only
+// way to prove the catch/miss/combo path end-to-end in a REAL browser (a jsdom
+// test can't run the RAF loop or the renderer). Mirrors the existing
+// `window.__audioDebug` hook in `useAds.ts`.
+//
+// Gated on `import.meta.env.DEV`, so Rollup eliminates it from every production
+// and platform build.
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  ;(window as unknown as Record<string, unknown>).__candy = {
+    game,
+    state: () => ({
+      phase: phase.value,
+      score: score.value,
+      combo: combo.value,
+      misses: misses.value,
+      missesLeft: missesLeft.value,
+      caught: { ...caught },
+      topColor: topColor(),
+      cubeLane: game.cubeLane,
+      /** The rubber-band assist currently in force (1 = full speed). Surfaced
+       *  because a stale scale is invisible otherwise, and it silently
+       *  invalidates any timing measurement taken against it. */
+      timeScale,
+      level: currentLevel.value.id,
+      quotas: currentLevel.value.quotas,
+      progress: levelProgress.value,
+      /** The item closest to the cube — the colour to match AND the lane to be
+       *  standing in. Both are what you must solve NEXT. */
+      incoming: game.items.length
+        ? (() => {
+            const it = game.items.reduce((a, b) => (a.t > b.t ? a : b))
+            return { color: it.color, lane: it.targetLane, t: +it.t.toFixed(2) }
+          })()
+        : null
+    }),
+    rotate,
+    moveLane,
+    begin,
+    resetForLevel,
+    setTimeScale
+  }
+}
+
+const useCandyGame = () => ({
+  game,
+  phase,
+  score,
+  combo,
+  comboMult,
+  misses,
+  missesLeft,
+  caught,
+  peakCombo,
+  currentLevel,
+  levelProgress,
+  isQuotaComplete,
+  topColorRef,
+  resetForLevel,
+  begin,
+  rotate,
+  moveLane,
+  revive,
+  step
+})
+
+export default useCandyGame

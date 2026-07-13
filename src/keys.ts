@@ -1,39 +1,39 @@
 // ─── Game-progress field catalogue ──────────────────────────────────────────
 //
-// Field names INSIDE the single `epicrolla_state` blob (see `useEpicState.ts`).
+// Field names INSIDE the single `candy_state` blob (see `useCandyState.ts`).
 // These are not separate localStorage keys — they're properties of the one
 // persisted object — but they're still a contract with the player base:
 // renaming any of them strands existing players' progress on the old field.
 // Treat them as load-bearing constants.
 
-export const STAGE_KEY = 'epic_stage'
-export const COINS_KEY = 'epic_coins'
-export const UPGRADES_KEY = 'epic_upgrades'
-export const BEST_SCORE_KEY = 'epic_best_score'
-// Pre-bought "Second Chance": a sticky flag that arms the player to start every
-// run with angel wings + the second-chance shield until one is consumed.
-export const START_SECOND_CHANCE_KEY = 'epic_start_second_chance'
-// Cosmetic ball skins: { owned: string[], selected: string }. Owned IDs are
-// purchased with coins; `selected` is the equipped skin rendered on the ball.
-export const SKINS_KEY = 'epic_skins'
-// Best tiles travelled in ENDLESS mode (separate from the campaign best score).
-export const BEST_ENDLESS_KEY = 'epic_best_endless'
-// First-run onboarding assist consumed flag (true once the first run finishes).
-export const ONBOARDED_KEY = 'epic_onboarded'
-// Daily missions: { day: 'YYYY-MM-DD', missions: Mission[] } (regen per day).
-export const MISSIONS_KEY = 'epic_missions'
-// First-run-of-day 2× bonus bookkeeping: the local day it was last consumed.
-export const DAILY_BONUS_DAY_KEY = 'epic_daily_bonus_day'
-// One-time "you can afford an upgrade" spotlight on the Upgrades button (#16).
-export const UPGRADE_SPOTLIGHT_KEY = 'epic_upgrade_spotlight_seen'
-// Achievements (roadmap #13): { claimed: string[], stats: { tiles, coins,
-// items, clears, bestRun } }. Lifetime counters + which milestones were banked.
-export const ACHIEVEMENTS_KEY = 'epic_achievements'
-// Skin IDs the player has already seen in the Skin shop — drives the "NEW!"
-// badge on freshly-owned / newly-unlocked skins (roadmap #12). string[].
-export const SKINS_SEEN_KEY = 'epic_skins_seen'
-// Mobile-only hard audio mute (boolean). On phones the OS volume rocker owns the
-// device level and the Web Audio gain has no effect, so the on-screen mute is a
-// silence toggle instead: suspend all audio + block new music/SFX. Persisted so
-// it sticks across sessions; only ever honoured on mobile (see useMobileAudioMute).
-export const MOBILE_MUTE_KEY = 'epic_mobile_mute'
+/** Highest level the player has UNLOCKED (i.e. the next one to play). */
+export const LEVEL_KEY = 'candy_level'
+/** Highest level ever reached — never decreases, drives unlock gates. */
+export const MAX_LEVEL_KEY = 'candy_max_level'
+/** Per-level star rating: Record<levelId, 1 | 2 | 3>. Best result is kept. */
+export const STARS_KEY = 'candy_stars'
+/** Consecutive failed attempts per level: Record<levelId, number>. Drives the
+ *  rubber-band assist (each loss slows time a little); cleared on a win. */
+export const FAILS_KEY = 'candy_fails'
+/** Coin wallet (plain number). */
+export const COINS_KEY = 'candy_coins'
+/** Best score across all levels. */
+export const BEST_SCORE_KEY = 'candy_best_score'
+/** Lifetime levels started — GamePix happy-moment cadence + battle pass. */
+export const GAMES_PLAYED_KEY = 'candy_games_played'
+/** Longest catch combo ever reached. */
+export const BEST_COMBO_KEY = 'candy_best_combo'
+/** Daily missions: { day: 'YYYY-MM-DD', missions: Mission[] } (regen per day). */
+export const MISSIONS_KEY = 'candy_missions'
+/** Achievements: { claimed: string[], stats: { catches, coins, perfects,
+ *  clears, bestCombo } }. Lifetime counters + which milestones were banked. */
+export const ACHIEVEMENTS_KEY = 'candy_achievements'
+/** First-run-of-day 2× bonus bookkeeping: the local day it was last consumed. */
+export const DAILY_BONUS_DAY_KEY = 'candy_daily_bonus_day'
+/** First-run onboarding assist consumed flag (true once level 1 finishes). */
+export const ONBOARDED_KEY = 'candy_onboarded'
+/** Mobile-only hard audio mute (boolean). On phones the OS volume rocker owns
+ *  the device level and the Web Audio gain has no effect, so the on-screen mute
+ *  is a silence toggle instead: suspend all audio + block new music/SFX.
+ *  Persisted so it sticks across sessions; only honoured on mobile. */
+export const MOBILE_MUTE_KEY = 'candy_mobile_mute'

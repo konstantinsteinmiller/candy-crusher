@@ -4,15 +4,15 @@ import { nextTick } from 'vue'
 // ─── Cloud → composable hydrate (CrazyGames cloud-only mode) ────────────────
 //
 // Proves the load-side wiring: the whole game state lives in the single
-// `epicrolla_state` blob (an allowlisted payload key), so the
+// `candy_state` blob (an allowlisted payload key), so the
 // CrazyGamesStrategy mirrors it verbatim to `sdk.data`. On boot,
-// `reloadEpicState()` is wired into the `saveDataVersion` bump inside
+// `reloadCandyState()` is wired into the `saveDataVersion` bump inside
 // useSaveStatus, so every `watch(saveDataVersion)` consumer (coins, stage,
 // upgrades, battle pass) sees the freshly-hydrated blob instead of the empty
 // pre-hydrate snapshot.
 
 const MANIFEST_KEY = '__save_internal__crazy_keys'
-const STATE_KEY = 'epicrolla_state'
+const STATE_KEY = 'candy_state'
 
 const makeFakeData = (seed: Record<string, string> = {}) => {
   const store = new Map<string, string>(Object.entries(seed))
@@ -31,16 +31,16 @@ beforeEach(() => {
   vi.resetModules()
 })
 
-/** A CG-cloud snapshot whose `epicrolla_state` blob carries a full set of
+/** A CG-cloud snapshot whose `candy_state` blob carries a full set of
  *  persisted properties, plus the meta blob the merge resolver needs to pick
  *  remote over an empty local. */
 const seededCloud = async () => {
   const { META_KEY } = await import('@/utils/save/SaveMergePolicy')
   const cloudBlob = {
-    epic_upgrades: { levels: { powerupDuration: 3, magnetRange: 2 } },
-    epic_coins: 500,
-    epic_stage: 5,
-    epic_max_stage: 5,
+    candy_stars: { 1: 3, 2: 3, 3: 2, 4: 2 },
+    candy_coins: 500,
+    candy_level: 5,
+    candy_max_level: 5,
     spinner_battle_pass: {
       xp: 40,
       unlockedStages: 3,
@@ -77,40 +77,43 @@ const bootCloudOnly = async (data: ReturnType<typeof makeFakeData>) => {
   return manager
 }
 
-describe('epicrolla_state cloud hydrate → composable refresh', () => {
-  it('loads cloud upgrades into useEpicProgress after boot', async () => {
-    const prog = await import('@/use/useEpicProgress')
-    expect(prog.levelOf('powerupDuration')).toBe(0)
+describe('candy_state cloud hydrate → composable refresh', () => {
+  it('loads the cloud star ratings into useCandyProgress after boot', async () => {
+    const prog = await import('@/use/useCandyProgress')
+    expect(prog.starsFor(1)).toBe(0)
 
     await bootCloudOnly(await seededCloud())
 
-    expect(prog.levelOf('powerupDuration')).toBe(3)
-    expect(prog.levelOf('magnetRange')).toBe(2)
+    expect(prog.starsFor(1)).toBe(3)
+    expect(prog.starsFor(3)).toBe(2)
   })
 
   it('refreshes every saveDataVersion-backed property from the cloud blob', async () => {
-    const prog = await import('@/use/useEpicProgress')
-    const { default: useEpicConfig } = await import('@/use/useEpicConfig')
+    const prog = await import('@/use/useCandyProgress')
+    const { default: useCandyConfig } = await import('@/use/useCandyConfig')
     const { default: useBattlePass } = await import('@/use/useBattlePass')
 
-    const cfg = useEpicConfig()
+    const cfg = useCandyConfig()
     const bp = useBattlePass()
     const progApi = prog.default()
 
     await bootCloudOnly(await seededCloud())
 
-    expect(prog.levelOf('powerupDuration')).toBe(3)
+    expect(prog.starsFor(1)).toBe(3)
     expect(cfg.coins.value).toBe(500)
-    expect(progApi.stage.value).toBe(5)
+    expect(progApi.level.value).toBe(5)
+    expect(progApi.maxLevel.value).toBe(5)
+    // 3 + 3 + 2 + 2 — the headline meta number the HUD shows.
+    expect(progApi.totalStars.value).toBe(10)
     expect(bp.unlockedStages.value).toBe(3)
     expect(bp.currentXp.value).toBe(40)
   })
 
   it('refreshes refs on a post-boot recovery hydrate (background retry path)', async () => {
-    const prog = await import('@/use/useEpicProgress')
+    const prog = await import('@/use/useCandyProgress')
     const data = makeFakeData()
     const manager = await bootCloudOnly(data)
-    expect(prog.levelOf('powerupDuration')).toBe(0)
+    expect(prog.starsFor(1)).toBe(0)
 
     const seeded = await seededCloud()
     for (const [k, v] of seeded.store) data.store.set(k, v)
@@ -118,19 +121,19 @@ describe('epicrolla_state cloud hydrate → composable refresh', () => {
     await manager.retryHydrate()
     await flush()
 
-    expect(prog.levelOf('powerupDuration')).toBe(3)
+    expect(prog.starsFor(1)).toBe(3)
   })
 })
 
-describe('epicrolla_state persistence round-trip (write → sdk.data)', () => {
-  it('mirrors the whole blob (upgrades included) to sdk.data', async () => {
+describe('candy_state persistence round-trip (write → sdk.data)', () => {
+  it('mirrors the whole blob (star ratings included) to sdk.data', async () => {
     const data = makeFakeData()
     const manager = await bootCloudOnly(data)
 
     const blob = {
-      epic_upgrades: { levels: { powerupDuration: 4, coinValue: 1 } },
-      epic_coins: 250,
-      epic_stage: 3
+      candy_stars: { 1: 3, 2: 1 },
+      candy_coins: 250,
+      candy_level: 3
     }
     window.localStorage.setItem(STATE_KEY, JSON.stringify(blob))
 
@@ -140,12 +143,12 @@ describe('epicrolla_state persistence round-trip (write → sdk.data)', () => {
     const manifest = JSON.parse(data.store.get(MANIFEST_KEY)!)
     expect(manifest).toContain(STATE_KEY)
 
-    // Round-trips: a fresh boot over the same cloud restores upgrades.
+    // Round-trips: a fresh boot over the same cloud restores the star ratings.
     vi.resetModules()
     localStorage.clear()
-    const prog = await import('@/use/useEpicProgress')
+    const prog = await import('@/use/useCandyProgress')
     await bootCloudOnly(data)
-    expect(prog.levelOf('powerupDuration')).toBe(4)
-    expect(prog.levelOf('coinValue')).toBe(1)
+    expect(prog.starsFor(1)).toBe(3)
+    expect(prog.starsFor(2)).toBe(1)
   })
 })

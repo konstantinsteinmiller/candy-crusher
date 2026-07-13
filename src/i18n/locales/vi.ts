@@ -1,101 +1,147 @@
+
 export default {
-  'ads': {
-    'watch': 'Xem', 'revive': 'Hồi sinh', 'secondChance': 'Cơ hội thứ hai', 'doubleCoins': '2× xu', 'plusCoins': '+{n} xu'
-  },
-  'achievements': {
-    'title': 'Thành tựu', 'subtitle': 'Đạt cột mốc trọn đời để kiếm xu.', 'claim': 'Nhận', 'claimed': 'Đã nhận', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Người du hành thế giới', 'desc': 'Đi tổng cộng 1.000 ô.' },
-      'tiles5k': { 'name': 'Vận động viên marathon', 'desc': 'Đi tổng cộng 5.000 ô.' },
-      'tiles10k': { 'name': 'Người chạy đường dài', 'desc': 'Đi tổng cộng 10.000 ô.' },
-      'tiles100k': { 'name': 'Lữ khách', 'desc': 'Đi tổng cộng 100.000 ô.' },
-      'stage5': { 'name': 'Khởi đầu', 'desc': 'Đạt màn 5.' },
-      'stage10': { 'name': 'Lão luyện', 'desc': 'Đạt màn 10.' },
-      'stage20': { 'name': 'Kỳ cựu', 'desc': 'Đạt màn 20.' },
-      'clears25': { 'name': 'Người dọn dẹp', 'desc': 'Hoàn thành tổng cộng 25 màn.' },
-      'clears100': { 'name': 'Bách phu trưởng', 'desc': 'Hoàn thành tổng cộng 100 màn.' },
-      'bestRun100': { 'name': 'Vận động viên nước rút', 'desc': 'Đi 100 ô trong một lượt chơi.' },
-      'bestRun250': { 'name': 'Quỷ khoảng cách', 'desc': 'Đi 250 ô trong một lượt chơi.' },
-      'coins5k': { 'name': 'Nhà sưu tầm xu', 'desc': 'Thu thập tổng cộng 5.000 xu.' },
-      'coins50k': { 'name': 'Thủ quỹ', 'desc': 'Thu thập tổng cộng 50.000 xu.' },
-      'items50': { 'name': 'Người mở hộp', 'desc': 'Lấy tổng cộng 50 hộp vật phẩm.' },
-      'items250': { 'name': 'Kẻ tích trữ', 'desc': 'Lấy tổng cộng 250 hộp vật phẩm.' }
-    }
-  },
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'Hủy',
   'close': 'Đóng',
   'ok': 'Đồng ý',
   'continue': 'Tiếp tục',
   'tapToContinue': 'Chạm để tiếp tục',
   'clickToContinue': 'Nhấp để tiếp tục',
-  'stage': 'Màn',
   'rewards': 'PHẦN THƯỞNG',
   'tip': 'Mẹo',
   'crazyGamesOnly': 'Trò chơi này chỉ có trên',
   'startTouch': 'Chạm để bắt đầu',
   'startDesktop': 'Nhấp để bắt đầu',
-  'startSubhint': 'Lăn lên trên — đổi hướng để né các khoảng trống và chướng ngại vật!',
-  'hints': {
-    'tapToTurn': 'Chạm để đổi hướng',
-    'clickToTurn': 'Nhấp / Phím cách để đổi hướng'
+  'hud': {
+    'level': 'Màn',
+    'pause': 'Tạm dừng',
+    'tapToStart': 'Chạm để bắt đầu',
+    'hint': 'Di chuyển sang làn của viên kẹo, rồi xoay khối để màu của nó lên trên!'
   },
-  'powerups': {
-    'invuln': 'Bất tử',
-    'magnet': 'Nam châm hút xu',
-    'dodge': 'Bậc thầy né tránh',
-    'slowmo': 'Chuyển động chậm',
-    'push': 'Lực đẩy',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Lăn tiếp chứ?',
-    'body': 'Xem một quảng cáo ngắn để hồi sinh và tiếp tục lượt chơi.',
-    'watch': 'Xem & Tiếp tục',
-    'skip': 'Bỏ qua'
+  'controls': {
+    'title': 'Điều khiển',
+    'moveLeft': 'Sang trái',
+    'moveRight': 'Sang phải',
+    'moveLane': 'Đổi làn',
+    'turnRight': 'Xoay khối sang phải',
+    'turnLeft': 'Xoay khối sang trái',
+    'space': 'Space',
+    'lmb': 'Chuột trái',
+    'rmb': 'Chuột phải',
+    'swipe': 'Vuốt',
+    'tap': 'Chạm'
+  },
+  'levelSelect': {
+    'title': 'Màn chơi',
+    'subtitle': 'Chơi lại bất kỳ màn đã qua để giành ngôi sao còn thiếu.',
+    'starsCollected': 'ngôi sao đã thu thập'
+  },
+  'praise': {
+    'nice': 'TỐT',
+    'great': 'TUYỆT!',
+    'excellent': 'XUẤT SẮC!'
   },
   'result': {
-    'win': 'HOÀN THÀNH MÀN!',
-    'lose': 'KẾT THÚC',
-    'fell': 'Bạn đã rơi vào khoảng trống!',
-    'crashed': 'Bạn đã đâm vào chướng ngại vật!',
-    'tiles': 'Ô',
-    'winReward': 'gồm +{n} thưởng màn',
-    'double': 'Nhân đôi xu',
-    'firstRunDouble': '2× — lượt chơi đầu tiên hôm nay!',
-   'almost': 'Sắp rồi! Còn {n} ô nữa.', 'retry': 'Thử lại', },
-  'upgrades': {
-    'title': 'Nâng cấp',
-    'subtitle': 'Dùng xu để tăng sức mạnh vĩnh viễn.',
-    'level': 'Cấp {n}',
-    'maxedOut': 'TỐI ĐA',
-    'sellBack': 'Bán +{n}',
-    'spotlight': 'Tiêu ngay!',
-    'unlocksAtStage': '🔒 Màn {n}',
-    'names': {
-      'powerupDuration': 'Tăng sức mạnh',
-      'magnetRange': 'Phạm vi nam châm',
-      'coinValue': 'Giá trị xu',
-      'itemLuck': 'Hộp may mắn',
-      'dodgeApprentice': 'Học việc né tránh',
-      'deathMagnet': 'Nam châm tử thần',
-      'autoCollect': 'Tự động thu thập',
-      'rollingBoulder': 'Tảng đá lăn'
-    },
-    'descriptions': {
-      'powerupDuration': 'Tất cả vật phẩm tăng sức mạnh kéo dài hơn (+0.75s mỗi cấp).',
-      'magnetRange': 'Nam châm hút xu vươn xa hơn.',
-      'coinValue': 'Mỗi đồng xu bạn nhặt có giá trị cao hơn.',
-      'itemLuck': 'Hộp vật phẩm xuất hiện thường xuyên hơn.',
-      'dodgeApprentice': 'Tự động né một ô chết người, sau đó nạp lại (10s; −0.5s mỗi cấp).',
-      'deathMagnet': 'Khi chết, hút mọi đồng xu trong phạm vi 4 ô — giữ lại số xu lẽ ra đã mất.',
-      'autoCollect': 'Luôn thu thập xu từ các ô lân cận — nam châm 1 ô vĩnh viễn.',
-      'rollingBoulder': 'Lăn xuyên qua các chướng ngại vật hộp mà không hề hấn gì.'
-    },
-    'secondChance': {
-      'name': 'Cơ hội thứ hai',
-      'description': 'Bắt đầu mỗi lượt với đôi cánh thiên thần — sống sót qua một lần đâm hoặc rơi. Hiệu lực cho đến khi được dùng.',
-      'active': 'ĐANG BẬT',
-      'watch': 'Miễn phí'
+    'completed': 'HOÀN THÀNH!',
+    'failed': 'THẤT BẠI',
+    'cleared': 'Qua màn',
+    'nice': 'Tốt!',
+    'excellent': 'Xuất sắc!',
+    'flawless': 'Hoàn hảo — không hụt lần nào!',
+    'score': 'Điểm',
+    'earned': 'Nhận được',
+    'outOfMisses': 'Bạn đã hết lượt',
+    'continueAd': 'Xem & tiếp tục',
+    'retry': 'Thử lại',
+    'home': 'Trang chủ',
+    'next': 'Màn tiếp theo'
+  },
+  'ads': {
+    'watch': 'Xem',
+    'revive': 'Hồi sinh',
+    'doubleCoins': '2× xu',
+    'plusCoins': '+{n} xu'
+  },
+  'achievements': {
+    'title': 'Thành tựu',
+    'subtitle': 'Đạt cột mốc trọn đời để kiếm xu.',
+    'claim': 'Nhận',
+    'claimed': 'Đã nhận',
+    'progress': '{c} / {t}',
+    'items': {
+      'catches100': {
+        'name': 'Hảo ngọt',
+        'desc': 'Bắt tổng cộng 100 viên kẹo.'
+      },
+      'catches500': {
+        'name': 'Nhà sưu tầm kẹo',
+        'desc': 'Bắt tổng cộng 500 viên kẹo.'
+      },
+      'catches2k': {
+        'name': 'Cơn sốt đường',
+        'desc': 'Bắt tổng cộng 2.000 viên kẹo.'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'Bắt tổng cộng 10.000 viên kẹo.'
+      },
+      'level5': {
+        'name': 'Khởi đầu',
+        'desc': 'Đạt màn 5.'
+      },
+      'level11': {
+        'name': 'Bậc thầy lăng kính',
+        'desc': 'Đạt màn 11.'
+      },
+      'level24': {
+        'name': 'Huyền thoại neon',
+        'desc': 'Đạt màn 24.'
+      },
+      'clears25': {
+        'name': 'Người dọn dẹp',
+        'desc': 'Qua tổng cộng 25 màn.'
+      },
+      'clears100': {
+        'name': 'Bách phu trưởng',
+        'desc': 'Qua tổng cộng 100 màn.'
+      },
+      'perfect1': {
+        'name': 'Không tì vết',
+        'desc': 'Qua một màn mà không hụt lần nào.'
+      },
+      'perfect10': {
+        'name': 'Chính xác',
+        'desc': 'Qua 10 màn hoàn hảo.'
+      },
+      'perfect30': {
+        'name': 'Bất khả xâm phạm',
+        'desc': 'Qua 30 màn hoàn hảo.'
+      },
+      'combo15': {
+        'name': 'Đang lên',
+        'desc': 'Đạt combo 15.'
+      },
+      'combo30': {
+        'name': 'Không thể cản',
+        'desc': 'Đạt combo 30.'
+      },
+      'coins5k': {
+        'name': 'Nhà sưu tầm xu',
+        'desc': 'Kiếm tổng cộng 5.000 xu.'
+      }
+    }
+  },
+  'missions': {
+    'title': 'Nhiệm vụ hằng ngày',
+    'subtitle': 'Hoàn thành mục tiêu mỗi ngày để nhận xu.',
+    'claim': 'Nhận',
+    'done': 'Đã nhận',
+    'types': {
+      'coins': 'Kiếm {n} xu hôm nay',
+      'catches': 'Bắt {n} viên kẹo hôm nay',
+      'combo': 'Đạt combo {n}',
+      'clears': 'Qua {n} màn hôm nay',
+      'perfects': 'Qua {n} màn hoàn hảo'
     }
   },
   'battlePass': {
@@ -105,8 +151,8 @@ export default {
     'maxed': 'ĐÃ HOÀN THÀNH BATTLE PASS',
     'xpProgress': '{current} / {total} XP',
     'howToEarn': 'Cách kiếm XP',
-    'perAttempt': 'mỗi lượt chơi',
-    'perStageFinish': 'mỗi màn hoàn thành',
+    'perAttempt': 'mỗi màn đã chơi',
+    'perStageFinish': 'mỗi màn đã qua',
     'unlockHint': 'Đạt {n} XP để mở khóa phần thưởng tiếp theo — phần thưởng chưa nhận sẽ được giữ lại cho đến khi bạn chạm vào.'
   },
   'dailyRewards': {
@@ -114,43 +160,6 @@ export default {
     'subtitle': 'Đăng nhập mỗi ngày để duy trì chuỗi.',
     'day': 'Ngày {n}',
     'dayShort': 'N{n}'
-  },
-  'skins': {
-    'title': 'Giao Diện Bóng',
-    'subtitle': 'Tiêu xu để mở khóa và trang bị giao diện mới.',
-    'equip': 'Trang bị',
-    'equipped': 'Đã trang bị',
-   'locked': 'Màn {n}', 'new': 'Mới!', 'rarity': { 'common': 'Thường', 'rare': 'Hiếm', 'epic': 'Sử thi' }, },
-  'missions': {
-    'title': 'Nhiệm vụ hằng ngày',
-    'subtitle': 'Hoàn thành mục tiêu mỗi ngày để nhận xu.',
-    'claim': 'Nhận',
-    'done': 'Đã nhận',
-    'types': {
-      'coins': 'Thu thập {n} xu hôm nay',
-      'tiles': 'Đi qua {n} ô trong một lượt chơi',
-      'items': 'Lấy {n} hộp vật phẩm hôm nay',
-      'clears': 'Hoàn thành {n} màn hôm nay'
-    }
-  },
-  'endless': {
-    'badge': 'Vô tận',
-    'toEndless': 'Chế độ Vô tận',
-    'toCampaign': 'Chiến dịch',
-    'best': 'Tốt nhất: {n}'
-  },
-  'boon': {
-    'title': 'Chọn một ân huệ',
-    'names': {
-      'secondChance': 'Cơ hội thứ hai',
-      'startPowerup': 'Khởi đầu thuận lợi',
-      'coinBoost': 'Cơn lốc xu'
-    },
-    'descriptions': {
-      'secondChance': 'Bắt đầu màn tiếp theo với khiên Cơ hội thứ hai.',
-      'startPowerup': 'Bắt đầu màn tiếp theo với một vật phẩm tăng sức mạnh ngẫu nhiên.',
-      'coinBoost': 'Nhân 1,2× xu cho toàn bộ màn tiếp theo.'
-    }
   },
   'options': {
     'title': 'Tùy chọn',
@@ -172,9 +181,9 @@ export default {
       'hard': 'Khó'
     },
     'difficultyHints': {
-      'easy': 'Tốc độ di chuyển chậm hơn — nhiều thời gian để phản ứng.',
+      'easy': 'Kẹo rơi chậm hơn — nhiều thời gian phản ứng hơn.',
       'medium': 'Nhịp độ tiêu chuẩn, cân bằng.',
-      'hard': 'Tốc độ di chuyển nhanh hơn — căng thẳng, đòi hỏi căn thời gian chính xác hơn.'
+      'hard': 'Kẹo rơi nhanh hơn — canh thời điểm chính xác hơn.'
     }
   },
   'adsBlocked': {

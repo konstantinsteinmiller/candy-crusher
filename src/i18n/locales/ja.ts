@@ -1,101 +1,147 @@
+
 export default {
-  'ads': {
-    'watch': '見る', 'revive': '復活', 'secondChance': 'セカンドチャンス', 'doubleCoins': '2× コイン', 'plusCoins': '+{n} コイン'
-  },
-  'achievements': {
-    'title': '実績', 'subtitle': '生涯マイルストーンを達成してコイン獲得。', 'claim': '受取', 'claimed': '受取済', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': '世界の旅人', 'desc': '合計1,000マス進む。' },
-      'tiles5k': { 'name': 'マラソンランナー', 'desc': '合計5,000マス進む。' },
-      'tiles10k': { 'name': '長距離ランナー', 'desc': '合計10,000マス進む。' },
-      'tiles100k': { 'name': '旅人', 'desc': '合計100,000マス進む。' },
-      'stage5': { 'name': 'はじめの一歩', 'desc': 'ステージ5に到達する。' },
-      'stage10': { 'name': '熟練者', 'desc': 'ステージ10に到達する。' },
-      'stage20': { 'name': 'ベテラン', 'desc': 'ステージ20に到達する。' },
-      'clears25': { 'name': 'クリア請負人', 'desc': '合計25ステージをクリアする。' },
-      'clears100': { 'name': '百人隊長', 'desc': '合計100ステージをクリアする。' },
-      'bestRun100': { 'name': 'スプリンター', 'desc': '1プレイで100マス進む。' },
-      'bestRun250': { 'name': '距離の鬼', 'desc': '1プレイで250マス進む。' },
-      'coins5k': { 'name': 'コインコレクター', 'desc': '合計5,000コインを集める。' },
-      'coins50k': { 'name': '会計係', 'desc': '合計50,000コインを集める。' },
-      'items50': { 'name': '開封者', 'desc': '合計50個のアイテムボックスを取る。' },
-      'items250': { 'name': '収集家', 'desc': '合計250個のアイテムボックスを取る。' }
-    }
-  },
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'キャンセル',
   'close': '閉じる',
   'ok': 'OK',
   'continue': '続ける',
   'tapToContinue': 'タップして続ける',
   'clickToContinue': 'クリックして続ける',
-  'stage': 'ステージ',
   'rewards': '報酬',
   'tip': 'ヒント',
   'crazyGamesOnly': 'このゲームは次でのみプレイできます',
   'startTouch': 'タップしてスタート',
   'startDesktop': 'クリックしてスタート',
-  'startSubhint': '上へ転がろう — 方向を変えて穴や障害物を避けよう！',
-  'hints': {
-    'tapToTurn': 'タップで方向転換',
-    'clickToTurn': 'クリック / スペースで方向転換'
+  'hud': {
+    'level': 'レベル',
+    'pause': '一時停止',
+    'tapToStart': 'タップしてスタート',
+    'hint': 'キャンディのレーンに移動し、キューブを回して同じ色を上にしよう！'
   },
-  'powerups': {
-    'invuln': '無敵',
-    'magnet': 'コインマグネット',
-    'dodge': '回避マスター',
-    'slowmo': 'スローモーション',
-    'push': 'プッシュフォース',
-   'racer': 'レーサー!' },
-  'secondChance': {
-    'title': '続ける？',
-    'body': '短い広告を見て復活し、続けよう。',
-    'watch': '見て続ける',
-    'skip': 'スキップ'
+  'controls': {
+    'title': '操作方法',
+    'moveLeft': '左へ移動',
+    'moveRight': '右へ移動',
+    'moveLane': 'レーン変更',
+    'turnRight': 'キューブを右回転',
+    'turnLeft': 'キューブを左回転',
+    'space': 'スペース',
+    'lmb': '左クリック',
+    'rmb': '右クリック',
+    'swipe': 'スワイプ',
+    'tap': 'タップ'
+  },
+  'levelSelect': {
+    'title': 'レベル',
+    'subtitle': 'クリア済みのレベルを再プレイして、足りない星を取りに行こう。',
+    'starsCollected': '個の星を獲得'
+  },
+  'praise': {
+    'nice': 'ナイス',
+    'great': 'グレート！',
+    'excellent': 'エクセレント！'
   },
   'result': {
-    'win': 'ステージクリア！',
-    'lose': 'ゲームオーバー',
-    'fell': '穴に落ちた！',
-    'crashed': '障害物に衝突した！',
-    'tiles': 'マス',
-    'winReward': '（+{n} ステージボーナス込み）',
-    'double': 'コイン2倍',
-    'firstRunDouble': '2倍 — 本日初プレイ！',
-   'almost': 'あと少し！残り {n} マス。', 'retry': 'リトライ', },
-  'upgrades': {
-    'title': 'アップグレード',
-    'subtitle': 'コインを使って永続的に強化しよう。',
-    'level': 'Lv.{n}',
-    'maxedOut': '最大',
-    'sellBack': '売却 +{n}',
-    'spotlight': '使おう！',
-    'unlocksAtStage': '🔒 ステージ {n}',
-    'names': {
-      'powerupDuration': 'パワーブースト',
-      'magnetRange': 'マグネット範囲',
-      'coinValue': 'コイン価値',
-      'itemLuck': 'ラッキーボックス',
-      'dodgeApprentice': '回避見習い',
-      'deathMagnet': 'デスマグネット',
-      'autoCollect': 'オートコレクト',
-      'rollingBoulder': '転がる大岩'
-    },
-    'descriptions': {
-      'powerupDuration': 'すべてのパワーアップが長く続く（レベルごとに+0.75秒）。',
-      'magnetRange': 'コインマグネットの範囲が広がる。',
-      'coinValue': '各コインの価値が上がる。',
-      'itemLuck': 'アイテムボックスの出現頻度が上がる。',
-      'dodgeApprentice': '危険なマスを1回自動回避、その後リチャージ（10秒、レベルごとに−0.5秒）。',
-      'deathMagnet': '死亡時、4マス以内のすべてのコインを引き寄せる — 失うはずだったコインを回収する。',
-      'autoCollect': '近くのマスからコインを常に集める — 永続的な1マスのコインマグネット。',
-      'rollingBoulder': '箱の障害物を無傷で突き抜ける。'
-    },
-    'secondChance': {
-      'name': 'セカンドチャンス',
-      'description': '天使の翼で各ランを開始 — 衝突や落下を一度だけ耐える。使うまで有効。',
-      'active': '発動中',
-      'watch': '無料'
+    'completed': 'クリア！',
+    'failed': '失敗',
+    'cleared': 'レベルクリア',
+    'nice': 'ナイス！',
+    'excellent': 'エクセレント！',
+    'flawless': 'パーフェクト — ミスなし！',
+    'score': 'スコア',
+    'earned': '獲得',
+    'outOfMisses': '残り回数がなくなりました',
+    'continueAd': '視聴して続行',
+    'retry': 'リトライ',
+    'home': 'ホーム',
+    'next': '次のレベル'
+  },
+  'ads': {
+    'watch': '見る',
+    'revive': '復活',
+    'doubleCoins': '2× コイン',
+    'plusCoins': '+{n} コイン'
+  },
+  'achievements': {
+    'title': '実績',
+    'subtitle': '生涯マイルストーンを達成してコイン獲得。',
+    'claim': '受取',
+    'claimed': '受取済',
+    'progress': '{c} / {t}',
+    'items': {
+      'catches100': {
+        'name': '甘党',
+        'desc': 'キャンディを合計100個キャッチ。'
+      },
+      'catches500': {
+        'name': 'キャンディ収集家',
+        'desc': 'キャンディを合計500個キャッチ。'
+      },
+      'catches2k': {
+        'name': 'シュガーラッシュ',
+        'desc': 'キャンディを合計2,000個キャッチ。'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'キャンディを合計10,000個キャッチ。'
+      },
+      'level5': {
+        'name': 'はじめの一歩',
+        'desc': 'レベル5に到達。'
+      },
+      'level11': {
+        'name': 'プリズムマスター',
+        'desc': 'レベル11に到達。'
+      },
+      'level24': {
+        'name': 'ネオンの伝説',
+        'desc': 'レベル24に到達。'
+      },
+      'clears25': {
+        'name': 'クリアラー',
+        'desc': '合計25レベルをクリア。'
+      },
+      'clears100': {
+        'name': 'センチュリオン',
+        'desc': '合計100レベルをクリア。'
+      },
+      'perfect1': {
+        'name': 'ノーミス',
+        'desc': 'ミスなしでレベルをクリア。'
+      },
+      'perfect10': {
+        'name': '精密',
+        'desc': '10レベルをノーミスでクリア。'
+      },
+      'perfect30': {
+        'name': '無敵',
+        'desc': '30レベルをノーミスでクリア。'
+      },
+      'combo15': {
+        'name': 'ノリノリ',
+        'desc': '15コンボを達成。'
+      },
+      'combo30': {
+        'name': '止まらない',
+        'desc': '30コンボを達成。'
+      },
+      'coins5k': {
+        'name': 'コインコレクター',
+        'desc': '合計5,000コインを獲得。'
+      }
+    }
+  },
+  'missions': {
+    'title': 'デイリーミッション',
+    'subtitle': '毎日目標を達成してコインを獲得しよう。',
+    'claim': '受け取る',
+    'done': '受取済み',
+    'types': {
+      'coins': '今日 {n} コイン獲得',
+      'catches': '今日キャンディを {n} 個キャッチ',
+      'combo': '{n} コンボを達成',
+      'clears': '今日 {n} レベルをクリア',
+      'perfects': '{n} レベルをノーミスでクリア'
     }
   },
   'battlePass': {
@@ -105,8 +151,8 @@ export default {
     'maxed': 'バトルパス完了',
     'xpProgress': '{current} / {total} XP',
     'howToEarn': 'XPの獲得方法',
-    'perAttempt': '1プレイごと',
-    'perStageFinish': '1ステージごと',
+    'perAttempt': 'プレイしたレベルごと',
+    'perStageFinish': 'クリアしたレベルごと',
     'unlockHint': '{n} XPで次の報酬を解放 — 未受取の報酬は残ります。'
   },
   'dailyRewards': {
@@ -114,43 +160,6 @@ export default {
     'subtitle': '毎日ログインして連続記録を維持しよう。',
     'day': '{n}日目',
     'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'ボールスキン',
-    'subtitle': 'コインを使って新しい見た目を解放・装備しよう。',
-    'equip': '装備',
-    'equipped': '装備中',
-   'locked': 'ステージ {n}', 'new': '新!', 'rarity': { 'common': 'コモン', 'rare': 'レア', 'epic': 'エピック' }, },
-  'missions': {
-    'title': 'デイリーミッション',
-    'subtitle': '毎日目標を達成してコインを獲得しよう。',
-    'claim': '受け取る',
-    'done': '受取済み',
-    'types': {
-      'coins': '本日 {n} コインを集める',
-      'tiles': '1プレイで {n} マス進む',
-      'items': '本日 {n} 個のアイテムボックスを取る',
-      'clears': '本日 {n} ステージをクリアする'
-    }
-  },
-  'endless': {
-    'badge': 'エンドレス',
-    'toEndless': 'エンドレスモード',
-    'toCampaign': 'キャンペーン',
-    'best': '最高: {n}'
-  },
-  'boon': {
-    'title': '恩恵を選ぼう',
-    'names': {
-      'secondChance': 'セカンドチャンス',
-      'startPowerup': 'スタートダッシュ',
-      'coinBoost': 'コインラッシュ'
-    },
-    'descriptions': {
-      'secondChance': 'セカンドチャンスのシールドで次のステージを開始する。',
-      'startPowerup': 'ランダムなパワーアップで次のステージを開始する。',
-      'coinBoost': '次のステージ全体でコイン1.2倍。'
-    }
   },
   'options': {
     'title': 'オプション',
@@ -166,11 +175,15 @@ export default {
       'trance': 'トランストンネル'
     },
     'close': '保存して閉じる',
-    'difficulties': { 'easy': 'やさしい', 'medium': 'ふつう', 'hard': 'むずかしい' },
+    'difficulties': {
+      'easy': 'やさしい',
+      'medium': 'ふつう',
+      'hard': 'むずかしい'
+    },
     'difficultyHints': {
-      'easy': '移動速度が遅く、反応する時間が増えます。',
+      'easy': 'キャンディがゆっくり落ちる — 反応する時間が長い。',
       'medium': '標準のバランスの取れたペース。',
-      'hard': '移動速度が速く、より正確なタイミングが必要。'
+      'hard': 'キャンディが速く落ちる — よりシビアなタイミング。'
     }
   },
   'adsBlocked': {

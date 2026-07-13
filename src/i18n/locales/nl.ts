@@ -1,101 +1,147 @@
+
 export default {
-  'ads': {
-    'watch': 'Bekijk', 'revive': 'Herleven', 'secondChance': 'Tweede kans', 'doubleCoins': '2× munten', 'plusCoins': '+{n} munten'
-  },
-  'achievements': {
-    'title': 'Prestaties', 'subtitle': 'Behaal mijlpalen om munten te verdienen.', 'claim': 'Claim', 'claimed': 'Geclaimd', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Wereldreiziger', 'desc': 'Leg in totaal 1.000 tegels af.' },
-      'tiles5k': { 'name': 'Marathonloper', 'desc': 'Leg in totaal 5.000 tegels af.' },
-      'tiles10k': { 'name': 'Langeafstandsloper', 'desc': 'Leg in totaal 10.000 tegels af.' },
-      'tiles100k': { 'name': 'Reiziger', 'desc': 'Leg in totaal 100.000 tegels af.' },
-      'stage5': { 'name': 'Eerste stappen', 'desc': 'Bereik level 5.' },
-      'stage10': { 'name': 'Doorgewinterd', 'desc': 'Bereik level 10.' },
-      'stage20': { 'name': 'Veteraan', 'desc': 'Bereik level 20.' },
-      'clears25': { 'name': 'Opruimer', 'desc': 'Voltooi in totaal 25 levels.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Voltooi in totaal 100 levels.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Leg 100 tegels af in één run.' },
-      'bestRun250': { 'name': 'Afstandsduivel', 'desc': 'Leg 250 tegels af in één run.' },
-      'coins5k': { 'name': 'Muntenverzamelaar', 'desc': 'Verzamel in totaal 5.000 munten.' },
-      'coins50k': { 'name': 'Penningmeester', 'desc': 'Verzamel in totaal 50.000 munten.' },
-      'items50': { 'name': 'Uitpakker', 'desc': 'Pak in totaal 50 itemkisten.' },
-      'items250': { 'name': 'Hamsteraar', 'desc': 'Pak in totaal 250 itemkisten.' }
-    }
-  },
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'Annuleren',
   'close': 'Sluiten',
   'ok': 'Ok',
   'continue': 'Doorgaan',
   'tapToContinue': 'Tik om door te gaan',
   'clickToContinue': 'Klik om door te gaan',
-  'stage': 'Level',
   'rewards': 'BELONINGEN',
   'tip': 'Tip',
   'crazyGamesOnly': 'Dit spel is alleen beschikbaar op',
   'startTouch': 'Tik om te starten',
   'startDesktop': 'Klik om te starten',
-  'startSubhint': 'Rol omhoog — verander van richting om de gaten en obstakels te ontwijken!',
-  'hints': {
-    'tapToTurn': 'Tik om van richting te veranderen',
-    'clickToTurn': 'Klik / Spatie om van richting te veranderen'
+  'hud': {
+    'level': 'Level',
+    'pause': 'Pauze',
+    'tapToStart': 'Tik om te starten',
+    'hint': 'Ga naar de baan van het snoepje en draai de kubus tot zijn kleur bovenaan staat!'
   },
-  'powerups': {
-    'invuln': 'Onkwetsbaar',
-    'magnet': 'Muntmagneet',
-    'dodge': 'Ontwijkmeester',
-    'slowmo': 'Slow Motion',
-    'push': 'Duwkracht',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Blijven rollen?',
-    'body': 'Bekijk een korte advertentie om te herleven en je run voort te zetten.',
-    'watch': 'Bekijken & doorgaan',
-    'skip': 'Overslaan'
+  'controls': {
+    'title': 'Besturing',
+    'moveLeft': 'Naar links',
+    'moveRight': 'Naar rechts',
+    'moveLane': 'Baan wisselen',
+    'turnRight': 'Kubus rechtsom draaien',
+    'turnLeft': 'Kubus linksom draaien',
+    'space': 'Spatie',
+    'lmb': 'L-klik',
+    'rmb': 'R-klik',
+    'swipe': 'Vegen',
+    'tap': 'Tik'
+  },
+  'levelSelect': {
+    'title': 'Levels',
+    'subtitle': 'Speel elk gehaald level opnieuw om een ontbrekende ster te pakken.',
+    'starsCollected': 'sterren verzameld'
+  },
+  'praise': {
+    'nice': 'GOED',
+    'great': 'TOP!',
+    'excellent': 'UITSTEKEND!'
   },
   'result': {
-    'win': 'LEVEL VOLTOOID!',
-    'lose': 'GAME OVER',
-    'fell': 'Je viel in een gat!',
-    'crashed': 'Je botste op een obstakel!',
-    'tiles': 'Tegels',
-    'winReward': 'incl. +{n} levelbonus',
-    'double': 'Munten verdubbelen',
-    'firstRunDouble': '2× — eerste run van vandaag!',
-   'almost': 'Bijna! Nog {n} tegels te gaan.', 'retry': 'Opnieuw', },
-  'upgrades': {
-    'title': 'Upgrades',
-    'subtitle': 'Geef munten uit om permanent sterker te worden.',
-    'level': 'Lv.{n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Verkoop +{n}',
-    'spotlight': 'Uitgeven!',
-    'unlocksAtStage': '🔒 Level {n}',
-    'names': {
-      'powerupDuration': 'Krachtboost',
-      'magnetRange': 'Magneetbereik',
-      'coinValue': 'Muntwaarde',
-      'itemLuck': 'Gelukskisten',
-      'dodgeApprentice': 'Ontwijkleerling',
-      'deathMagnet': 'Doodsmagneet',
-      'autoCollect': 'Auto-Verzamelen',
-      'rollingBoulder': 'Rollend Rotsblok'
-    },
-    'descriptions': {
-      'powerupDuration': 'Alle power-ups duren langer (+0,75s per niveau).',
-      'magnetRange': 'De Muntmagneet reikt verder.',
-      'coinValue': 'Elke munt is meer waard.',
-      'itemLuck': 'Itemkisten verschijnen vaker.',
-      'dodgeApprentice': 'Ontwijkt automatisch één dodelijke tegel, daarna opladen (10s; −0,5s per niveau).',
-      'deathMagnet': 'Bij overlijden grijp je elke munt binnen 4 tegels — bewaar wat je anders zou verliezen.',
-      'autoCollect': 'Verzamel altijd munten van nabijgelegen tegels — een permanente magneet van 1 tegel.',
-      'rollingBoulder': 'Rol ongedeerd dwars door kistobstakels heen.'
-    },
-    'secondChance': {
-      'name': 'Tweede Kans',
-      'description': 'Begin elke run met engelenvleugels — overleef één crash of val. Actief tot gebruikt.',
-      'active': 'ACTIEF',
-      'watch': 'Gratis'
+    'completed': 'VOLTOOID!',
+    'failed': 'MISLUKT',
+    'cleared': 'Level gehaald',
+    'nice': 'Goed!',
+    'excellent': 'Uitstekend!',
+    'flawless': 'Vlekkeloos — geen enkele misser!',
+    'score': 'Score',
+    'earned': 'Verdiend',
+    'outOfMisses': 'Geen pogingen meer',
+    'continueAd': 'Bekijken en doorgaan',
+    'retry': 'Opnieuw',
+    'home': 'Home',
+    'next': 'Volgend level'
+  },
+  'ads': {
+    'watch': 'Bekijk',
+    'revive': 'Herleven',
+    'doubleCoins': '2× munten',
+    'plusCoins': '+{n} munten'
+  },
+  'achievements': {
+    'title': 'Prestaties',
+    'subtitle': 'Behaal mijlpalen om munten te verdienen.',
+    'claim': 'Claim',
+    'claimed': 'Geclaimd',
+    'progress': '{c} / {t}',
+    'items': {
+      'catches100': {
+        'name': 'Zoetekauw',
+        'desc': 'Vang in totaal 100 snoepjes.'
+      },
+      'catches500': {
+        'name': 'Verzamelaar',
+        'desc': 'Vang in totaal 500 snoepjes.'
+      },
+      'catches2k': {
+        'name': 'Suikerstoot',
+        'desc': 'Vang in totaal 2.000 snoepjes.'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'Vang in totaal 10.000 snoepjes.'
+      },
+      'level5': {
+        'name': 'Op weg',
+        'desc': 'Bereik level 5.'
+      },
+      'level11': {
+        'name': 'Prismameester',
+        'desc': 'Bereik level 11.'
+      },
+      'level24': {
+        'name': 'Neonlegende',
+        'desc': 'Bereik level 24.'
+      },
+      'clears25': {
+        'name': 'Opruimer',
+        'desc': 'Haal in totaal 25 levels.'
+      },
+      'clears100': {
+        'name': 'Centurion',
+        'desc': 'Haal in totaal 100 levels.'
+      },
+      'perfect1': {
+        'name': 'Vlekkeloos',
+        'desc': 'Haal een level zonder één misser.'
+      },
+      'perfect10': {
+        'name': 'Precisie',
+        'desc': 'Haal 10 levels foutloos.'
+      },
+      'perfect30': {
+        'name': 'Onaantastbaar',
+        'desc': 'Haal 30 levels foutloos.'
+      },
+      'combo15': {
+        'name': 'Op dreef',
+        'desc': 'Bereik een combo van 15.'
+      },
+      'combo30': {
+        'name': 'Niet te stoppen',
+        'desc': 'Bereik een combo van 30.'
+      },
+      'coins5k': {
+        'name': 'Muntverzamelaar',
+        'desc': 'Verdien in totaal 5.000 munten.'
+      }
+    }
+  },
+  'missions': {
+    'title': 'Dagelijkse Missies',
+    'subtitle': 'Voltooi elke dag doelen voor munten.',
+    'claim': 'Claimen',
+    'done': 'Geclaimd',
+    'types': {
+      'coins': 'Verdien vandaag {n} munten',
+      'catches': 'Vang vandaag {n} snoepjes',
+      'combo': 'Bereik een combo van {n}',
+      'clears': 'Haal vandaag {n} levels',
+      'perfects': 'Haal {n} levels foutloos'
     }
   },
   'battlePass': {
@@ -105,8 +151,8 @@ export default {
     'maxed': 'BATTLE PASS VOLTOOID',
     'xpProgress': '{current} / {total} XP',
     'howToEarn': 'Hoe verdien je XP',
-    'perAttempt': 'per run',
-    'perStageFinish': 'per voltooid level',
+    'perAttempt': 'per gespeeld level',
+    'perStageFinish': 'per gehaald level',
     'unlockHint': 'Bereik {n} XP om de volgende beloning te ontgrendelen — niet-geclaimde beloningen blijven tot je ze aantikt.'
   },
   'dailyRewards': {
@@ -114,43 +160,6 @@ export default {
     'subtitle': 'Log elke dag in om je reeks te behouden.',
     'day': 'Dag {n}',
     'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Bal-Skins',
-    'subtitle': 'Geef munten uit om nieuwe looks te ontgrendelen en uit te rusten.',
-    'equip': 'Uitrusten',
-    'equipped': 'Uitgerust',
-   'locked': 'Stage {n}', 'new': 'Nieuw!', 'rarity': { 'common': 'Gewoon', 'rare': 'Zeldzaam', 'epic': 'Episch' }, },
-  'missions': {
-    'title': 'Dagelijkse Missies',
-    'subtitle': 'Voltooi elke dag doelen voor munten.',
-    'claim': 'Claimen',
-    'done': 'Geclaimd',
-    'types': {
-      'coins': 'Verzamel {n} munten vandaag',
-      'tiles': 'Reis {n} tegels in één run',
-      'items': 'Pak {n} itemkisten vandaag',
-      'clears': 'Voltooi {n} levels vandaag'
-    }
-  },
-  'endless': {
-    'badge': 'Eindeloos',
-    'toEndless': 'Eindeloze Modus',
-    'toCampaign': 'Campagne',
-    'best': 'Beste: {n}'
-  },
-  'boon': {
-    'title': 'Kies een voordeel',
-    'names': {
-      'secondChance': 'Tweede Kans',
-      'startPowerup': 'Vliegende Start',
-      'coinBoost': 'Muntenstormloop'
-    },
-    'descriptions': {
-      'secondChance': 'Begin het volgende level met een Tweede Kans-schild.',
-      'startPowerup': 'Begin het volgende level met een willekeurige power-up.',
-      'coinBoost': '1,2× munten voor het hele volgende level.'
-    }
   },
   'options': {
     'title': 'Opties',
@@ -166,11 +175,15 @@ export default {
       'trance': 'Trance-Tunnel'
     },
     'close': 'Opslaan & Sluiten',
-    'difficulties': { 'easy': 'Makkelijk', 'medium': 'Gemiddeld', 'hard': 'Moeilijk' },
+    'difficulties': {
+      'easy': 'Makkelijk',
+      'medium': 'Gemiddeld',
+      'hard': 'Moeilijk'
+    },
     'difficultyHints': {
-      'easy': 'Langzamer tempo — meer tijd om te reageren.',
+      'easy': 'Snoepjes vallen langzamer — meer tijd om te reageren.',
       'medium': 'Het standaard, gebalanceerde tempo.',
-      'hard': 'Sneller tempo — strakkere, preciezere timing.'
+      'hard': 'Snoepjes vallen sneller — strakkere timing.'
     }
   },
   'adsBlocked': {

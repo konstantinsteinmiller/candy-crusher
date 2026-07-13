@@ -1,7 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 import { saveDataVersion } from '@/use/useSaveStatus'
 import { COINS_KEY } from '@/keys'
-import { getState, setState, epicrollaState } from '@/use/useEpicState'
+import { getState, setState, candyState } from '@/use/useCandyState'
 
 // Coins are stored as a plain number inside the blob. `Number(v)` falls back
 // to 0 for any malformed leftover.
@@ -19,11 +19,11 @@ const coins: Ref<number> = ref(readNumber(COINS_KEY, 0))
 watch(saveDataVersion, () => {
   coins.value = readNumber(COINS_KEY, coins.value)
 })
-watch(epicrollaState, () => {
+watch(candyState, () => {
   coins.value = readNumber(COINS_KEY, coins.value)
 }, { deep: false })
 
-const useEpicConfig = () => {
+const useCandyConfig = () => {
   const addCoins = (amount: number): void => {
     if (!Number.isFinite(amount)) return
     coins.value = Math.max(0, Math.floor(coins.value + amount))
@@ -44,4 +44,4 @@ const useEpicConfig = () => {
   }
 }
 
-export default useEpicConfig
+export default useCandyConfig

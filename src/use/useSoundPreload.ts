@@ -18,42 +18,66 @@
 
 import { prependBaseUrl } from '@/utils/function'
 import { loadAudioBuffer } from '@/use/useAssets'
+import { SFX_FALLBACKS, markSfxPresent } from '@/use/useSound'
 
-// Every SFX the gameplay scene can fire. Kept as a flat list so a single
-// allSettled covers them all. Order doesn't matter — they decode in
-// parallel and fight for the AudioContext's decoder pool. Adding a new
-// SFX = add the basename here (no `.ogg`, no path prefix).
-const GAMEPLAY_SFX: ReadonlyArray<string> = [
-  'anchor-swap',
-  'obstacle-hit',
+// The PLACEHOLDER sounds actually shipping today — every one of these is
+// guaranteed present, and each is the stand-in for one of Candy Crusher's final
+// sounds (see SFX_FALLBACKS in useSound.ts). Decoding them up front is what
+// makes the first catch-burst smooth.
+const PLACEHOLDER_SFX: ReadonlyArray<string> = [
   'coin-pickup',
-  'plastic-torn-1',
-  'plastic-torn-2',
-  'gravity',
-  'dodge',
-  'shrapnel',
-  'lose',
-  'win',
-  'modal-open',
+  'obstacle-hit',
+  'anchor-swap',
+  'happy',
   'level-up',
-  'reward-continue',
-  'happy'
+  'win',
+  'lose',
+  'modal-open',
+  'reward-continue'
 ]
+
+/** The FINAL sound names the game asks for. None of these files ship yet — the
+ *  probe below tries each one, and any that decodes takes over from its
+ *  placeholder from that moment on. */
+const FINAL_SFX: ReadonlyArray<string> = Object.keys(SFX_FALLBACKS)
 
 let preloadStarted = false
 let preloadDone: Promise<void> | null = null
 
-/** Kick off background decode of every gameplay SFX. Idempotent; calling
- *  twice returns the SAME promise (resolves once every decode has settled), so
- *  callers can sequence work AFTER the sounds finish (e.g. warm the remaining
- *  ball skins only once audio is decoded). Off the critical path — the asset
- *  preloader runs it only after the hot-path art + first paint are done. */
+/**
+ * Decode every placeholder SFX, and probe for the final ones.
+ *
+ * The probe is what makes `public/audio/sfx/catch.ogg` a true drop-in: a
+ * successful decode marks the name present in `useSound`, which immediately
+ * starts routing `playSound('catch')` to the real file instead of the
+ * `coin-pickup` placeholder. A failed decode is a silent non-event — the
+ * placeholder just keeps serving.
+ *
+ * Idempotent: calling twice returns the SAME promise. Off the critical path —
+ * the asset preloader runs it only after first paint.
+ */
 export const preloadGameplaySounds = (): Promise<void> => {
   if (preloadDone) return preloadDone
   preloadStarted = true
-  preloadDone = Promise.allSettled(
-    GAMEPLAY_SFX.map((name) => loadAudioBuffer(prependBaseUrl(`audio/sfx/${name}.ogg`)))
-  ).then(() => undefined)
+
+  const placeholders = PLACEHOLDER_SFX.map((name) =>
+    loadAudioBuffer(prependBaseUrl(`audio/sfx/${name}.ogg`))
+  )
+
+  const probes = FINAL_SFX.map((name) =>
+    // `quiet` — a probe miss is the EXPECTED case until the real file is dropped
+    // in, so it must not warn. Without this every boot logs one scary-looking
+    // decode failure per un-shipped sound.
+    loadAudioBuffer(prependBaseUrl(`audio/sfx/${name}.ogg`), true)
+      .then((buffer) => {
+        // `loadAudioBuffer` resolves null on a 404 / decode failure, which is
+        // the expected outcome until the real file is dropped in.
+        if (buffer) markSfxPresent(name)
+      })
+      .catch(() => { /* not dropped in yet — placeholder keeps serving */ })
+  )
+
+  preloadDone = Promise.allSettled([...placeholders, ...probes]).then(() => undefined)
   return preloadDone
 }
 

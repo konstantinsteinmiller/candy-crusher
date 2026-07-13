@@ -22,8 +22,8 @@
 //   - if remote wins and local had ANY progress (score > 0), the player
 //     gets bonus coins = winner.maxStage × 50 to soften the loss
 
-import { STAGE_KEY, COINS_KEY, UPGRADES_KEY } from '@/keys'
-import { STATE_KEY } from '@/use/useEpicState'
+import { MAX_LEVEL_KEY, COINS_KEY, STARS_KEY } from '@/keys'
+import { STATE_KEY } from '@/use/useCandyState'
 
 /** Where the meta blob is stored in localStorage / on the remote backend.
  *  NOT prefixed with `__save_internal__` — this key needs to round-trip
@@ -135,24 +135,27 @@ export const computeMeta = (
   read: SnapshotReader,
   savedAt: string = new Date().toISOString()
 ): SaveMeta => {
-  const stage = Math.max(1, safeInt(readField(read, STAGE_KEY), 1))
+  // How far the player has got, and how thoroughly. Level reach dominates
+  // (it's the thing a player would be sickest to lose); stars break the tie
+  // between two saves that reached the same level, so a save that 3-starred its
+  // way to level 12 beats one that scraped through to level 12.
+  const maxLevel = Math.max(1, safeInt(readField(read, MAX_LEVEL_KEY), 1))
 
-  const upgrades = safeJson<{ levels?: Record<string, number> }>(
-    readField(read, UPGRADES_KEY),
-    {}
-  )
-  let upgradeLevels = 0
-  if (upgrades.levels) {
-    for (const v of Object.values(upgrades.levels)) {
-      if (typeof v === 'number' && Number.isFinite(v) && v > 0) upgradeLevels += v
-    }
+  const stars = safeJson<Record<string, number>>(readField(read, STARS_KEY), {})
+  let totalStars = 0
+  for (const v of Object.values(stars)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) totalStars += v
   }
 
   const progressScore =
-    stage * 500
-    + upgradeLevels * 150
+    maxLevel * 500
+    + totalStars * 150
 
-  return { savedAt, progressScore, schemaVersion: SCHEMA_VERSION, maxStage: stage }
+  // `maxStage` is the meta blob's long-standing field name across every platform
+  // strategy and the conflict-bonus formula; for Candy Crusher it carries the
+  // max LEVEL. Renaming the persisted field would strand existing meta blobs for
+  // no gain, so the name stays and the meaning is documented here.
+  return { savedAt, progressScore, schemaVersion: SCHEMA_VERSION, maxStage: maxLevel }
 }
 
 /**
@@ -259,15 +262,15 @@ export const readCoinTotal = (read: SnapshotReader): number => {
  */
 /**
  * Single-blob model: every persisted gameplay value lives inside the
- * `epicrolla_state` localStorage entry (see `useEpicState.ts`). The cloud
+ * `candy_state` localStorage entry (see `useCandyState.ts`). The cloud
  * mirrors exactly two keys — the state blob and the meta blob.
  *
- * Individual `epic_*` game keys plus the reused-platform `spinner_*` / `ca_*`
+ * Individual `candy_*` game keys plus the reused-platform `spinner_*` / `ca_*`
  * keys are also accepted as payload so any stray per-key write (defensive, or
  * a mid-migration snapshot from an older client) round-trips safely instead of
  * being silently dropped.
  */
-const PAYLOAD_PREFIXES = ['epic_', 'spinner_', 'ca_'] as const
+const PAYLOAD_PREFIXES = ['candy_', 'spinner_', 'ca_'] as const
 
 export const isPayloadKey = (key: string): boolean => {
   if (key === META_KEY) return true
@@ -280,7 +283,7 @@ export const isPayloadKey = (key: string): boolean => {
 
 // Re-exported so tests / other modules don't have to re-declare them.
 export const SAVE_KEYS = {
-  STAGE: STAGE_KEY,
+  MAX_LEVEL: MAX_LEVEL_KEY,
   COINS: COINS_KEY,
-  UPGRADES: UPGRADES_KEY
+  STARS: STARS_KEY
 } as const

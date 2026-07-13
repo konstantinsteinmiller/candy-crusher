@@ -1,101 +1,147 @@
+
 export default {
-  'ads': {
-    'watch': 'Assistir', 'revive': 'Reviver', 'secondChance': 'Segunda chance', 'doubleCoins': '2× moedas', 'plusCoins': '+{n} moedas'
-  },
-  'achievements': {
-    'title': 'Conquistas', 'subtitle': 'Alcance marcos para ganhar moedas.', 'claim': 'Resgatar', 'claimed': 'Resgatado', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Viajante do Mundo', 'desc': 'Percorra 1.000 casas no total.' },
-      'tiles5k': { 'name': 'Maratonista', 'desc': 'Percorra 5.000 casas no total.' },
-      'tiles10k': { 'name': 'Corredor de Longa Distância', 'desc': 'Percorra 10.000 casas no total.' },
-      'tiles100k': { 'name': 'Viajante', 'desc': 'Percorra 100.000 casas no total.' },
-      'stage5': { 'name': 'Primeiros Passos', 'desc': 'Alcance a fase 5.' },
-      'stage10': { 'name': 'Experiente', 'desc': 'Alcance a fase 10.' },
-      'stage20': { 'name': 'Veterano', 'desc': 'Alcance a fase 20.' },
-      'clears25': { 'name': 'Faxineiro', 'desc': 'Complete 25 fases no total.' },
-      'clears100': { 'name': 'Centurião', 'desc': 'Complete 100 fases no total.' },
-      'bestRun100': { 'name': 'Velocista', 'desc': 'Percorra 100 casas em uma única corrida.' },
-      'bestRun250': { 'name': 'Demônio da Distância', 'desc': 'Percorra 250 casas em uma única corrida.' },
-      'coins5k': { 'name': 'Colecionador de Moedas', 'desc': 'Junte 5.000 moedas no total.' },
-      'coins50k': { 'name': 'Tesoureiro', 'desc': 'Junte 50.000 moedas no total.' },
-      'items50': { 'name': 'Desempacotador', 'desc': 'Pegue 50 caixas de itens no total.' },
-      'items250': { 'name': 'Acumulador', 'desc': 'Pegue 250 caixas de itens no total.' }
-    }
-  },
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'Cancelar',
   'close': 'Fechar',
   'ok': 'Ok',
   'continue': 'Continuar',
   'tapToContinue': 'Toque para continuar',
   'clickToContinue': 'Clique para continuar',
-  'stage': 'Fase',
   'rewards': 'RECOMPENSAS',
   'tip': 'Dica',
   'crazyGamesOnly': 'Este jogo só está disponível em',
   'startTouch': 'Toque para começar',
   'startDesktop': 'Clique para começar',
-  'startSubhint': 'Role para cima — mude de direção para desviar das lacunas e obstáculos!',
-  'hints': {
-    'tapToTurn': 'Toque para mudar de direção',
-    'clickToTurn': 'Clique / Espaço para mudar de direção'
+  'hud': {
+    'level': 'Nível',
+    'pause': 'Pausa',
+    'tapToStart': 'Toque para começar',
+    'hint': 'Vá para a pista do doce e gire o cubo até a cor dele ficar em cima!'
   },
-  'powerups': {
-    'invuln': 'Invencível',
-    'magnet': 'Ímã de Moedas',
-    'dodge': 'Mestre da Esquiva',
-    'slowmo': 'Câmara Lenta',
-    'push': 'Força de Impulso',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Continuar rolando?',
-    'body': 'Assista a um anúncio curto para reviver e continuar sua corrida.',
-    'watch': 'Assistir e continuar',
-    'skip': 'Pular'
+  'controls': {
+    'title': 'Controles',
+    'moveLeft': 'Ir para a esquerda',
+    'moveRight': 'Ir para a direita',
+    'moveLane': 'Mudar de pista',
+    'turnRight': 'Girar cubo à direita',
+    'turnLeft': 'Girar cubo à esquerda',
+    'space': 'Espaço',
+    'lmb': 'Clique esq.',
+    'rmb': 'Clique dir.',
+    'swipe': 'Deslizar',
+    'tap': 'Tocar'
+  },
+  'levelSelect': {
+    'title': 'Níveis',
+    'subtitle': 'Jogue de novo qualquer nível concluído para buscar a estrela que falta.',
+    'starsCollected': 'estrelas obtidas'
+  },
+  'praise': {
+    'nice': 'BOM',
+    'great': 'ÓTIMO!',
+    'excellent': 'EXCELENTE!'
   },
   'result': {
-    'win': 'FASE CONCLUÍDA!',
-    'lose': 'FIM DE JOGO',
-    'fell': 'Você caiu em uma lacuna!',
-    'crashed': 'Você bateu em um obstáculo!',
-    'tiles': 'Casas',
-    'winReward': 'incl. +{n} bônus de fase',
-    'double': 'Dobrar moedas',
-    'firstRunDouble': '2× — primeira corrida de hoje!',
-   'almost': 'Quase! Faltam {n} casas.', 'retry': 'Repetir', },
-  'upgrades': {
-    'title': 'Melhorias',
-    'subtitle': 'Gaste moedas para se fortalecer permanentemente.',
-    'level': 'Nv.{n}',
-    'maxedOut': 'MÁX',
-    'sellBack': 'Vender +{n}',
-    'spotlight': 'Gastar!',
-    'unlocksAtStage': '🔒 Fase {n}',
-    'names': {
-      'powerupDuration': 'Reforço de Poder',
-      'magnetRange': 'Alcance do Ímã',
-      'coinValue': 'Valor da Moeda',
-      'itemLuck': 'Caixas da Sorte',
-      'dodgeApprentice': 'Aprendiz de Esquiva',
-      'deathMagnet': 'Ímã da Morte',
-      'autoCollect': 'Coleta Automática',
-      'rollingBoulder': 'Pedra Rolante'
-    },
-    'descriptions': {
-      'powerupDuration': 'Todos os poderes duram mais (+0,75s por nível).',
-      'magnetRange': 'O Ímã de Moedas alcança mais longe.',
-      'coinValue': 'Cada moeda vale mais.',
-      'itemLuck': 'Caixas de itens aparecem com mais frequência.',
-      'dodgeApprentice': 'Esquiva auto de uma casa mortal, depois recarrega (10s; −0,5s por nível).',
-      'deathMagnet': 'Ao morrer, recolha todas as moedas num raio de 4 casas — garanta o que teria perdido.',
-      'autoCollect': 'Coleta sempre as moedas das casas próximas — um ímã de moedas permanente de 1 casa.',
-      'rollingBoulder': 'Role direto pelas caixas, sem sofrer dano.'
-    },
-    'secondChance': {
-      'name': 'Segunda Chance',
-      'description': 'Comece cada corrida com asas de anjo — sobreviva a uma batida ou queda. Ativo até ser usado.',
-      'active': 'ATIVO',
-      'watch': 'Grátis'
+    'completed': 'CONCLUÍDO!',
+    'failed': 'FALHOU',
+    'cleared': 'Nível concluído',
+    'nice': 'Bom!',
+    'excellent': 'Excelente!',
+    'flawless': 'Impecável — nenhum erro!',
+    'score': 'Pontos',
+    'earned': 'Ganho',
+    'outOfMisses': 'Você ficou sem tentativas',
+    'continueAd': 'Assistir e continuar',
+    'retry': 'Tentar de novo',
+    'home': 'Início',
+    'next': 'Próximo nível'
+  },
+  'ads': {
+    'watch': 'Assistir',
+    'revive': 'Reviver',
+    'doubleCoins': '2× moedas',
+    'plusCoins': '+{n} moedas'
+  },
+  'achievements': {
+    'title': 'Conquistas',
+    'subtitle': 'Alcance marcos para ganhar moedas.',
+    'claim': 'Resgatar',
+    'claimed': 'Resgatado',
+    'progress': '{c} / {t}',
+    'items': {
+      'catches100': {
+        'name': 'Guloso',
+        'desc': 'Pegue 100 doces no total.'
+      },
+      'catches500': {
+        'name': 'Colecionador',
+        'desc': 'Pegue 500 doces no total.'
+      },
+      'catches2k': {
+        'name': 'Pico de açúcar',
+        'desc': 'Pegue 2.000 doces no total.'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'Pegue 10.000 doces no total.'
+      },
+      'level5': {
+        'name': 'Começando',
+        'desc': 'Chegue ao nível 5.'
+      },
+      'level11': {
+        'name': 'Mestre do prisma',
+        'desc': 'Chegue ao nível 11.'
+      },
+      'level24': {
+        'name': 'Lenda neon',
+        'desc': 'Chegue ao nível 24.'
+      },
+      'clears25': {
+        'name': 'Faxineiro',
+        'desc': 'Complete 25 níveis no total.'
+      },
+      'clears100': {
+        'name': 'Centurião',
+        'desc': 'Complete 100 níveis no total.'
+      },
+      'perfect1': {
+        'name': 'Impecável',
+        'desc': 'Complete um nível sem nenhum erro.'
+      },
+      'perfect10': {
+        'name': 'Precisão',
+        'desc': 'Complete 10 níveis sem erros.'
+      },
+      'perfect30': {
+        'name': 'Intocável',
+        'desc': 'Complete 30 níveis sem erros.'
+      },
+      'combo15': {
+        'name': 'Embalado',
+        'desc': 'Alcance um combo de 15.'
+      },
+      'combo30': {
+        'name': 'Imparável',
+        'desc': 'Alcance um combo de 30.'
+      },
+      'coins5k': {
+        'name': 'Colecionador de moedas',
+        'desc': 'Ganhe 5.000 moedas no total.'
+      }
+    }
+  },
+  'missions': {
+    'title': 'Missões Diárias',
+    'subtitle': 'Complete objetivos todos os dias para ganhar moedas.',
+    'claim': 'Resgatar',
+    'done': 'Resgatado',
+    'types': {
+      'coins': 'Ganhe {n} moedas hoje',
+      'catches': 'Pegue {n} doces hoje',
+      'combo': 'Alcance um combo de {n}',
+      'clears': 'Complete {n} níveis hoje',
+      'perfects': 'Complete {n} níveis sem erros'
     }
   },
   'battlePass': {
@@ -105,8 +151,8 @@ export default {
     'maxed': 'PASSE DE BATALHA COMPLETO',
     'xpProgress': '{current} / {total} XP',
     'howToEarn': 'Como ganhar XP',
-    'perAttempt': 'por corrida',
-    'perStageFinish': 'por fase concluída',
+    'perAttempt': 'por nível jogado',
+    'perStageFinish': 'por nível concluído',
     'unlockHint': 'Alcance {n} XP para desbloquear a próxima recompensa — recompensas não resgatadas ficam até você tocá-las.'
   },
   'dailyRewards': {
@@ -114,43 +160,6 @@ export default {
     'subtitle': 'Entre todos os dias para manter sua sequência.',
     'day': 'Dia {n}',
     'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Skins da Bola',
-    'subtitle': 'Gaste moedas para desbloquear e equipar novos visuais.',
-    'equip': 'Equipar',
-    'equipped': 'Equipado',
-   'locked': 'Fase {n}', 'new': 'Novo!', 'rarity': { 'common': 'Comum', 'rare': 'Raro', 'epic': 'Épico' }, },
-  'missions': {
-    'title': 'Missões Diárias',
-    'subtitle': 'Complete objetivos todos os dias para ganhar moedas.',
-    'claim': 'Resgatar',
-    'done': 'Resgatado',
-    'types': {
-      'coins': 'Colete {n} moedas hoje',
-      'tiles': 'Percorra {n} casas em uma corrida',
-      'items': 'Pegue {n} caixas de itens hoje',
-      'clears': 'Complete {n} fases hoje'
-    }
-  },
-  'endless': {
-    'badge': 'Infinito',
-    'toEndless': 'Modo Infinito',
-    'toCampaign': 'Campanha',
-    'best': 'Recorde: {n}'
-  },
-  'boon': {
-    'title': 'Escolha uma bênção',
-    'names': {
-      'secondChance': 'Segunda Chance',
-      'startPowerup': 'Vantagem',
-      'coinBoost': 'Chuva de Moedas'
-    },
-    'descriptions': {
-      'secondChance': 'Comece a próxima fase com um escudo de Segunda Chance.',
-      'startPowerup': 'Comece a próxima fase com um poder aleatório.',
-      'coinBoost': '1,2× moedas durante toda a próxima fase.'
-    }
   },
   'options': {
     'title': 'Opções',
@@ -166,11 +175,15 @@ export default {
       'trance': 'Túnel Trance'
     },
     'close': 'Salvar e Fechar',
-    'difficulties': { 'easy': 'Fácil', 'medium': 'Médio', 'hard': 'Difícil' },
+    'difficulties': {
+      'easy': 'Fácil',
+      'medium': 'Médio',
+      'hard': 'Difícil'
+    },
     'difficultyHints': {
-      'easy': 'Velocidade mais lenta — mais tempo para reagir.',
+      'easy': 'Os doces caem mais devagar — mais tempo para reagir.',
       'medium': 'O ritmo padrão e equilibrado.',
-      'hard': 'Velocidade maior — tempo mais preciso.'
+      'hard': 'Os doces caem mais rápido — tempo mais preciso.'
     }
   },
   'adsBlocked': {

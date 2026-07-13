@@ -1,57 +1,44 @@
-# Sound TODO — Epicrolla
+# Sound TODO — drop-in SFX
 
-Audit of in-game moments vs. the SFX actually triggered in code
-(`grep playSound|playRandomVariant` across `src/`). The project already ships a
-large `.ogg` library, so most gaps can be filled by *wiring an existing file*
-rather than recording a new one.
+**How this works:** the game already calls the FINAL sound names below. None of
+those files ship yet, so each one is currently served by a **placeholder** taken
+from the existing library. Drop a real `.ogg` at the exact path and it takes over
+on the next load — no code change.
 
-> Note: this file previously held the legacy *spin&mow* sound design notes
-> (chain-loop / grass-cut / mow-a-hero). Those were obsolete for Epicrolla and
-> were replaced by this audit — recover them from git history if still needed.
+The swap is proven by decode, not by existence: the background preload probes
+each final name, and only a file that actually decodes is promoted over its
+placeholder. A corrupt file silently keeps the placeholder rather than going
+silent.
 
-## ✅ Already covered (for reference)
+`.ogg`, mono, 44.1kHz. Keep them SHORT — `catch` fires up to ~1×/second during a
+combo, and anything with a tail turns a good streak into mud.
 
-| Moment | File |
-| --- | --- |
-| Flip roll direction | `anchor-swap` |
-| Coin pickup (throttled 150ms) | `coin-pickup` |
-| Item-box pickup | `level-up` |
-| Enter vortex / portal | `gravity` |
-| Push-destroy a small obstacle | `barricade` |
-| Spend Second Chance | `barricade` |
-| Crash death | `plastic-torn-1/2` (random) |
-| Hole death | `celebration-1` |
-| Stage clear / win | `celebration-2` + `happy` + `celebration-3` |
-| Upgrade buy | `level-up` |
-| Upgrade sell-back | `coin-pickup` |
-| Modal open | `modal-open` |
+| Path | Length | Spec | Placeholder today |
+| --- | --- | --- | --- |
+| `public/audio/sfx/catch.ogg` | 80–150ms | The core hit. Bright, clean, punchy — pitch is raised per combo step, so leave headroom and **no reverb tail** | `coin-pickup.ogg` |
+| `public/audio/sfx/miss.ogg` | 150–250ms | Wrong colour. Dull thud / crunch. Should feel like a mistake, not a punishment | `obstacle-hit.ogg` |
+| `public/audio/sfx/rotate.ogg` | 40–80ms | Cube quarter-turn. A soft mechanical click. **Fires on every input** — it must be near-subliminal, or it will drive players insane | `anchor-swap.ogg` |
+| `public/audio/sfx/praise.ogg` | 200–400ms | Combo milestone stinger (with the NICE / GREAT! / EXCELLENT! popup) | `happy.ogg` |
+| `public/audio/sfx/star.ogg` | 250–400ms | One star landing on the result screen. Plays up to 3× in sequence, **pitched up per star** — so it must sound right transposed | `level-up.ogg` |
+| `public/audio/sfx/level-clear.ogg` | 0.8–1.5s | Level cleared jingle | `win.ogg` |
+| `public/audio/sfx/fail.ogg` | 0.5–1.0s | Out of misses | `lose.ogg` |
 
-## 🔧 Wired this pass (files existed, events were silent)
+## Music
 
-| Moment | File now used |
-| --- | --- |
-| Auto-dodge (Dodge Apprentice / Dodge power-up swing) | `dodge` *(the file you just added)* |
-| Destroy an obstacle while **Invincible** | `barricade` |
-| Roll through a box with **Rolling Boulder** | `barricade` |
-| Game-Over / lose result screen | `lose` |
+Two tracks already ship and are selectable in Options:
 
-## ❗ Still essential — recommend a NEW recording
+- `public/audio/music/trance.ogg` — "Trance Tunnel" (default)
+- `public/audio/music/bg-cozy.ogg` — "Cozy Harmony"
 
-| # | Moment | Trigger point | Why it matters | Suggested character |
-| --- | --- | --- | --- | --- |
-| 1 | **Run start** | `begin()` (tap / space / enter from idle) | The very first interaction has no audio feedback — feels dead on launch. | Short upbeat "whoosh / go" (~250ms) |
-| 2 | **Power-up pickups are generic** | `grantItem()` → every timed power-up reuses `level-up` | Invincible / Magnet / Dodge / Slow-mo / Push are indistinguishable by ear. | One distinct sting per power-up type (5 short clips) |
-| 3 | **Liberty Cat hazard** | enter / pre-collide a `libertyCat` cell (stage 10+) | The signature late-game obstacle dies with the same `plastic-torn` as any crash. | A unique "cat" death sting for flavour |
-| 4 | **Rolling Boulder roll-through** | box passed via the Rolling Boulder upgrade | Reuses `barricade`; a heavy stone *rumble* would sell the fantasy better. | Low rolling-rumble (~400ms) |
-| 5 | **Coins banked on result screen** | `grantRunCoins()` coin-explosion fly-in | Only `happy` from the explosion; a dedicated cash-register/tally would punch harder. | Rising coin-tally shimmer |
+To swap or add a track, drop the `.ogg` in and register it in `MUSIC_TRACK_FILES`
+in `src/use/useUser.ts` (plus an `options.musicTracks.*` i18n key). A neon /
+synthwave track at ~120–130 BPM fits the art direction better than either
+current placeholder.
 
-## 🎚️ Polish / optional
+## Do not add
 
-- **Speed-up cue**: the within-stage acceleration ramp is silent — a subtle
-  rising tone as the ball nears the goal would telegraph the danger.
-- **Near-miss / dodge "whiff"**: a faint whoosh when the ball squeaks past a
-  hazard without the dodge upgrade.
-- **Second Chance armed at run start**: a one-time "ready" chime when a
-  pre-bought Second Chance spawns the angel wings.
-
-Priorities 1–2 are the most noticeable to a new player; everything below is flavour.
+Ad-safety is already handled and is easy to break: music is hard-stopped and
+every in-flight one-shot is killed **before** any ad request, and nothing may
+start under an ad. If you add a sound, play it through `playSound()` /
+`useMusic()` and it inherits that guarantee. Don't construct `Audio()` directly —
+it will bypass the mute gate and fail platform review.

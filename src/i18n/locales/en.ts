@@ -3,54 +3,65 @@
 // this folder mirror the shape. Vite ships each non-English locale as its own
 // lazy chunk (see `src/i18n/index.ts`).
 export default {
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'Cancel',
   'close': 'Close',
   'ok': 'Ok',
   'continue': 'Continue',
   'tapToContinue': 'Tap to continue',
   'clickToContinue': 'Click to continue',
-  'stage': 'Stage',
   'rewards': 'REWARDS',
   'tip': 'Tip',
   'crazyGamesOnly': 'This game is only available on',
   'startTouch': 'Tap to Start',
   'startDesktop': 'Click to Start',
-  'startSubhint': 'Roll upward — change direction to dodge the gaps and obstacles!',
-  'hints': {
-    'tapToTurn': 'Tap to change direction',
-    'clickToTurn': 'Click / Space to change direction'
+  'hud': {
+    'level': 'Level',
+    'pause': 'Pause',
+    'tapToStart': 'Tap to Start',
+    'hint': 'Move onto the candy’s lane, then spin the cube so its colour is on top!'
   },
-  'powerups': {
-    'invuln': 'Invincible',
-    'magnet': 'Coin Magnet',
-    'dodge': 'Dodge Master',
-    'slowmo': 'Slow Motion',
-    'push': 'Push Force',
-    'racer': 'Racer!'
+  'controls': {
+    'title': 'Controls',
+    'moveLeft': 'Move left',
+    'moveRight': 'Move right',
+    'moveLane': 'Change lane',
+    'turnRight': 'Turn cube right',
+    'turnLeft': 'Turn cube left',
+    'space': 'Space',
+    'lmb': 'L-Click',
+    'rmb': 'R-Click',
+    'swipe': 'Swipe',
+    'tap': 'Tap'
   },
-  'secondChance': {
-    'title': 'Keep rolling?',
-    'body': 'Watch a short ad to revive and continue your run.',
-    'watch': 'Watch & Continue',
-    'skip': 'Skip'
+  'levelSelect': {
+    'title': 'Levels',
+    'subtitle': 'Replay any level you have beaten to chase a missing star.',
+    'starsCollected': 'stars collected'
+  },
+  'praise': {
+    'nice': 'NICE',
+    'great': 'GREAT!',
+    'excellent': 'EXCELLENT!'
   },
   'result': {
-    'win': 'STAGE CLEAR!',
-    'lose': 'GAME OVER',
-    'fell': 'You fell into a gap!',
-    'crashed': 'You crashed into an obstacle!',
-    'tiles': 'Tiles',
-    'winReward': 'incl. +{n} stage bonus',
-    'double': 'Double coins',
-    'firstRunDouble': '2× — first run today!',
-    'almost': 'Almost! {n} more tiles to clear.',
-    'retry': 'Retry'
+    'completed': 'COMPLETED!',
+    'failed': 'FAILED',
+    'cleared': 'Level Cleared',
+    'nice': 'Nice!',
+    'excellent': 'Excellent!',
+    'flawless': 'Flawless — not a single miss!',
+    'score': 'Score',
+    'earned': 'Earned',
+    'outOfMisses': 'You ran out of tries',
+    'continueAd': 'Watch & Continue',
+    'retry': 'Retry',
+    'home': 'Home',
+    'next': 'Next Level'
   },
   'ads': {
     'watch': 'Watch',
     'revive': 'Revive',
-    'secondChance': 'Second Chance',
     'doubleCoins': '2× Coins',
     'plusCoins': '+{n} coins'
   },
@@ -61,21 +72,21 @@ export default {
     'claimed': 'Claimed',
     'progress': '{c} / {t}',
     'items': {
-      'tiles1k': { 'name': 'Globetrotter', 'desc': 'Travel 1,000 tiles in total.' },
-      'tiles5k': { 'name': 'Marathoner', 'desc': 'Travel 5,000 tiles in total.' },
-      'tiles10k': { 'name': 'Long Hauler', 'desc': 'Travel 10,000 tiles in total.' },
-      'tiles100k': { 'name': 'Voyager', 'desc': 'Travel 100,000 tiles in total.' },
-      'stage5': { 'name': 'Getting Started', 'desc': 'Reach stage 5.' },
-      'stage10': { 'name': 'Seasoned', 'desc': 'Reach stage 10.' },
-      'stage20': { 'name': 'Veteran', 'desc': 'Reach stage 20.' },
-      'clears25': { 'name': 'Clearing House', 'desc': 'Clear 25 stages in total.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Clear 100 stages in total.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Travel 100 tiles in a single run.' },
-      'bestRun250': { 'name': 'Distance Demon', 'desc': 'Travel 250 tiles in a single run.' },
-      'coins5k': { 'name': 'Coin Collector', 'desc': 'Collect 5,000 coins in total.' },
-      'coins50k': { 'name': 'Treasurer', 'desc': 'Collect 50,000 coins in total.' },
-      'items50': { 'name': 'Unboxer', 'desc': 'Grab 50 item boxes in total.' },
-      'items250': { 'name': 'Hoarder', 'desc': 'Grab 250 item boxes in total.' }
+      'catches100': { 'name': 'Sweet Tooth', 'desc': 'Catch 100 candies in total.' },
+      'catches500': { 'name': 'Candy Hoarder', 'desc': 'Catch 500 candies in total.' },
+      'catches2k': { 'name': 'Sugar Rush', 'desc': 'Catch 2,000 candies in total.' },
+      'catches10k': { 'name': 'Candy Crusher', 'desc': 'Catch 10,000 candies in total.' },
+      'level5': { 'name': 'Getting Started', 'desc': 'Reach level 5.' },
+      'level11': { 'name': 'Prism Master', 'desc': 'Reach level 11.' },
+      'level24': { 'name': 'Neon Legend', 'desc': 'Reach level 24.' },
+      'clears25': { 'name': 'Clearing House', 'desc': 'Clear 25 levels in total.' },
+      'clears100': { 'name': 'Centurion', 'desc': 'Clear 100 levels in total.' },
+      'perfect1': { 'name': 'Spotless', 'desc': 'Clear a level without a single miss.' },
+      'perfect10': { 'name': 'Precision', 'desc': 'Clear 10 levels flawlessly.' },
+      'perfect30': { 'name': 'Untouchable', 'desc': 'Clear 30 levels flawlessly.' },
+      'combo15': { 'name': 'On a Roll', 'desc': 'Reach a 15-catch combo.' },
+      'combo30': { 'name': 'Unstoppable', 'desc': 'Reach a 30-catch combo.' },
+      'coins5k': { 'name': 'Coin Collector', 'desc': 'Earn 5,000 coins in total.' }
     }
   },
   'missions': {
@@ -84,64 +95,11 @@ export default {
     'claim': 'Claim',
     'done': 'Claimed',
     'types': {
-      'coins': 'Collect {n} coins today',
-      'tiles': 'Travel {n} tiles in one run',
-      'items': 'Grab {n} item boxes today',
-      'clears': 'Clear {n} stages today'
-    }
-  },
-  'endless': {
-    'badge': 'Endless',
-    'toEndless': 'Endless Mode',
-    'toCampaign': 'Campaign',
-    'best': 'Best: {n}'
-  },
-  'boon': {
-    'title': 'Choose a boon',
-    'names': {
-      'secondChance': 'Second Chance',
-      'startPowerup': 'Head Start',
-      'coinBoost': 'Coin Rush'
-    },
-    'descriptions': {
-      'secondChance': 'Begin the next stage with a Second Chance shield.',
-      'startPowerup': 'Begin the next stage with a random power-up.',
-      'coinBoost': '1.2× coins for the whole next stage.'
-    }
-  },
-  'upgrades': {
-    'title': 'Upgrades',
-    'subtitle': 'Spend coins to power up permanently.',
-    'level': 'Lv.{n}',
-    'maxedOut': 'MAXED',
-    'sellBack': 'Sell +{n}',
-    'spotlight': 'Spend!',
-    'unlocksAtStage': '🔒 Stage {n}',
-    'names': {
-      'powerupDuration': 'Power Boost',
-      'magnetRange': 'Magnet Range',
-      'coinValue': 'Coin Value',
-      'itemLuck': 'Lucky Boxes',
-      'dodgeApprentice': 'Dodge Apprentice',
-      'deathMagnet': 'Death Magnet',
-      'autoCollect': 'Auto-Collect',
-      'rollingBoulder': 'Rolling Boulder'
-    },
-    'descriptions': {
-      'powerupDuration': 'All power-ups last longer (+0.75s per level).',
-      'magnetRange': 'The Coin Magnet reaches further.',
-      'coinValue': 'Each coin you grab is worth more.',
-      'itemLuck': 'Item boxes appear more often.',
-      'dodgeApprentice': 'Auto-dodge one deadly tile, then recharge (10s; −0.5s per level).',
-      'deathMagnet': 'On death, grab every coin within 4 tiles — bank what you would have lost.',
-      'autoCollect': 'Always collect coins from nearby tiles — a permanent 1-tile magnet.',
-      'rollingBoulder': 'Roll straight through box obstacles, unharmed.'
-    },
-    'secondChance': {
-      'name': 'Second Chance',
-      'description': 'Start each run with angel wings — survive one crash or fall. Active until used.',
-      'active': 'ACTIVE',
-      'watch': 'Free'
+      'coins': 'Earn {n} coins today',
+      'catches': 'Catch {n} candies today',
+      'combo': 'Reach a {n}-catch combo',
+      'clears': 'Clear {n} levels today',
+      'perfects': 'Clear {n} levels flawlessly'
     }
   },
   'battlePass': {
@@ -151,8 +109,8 @@ export default {
     'maxed': 'BATTLE PASS COMPLETE',
     'xpProgress': '{current} / {total} XP',
     'howToEarn': 'How to earn XP',
-    'perAttempt': 'per run',
-    'perStageFinish': 'per stage clear',
+    'perAttempt': 'per level played',
+    'perStageFinish': 'per level cleared',
     'unlockHint': 'Reach {n} XP to unlock the next reward — unclaimed rewards stay until you tap them.'
   },
   'dailyRewards': {
@@ -160,19 +118,6 @@ export default {
     'subtitle': 'Sign in every day to keep your streak.',
     'day': 'Day {n}',
     'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Ball Skins',
-    'subtitle': 'Spend coins to unlock and equip new looks.',
-    'equip': 'Equip',
-    'equipped': 'Equipped',
-    'locked': 'Stage {n}',
-    'new': 'New!',
-    'rarity': {
-      'common': 'Common',
-      'rare': 'Rare',
-      'epic': 'Epic'
-    }
   },
   'options': {
     'title': 'Options',
@@ -194,9 +139,9 @@ export default {
       'hard': 'Hard'
     },
     'difficultyHints': {
-      'easy': 'Slower travel speed — more time to react.',
+      'easy': 'Candies fall slower — more time to react.',
       'medium': 'The standard, balanced pace.',
-      'hard': 'Faster travel speed — tighter, more precise timing.'
+      'hard': 'Candies fall faster — tighter, more precise timing.'
     }
   },
   'adsBlocked': {

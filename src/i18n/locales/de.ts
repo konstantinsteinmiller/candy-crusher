@@ -1,101 +1,147 @@
+
 export default {
-  'ads': {
-    'watch': 'Ansehen', 'revive': 'Wiederbeleben', 'secondChance': 'Zweite Chance', 'doubleCoins': '2× Münzen', 'plusCoins': '+{n} Münzen'
-  },
-  'achievements': {
-    'title': 'Erfolge', 'subtitle': 'Erreiche Langzeit-Meilensteine für Münzen.', 'claim': 'Abholen', 'claimed': 'Abgeholt', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Weltenbummler', 'desc': 'Lege insgesamt 1.000 Felder zurück.' },
-      'tiles5k': { 'name': 'Marathonläufer', 'desc': 'Lege insgesamt 5.000 Felder zurück.' },
-      'tiles10k': { 'name': 'Langstreckenläufer', 'desc': 'Lege insgesamt 10.000 Felder zurück.' },
-      'tiles100k': { 'name': 'Weltreisender', 'desc': 'Lege insgesamt 100.000 Felder zurück.' },
-      'stage5': { 'name': 'Erste Schritte', 'desc': 'Erreiche Etappe 5.' },
-      'stage10': { 'name': 'Routiniert', 'desc': 'Erreiche Etappe 10.' },
-      'stage20': { 'name': 'Veteran', 'desc': 'Erreiche Etappe 20.' },
-      'clears25': { 'name': 'Aufräumer', 'desc': 'Schließe insgesamt 25 Etappen ab.' },
-      'clears100': { 'name': 'Zenturio', 'desc': 'Schließe insgesamt 100 Etappen ab.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Lege 100 Felder in einem Lauf zurück.' },
-      'bestRun250': { 'name': 'Distanzdämon', 'desc': 'Lege 250 Felder in einem Lauf zurück.' },
-      'coins5k': { 'name': 'Münzsammler', 'desc': 'Sammle insgesamt 5.000 Münzen.' },
-      'coins50k': { 'name': 'Schatzmeister', 'desc': 'Sammle insgesamt 50.000 Münzen.' },
-      'items50': { 'name': 'Auspacker', 'desc': 'Schnapp dir insgesamt 50 Item-Boxen.' },
-      'items250': { 'name': 'Hamsterer', 'desc': 'Schnapp dir insgesamt 250 Item-Boxen.' }
-    }
-  },
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'Abbrechen',
   'close': 'Schließen',
   'ok': 'Ok',
   'continue': 'Weiter',
   'tapToContinue': 'Zum Fortfahren tippen',
   'clickToContinue': 'Zum Fortfahren klicken',
-  'stage': 'Etappe',
   'rewards': 'BELOHNUNGEN',
   'tip': 'Tipp',
   'crazyGamesOnly': 'Dieses Spiel ist nur verfügbar auf',
   'startTouch': 'Zum Starten tippen',
   'startDesktop': 'Zum Starten klicken',
-  'startSubhint': 'Rolle nach oben — wechsle die Richtung, um Lücken und Hindernissen auszuweichen!',
-  'hints': {
-    'tapToTurn': 'Tippen, um die Richtung zu ändern',
-    'clickToTurn': 'Klick / Leertaste zum Richtungswechsel'
+  'hud': {
+    'level': 'Level',
+    'pause': 'Pause',
+    'tapToStart': 'Zum Starten tippen',
+    'hint': 'Wechsle auf die Spur des Bonbons und drehe den Würfel, bis seine Farbe oben ist!'
   },
-  'powerups': {
-    'invuln': 'Unverwundbar',
-    'magnet': 'Münzmagnet',
-    'dodge': 'Ausweichmeister',
-    'slowmo': 'Zeitlupe',
-    'push': 'Schubkraft',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Weiterrollen?',
-    'body': 'Sieh dir eine kurze Werbung an, um wiederbelebt zu werden und weiterzuspielen.',
-    'watch': 'Ansehen & Weiter',
-    'skip': 'Überspringen'
+  'controls': {
+    'title': 'Steuerung',
+    'moveLeft': 'Nach links',
+    'moveRight': 'Nach rechts',
+    'moveLane': 'Spur wechseln',
+    'turnRight': 'Würfel rechts drehen',
+    'turnLeft': 'Würfel links drehen',
+    'space': 'Leer',
+    'lmb': 'Linksklick',
+    'rmb': 'Rechtsklick',
+    'swipe': 'Wischen',
+    'tap': 'Tippen'
+  },
+  'levelSelect': {
+    'title': 'Level',
+    'subtitle': 'Spiele jedes geschaffte Level erneut, um einen fehlenden Stern zu holen.',
+    'starsCollected': 'Sterne gesammelt'
+  },
+  'praise': {
+    'nice': 'GUT',
+    'great': 'SUPER!',
+    'excellent': 'AUSGEZEICHNET!'
   },
   'result': {
-    'win': 'ETAPPE GESCHAFFT!',
-    'lose': 'SPIEL VORBEI',
-    'fell': 'Du bist in eine Lücke gefallen!',
-    'crashed': 'Du bist in ein Hindernis gekracht!',
-    'tiles': 'Felder',
-    'winReward': 'inkl. +{n} Etappenbonus',
-    'double': 'Münzen verdoppeln',
-    'firstRunDouble': '2× — erster Lauf heute!',
-   'almost': 'Fast! Noch {n} Tiles bis zum Ziel.', 'retry': 'Erneut', },
-  'upgrades': {
-    'title': 'Verbesserungen',
-    'subtitle': 'Gib Münzen aus, um dich dauerhaft zu verstärken.',
-    'level': 'Stufe {n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Verkaufen +{n}',
-    'spotlight': 'Ausgeben!',
-    'unlocksAtStage': '🔒 Etappe {n}',
-    'names': {
-      'powerupDuration': 'Power-Boost',
-      'magnetRange': 'Magnetreichweite',
-      'coinValue': 'Münzwert',
-      'itemLuck': 'Glücksboxen',
-      'dodgeApprentice': 'Ausweich-Lehrling',
-      'deathMagnet': 'Todesmagnet',
-      'autoCollect': 'Auto-Einsammeln',
-      'rollingBoulder': 'Rollender Felsbrocken'
-    },
-    'descriptions': {
-      'powerupDuration': 'Alle Power-ups halten länger (+0,75s pro Stufe).',
-      'magnetRange': 'Der Münzmagnet reicht weiter.',
-      'coinValue': 'Jede Münze ist mehr wert.',
-      'itemLuck': 'Item-Boxen erscheinen häufiger.',
-      'dodgeApprentice': 'Weicht einem tödlichen Feld automatisch aus, dann Abklingzeit (10s; −0,5s pro Stufe).',
-      'deathMagnet': 'Schnapp dir beim Tod jede Münze im Umkreis von 4 Feldern — sichere dir, was du verloren hättest.',
-      'autoCollect': 'Sammelt immer Münzen von benachbarten Feldern ein — ein dauerhafter 1-Feld-Münzmagnet.',
-      'rollingBoulder': 'Rolle unbeschadet direkt durch Kisten-Hindernisse.'
-    },
-    'secondChance': {
-      'name': 'Zweite Chance',
-      'description': 'Starte jeden Lauf mit Engelsflügeln — überlebe einen Crash oder Sturz. Aktiv bis verbraucht.',
-      'active': 'AKTIV',
-      'watch': 'Gratis'
+    'completed': 'GESCHAFFT!',
+    'failed': 'GESCHEITERT',
+    'cleared': 'Level geschafft',
+    'nice': 'Gut!',
+    'excellent': 'Ausgezeichnet!',
+    'flawless': 'Makellos — kein einziger Fehler!',
+    'score': 'Punkte',
+    'earned': 'Verdient',
+    'outOfMisses': 'Keine Versuche mehr',
+    'continueAd': 'Ansehen & weiter',
+    'retry': 'Nochmal',
+    'home': 'Start',
+    'next': 'Nächstes Level'
+  },
+  'ads': {
+    'watch': 'Ansehen',
+    'revive': 'Wiederbeleben',
+    'doubleCoins': '2× Münzen',
+    'plusCoins': '+{n} Münzen'
+  },
+  'achievements': {
+    'title': 'Erfolge',
+    'subtitle': 'Erreiche Langzeit-Meilensteine für Münzen.',
+    'claim': 'Abholen',
+    'claimed': 'Abgeholt',
+    'progress': '{c} / {t}',
+    'items': {
+      'catches100': {
+        'name': 'Naschkatze',
+        'desc': 'Fange insgesamt 100 Bonbons.'
+      },
+      'catches500': {
+        'name': 'Bonbon-Sammler',
+        'desc': 'Fange insgesamt 500 Bonbons.'
+      },
+      'catches2k': {
+        'name': 'Zuckerrausch',
+        'desc': 'Fange insgesamt 2.000 Bonbons.'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'Fange insgesamt 10.000 Bonbons.'
+      },
+      'level5': {
+        'name': 'Aller Anfang',
+        'desc': 'Erreiche Level 5.'
+      },
+      'level11': {
+        'name': 'Prisma-Meister',
+        'desc': 'Erreiche Level 11.'
+      },
+      'level24': {
+        'name': 'Neon-Legende',
+        'desc': 'Erreiche Level 24.'
+      },
+      'clears25': {
+        'name': 'Aufräumer',
+        'desc': 'Schaffe insgesamt 25 Level.'
+      },
+      'clears100': {
+        'name': 'Zenturio',
+        'desc': 'Schaffe insgesamt 100 Level.'
+      },
+      'perfect1': {
+        'name': 'Makellos',
+        'desc': 'Schaffe ein Level ohne einen Fehler.'
+      },
+      'perfect10': {
+        'name': 'Präzision',
+        'desc': 'Schaffe 10 Level fehlerfrei.'
+      },
+      'perfect30': {
+        'name': 'Unantastbar',
+        'desc': 'Schaffe 30 Level fehlerfrei.'
+      },
+      'combo15': {
+        'name': 'Im Lauf',
+        'desc': 'Erreiche eine 15er-Kombo.'
+      },
+      'combo30': {
+        'name': 'Unaufhaltsam',
+        'desc': 'Erreiche eine 30er-Kombo.'
+      },
+      'coins5k': {
+        'name': 'Münzsammler',
+        'desc': 'Verdiene insgesamt 5.000 Münzen.'
+      }
+    }
+  },
+  'missions': {
+    'title': 'Tägliche Missionen',
+    'subtitle': 'Erfülle täglich Ziele für Münzen.',
+    'claim': 'Abholen',
+    'done': 'Abgeholt',
+    'types': {
+      'coins': 'Verdiene heute {n} Münzen',
+      'catches': 'Fange heute {n} Bonbons',
+      'combo': 'Erreiche eine {n}er-Kombo',
+      'clears': 'Schaffe heute {n} Level',
+      'perfects': 'Schaffe {n} Level fehlerfrei'
     }
   },
   'battlePass': {
@@ -105,8 +151,8 @@ export default {
     'maxed': 'BATTLE PASS ABGESCHLOSSEN',
     'xpProgress': '{current} / {total} XP',
     'howToEarn': 'So verdienst du XP',
-    'perAttempt': 'pro Lauf',
-    'perStageFinish': 'pro Etappe',
+    'perAttempt': 'pro gespieltem Level',
+    'perStageFinish': 'pro geschafftem Level',
     'unlockHint': 'Erreiche {n} XP, um die nächste Belohnung freizuschalten — nicht abgeholte Belohnungen bleiben erhalten.'
   },
   'dailyRewards': {
@@ -114,43 +160,6 @@ export default {
     'subtitle': 'Melde dich täglich an, um deine Serie zu halten.',
     'day': 'Tag {n}',
     'dayShort': 'T{n}'
-  },
-  'skins': {
-    'title': 'Ball-Skins',
-    'subtitle': 'Gib Münzen aus, um neue Looks freizuschalten und auszurüsten.',
-    'equip': 'Ausrüsten',
-    'equipped': 'Ausgerüstet',
-   'locked': 'Stage {n}', 'new': 'Neu!', 'rarity': { 'common': 'Gewöhnlich', 'rare': 'Selten', 'epic': 'Episch' }, },
-  'missions': {
-    'title': 'Tägliche Missionen',
-    'subtitle': 'Erfülle täglich Ziele für Münzen.',
-    'claim': 'Abholen',
-    'done': 'Abgeholt',
-    'types': {
-      'coins': 'Sammle heute {n} Münzen',
-      'tiles': 'Lege {n} Felder in einem Lauf zurück',
-      'items': 'Schnapp dir heute {n} Item-Boxen',
-      'clears': 'Schließe heute {n} Etappen ab'
-    }
-  },
-  'endless': {
-    'badge': 'Endlos',
-    'toEndless': 'Endlos-Modus',
-    'toCampaign': 'Kampagne',
-    'best': 'Beste: {n}'
-  },
-  'boon': {
-    'title': 'Wähle einen Segen',
-    'names': {
-      'secondChance': 'Zweite Chance',
-      'startPowerup': 'Vorsprung',
-      'coinBoost': 'Münzrausch'
-    },
-    'descriptions': {
-      'secondChance': 'Beginne die nächste Etappe mit einem Zweite-Chance-Schild.',
-      'startPowerup': 'Beginne die nächste Etappe mit einem zufälligen Power-up.',
-      'coinBoost': '1,2× Münzen für die gesamte nächste Etappe.'
-    }
   },
   'options': {
     'title': 'Optionen',
@@ -166,11 +175,15 @@ export default {
       'trance': 'Trance-Tunnel'
     },
     'close': 'Speichern & Schließen',
-    'difficulties': { 'easy': 'Einfach', 'medium': 'Mittel', 'hard': 'Schwer' },
+    'difficulties': {
+      'easy': 'Einfach',
+      'medium': 'Mittel',
+      'hard': 'Schwer'
+    },
     'difficultyHints': {
-      'easy': 'Langsameres Tempo — mehr Zeit zum Reagieren.',
+      'easy': 'Bonbons fallen langsamer — mehr Zeit zum Reagieren.',
       'medium': 'Das ausgewogene Standardtempo.',
-      'hard': 'Schnelleres Tempo — präziseres Timing nötig.'
+      'hard': 'Bonbons fallen schneller — engeres, präziseres Timing.'
     }
   },
   'adsBlocked': {

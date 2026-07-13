@@ -1,101 +1,147 @@
+
 export default {
-  'ads': {
-    'watch': 'Regarder', 'revive': 'Revivre', 'secondChance': 'Seconde chance', 'doubleCoins': '2× pièces', 'plusCoins': '+{n} pièces'
-  },
-  'achievements': {
-    'title': 'Succès', 'subtitle': 'Atteignez des jalons pour gagner des pièces.', 'claim': 'Réclamer', 'claimed': 'Réclamé', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Globe-trotteur', 'desc': 'Parcourez 1 000 cases au total.' },
-      'tiles5k': { 'name': 'Marathonien', 'desc': 'Parcourez 5 000 cases au total.' },
-      'tiles10k': { 'name': 'Coureur de fond', 'desc': 'Parcourez 10 000 cases au total.' },
-      'tiles100k': { 'name': 'Voyageur', 'desc': 'Parcourez 100 000 cases au total.' },
-      'stage5': { 'name': 'Premiers pas', 'desc': 'Atteignez le niveau 5.' },
-      'stage10': { 'name': 'Aguerri', 'desc': 'Atteignez le niveau 10.' },
-      'stage20': { 'name': 'Vétéran', 'desc': 'Atteignez le niveau 20.' },
-      'clears25': { 'name': 'Nettoyeur', 'desc': 'Terminez 25 niveaux au total.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Terminez 100 niveaux au total.' },
-      'bestRun100': { 'name': 'Sprinteur', 'desc': 'Parcourez 100 cases en une seule partie.' },
-      'bestRun250': { 'name': 'Démon de la distance', 'desc': 'Parcourez 250 cases en une seule partie.' },
-      'coins5k': { 'name': 'Collectionneur de pièces', 'desc': 'Collectez 5 000 pièces au total.' },
-      'coins50k': { 'name': 'Trésorier', 'desc': 'Collectez 50 000 pièces au total.' },
-      'items50': { 'name': 'Déballeur', 'desc': 'Attrapez 50 boîtes d\'objets au total.' },
-      'items250': { 'name': 'Accumulateur', 'desc': 'Attrapez 250 boîtes d\'objets au total.' }
-    }
-  },
-  'gameName': 'Epicrolla',
+  'gameName': 'Candy Crusher',
   'cancel': 'Annuler',
   'close': 'Fermer',
   'ok': 'Ok',
   'continue': 'Continuer',
   'tapToContinue': 'Touchez pour continuer',
   'clickToContinue': 'Cliquez pour continuer',
-  'stage': 'Niveau',
   'rewards': 'RÉCOMPENSES',
   'tip': 'Astuce',
   'crazyGamesOnly': 'Ce jeu est uniquement disponible sur',
   'startTouch': 'Touchez pour commencer',
   'startDesktop': 'Cliquez pour commencer',
-  'startSubhint': 'Monte en roulant — change de direction pour éviter les trous et les obstacles !',
-  'hints': {
-    'tapToTurn': 'Touchez pour changer de direction',
-    'clickToTurn': 'Clic / Espace pour changer de direction'
+  'hud': {
+    'level': 'Niveau',
+    'pause': 'Pause',
+    'tapToStart': 'Touchez pour commencer',
+    'hint': 'Placez-vous sur la voie du bonbon, puis tournez le cube pour mettre sa couleur en haut !'
   },
-  'powerups': {
-    'invuln': 'Invincible',
-    'magnet': 'Aimant à pièces',
-    'dodge': "Maître de l'esquive",
-    'slowmo': 'Ralenti',
-    'push': 'Force de poussée',
-   'racer': 'Racer !' },
-  'secondChance': {
-    'title': 'Continuer à rouler ?',
-    'body': 'Regardez une courte pub pour ressusciter et continuer votre partie.',
-    'watch': 'Regarder et continuer',
-    'skip': 'Passer'
+  'controls': {
+    'title': 'Commandes',
+    'moveLeft': 'Aller à gauche',
+    'moveRight': 'Aller à droite',
+    'moveLane': 'Changer de voie',
+    'turnRight': 'Tourner le cube à droite',
+    'turnLeft': 'Tourner le cube à gauche',
+    'space': 'Espace',
+    'lmb': 'Clic g.',
+    'rmb': 'Clic d.',
+    'swipe': 'Glisser',
+    'tap': 'Toucher'
+  },
+  'levelSelect': {
+    'title': 'Niveaux',
+    'subtitle': 'Rejouez n’importe quel niveau réussi pour décrocher l’étoile manquante.',
+    'starsCollected': 'étoiles obtenues'
+  },
+  'praise': {
+    'nice': 'BIEN',
+    'great': 'SUPER !',
+    'excellent': 'EXCELLENT !'
   },
   'result': {
-    'win': 'NIVEAU TERMINÉ !',
-    'lose': 'PARTIE TERMINÉE',
-    'fell': 'Vous êtes tombé dans un trou !',
-    'crashed': 'Vous avez percuté un obstacle !',
-    'tiles': 'Cases',
-    'winReward': 'dont +{n} bonus de niveau',
-    'double': 'Doubler les pièces',
-    'firstRunDouble': '2× — première partie du jour !',
-   'almost': 'Presque ! Encore {n} cases.', 'retry': 'Réessayer', },
-  'upgrades': {
-    'title': 'Améliorations',
-    'subtitle': 'Dépensez des pièces pour vous renforcer définitivement.',
-    'level': 'Niv.{n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Vendre +{n}',
-    'spotlight': 'Dépenser !',
-    'unlocksAtStage': '🔒 Niveau {n}',
-    'names': {
-      'powerupDuration': 'Boost de pouvoir',
-      'magnetRange': "Portée de l'aimant",
-      'coinValue': 'Valeur des pièces',
-      'itemLuck': 'Boîtes chanceuses',
-      'dodgeApprentice': 'Apprenti Esquive',
-      'deathMagnet': 'Aimant Mortel',
-      'autoCollect': 'Collecte Auto',
-      'rollingBoulder': 'Rocher Roulant'
-    },
-    'descriptions': {
-      'powerupDuration': 'Tous les bonus durent plus longtemps (+0,75s par niveau).',
-      'magnetRange': "L'aimant à pièces a une portée accrue.",
-      'coinValue': 'Chaque pièce vaut plus.',
-      'itemLuck': 'Les boîtes apparaissent plus souvent.',
-      'dodgeApprentice': "Esquive auto une case mortelle, puis recharge (10s ; −0,5s par niveau).",
-      'deathMagnet': "À la mort, récupère toutes les pièces dans un rayon de 4 cases — encaisse ce que tu aurais perdu.",
-      'autoCollect': "Collecte toujours les pièces des cases adjacentes — un aimant à pièces permanent d'une case.",
-      'rollingBoulder': 'Traversez les caisses sans dommage.'
-    },
-    'secondChance': {
-      'name': 'Seconde Chance',
-      'description': "Commencez chaque partie avec des ailes d'ange — survivez à un choc ou une chute. Actif jusqu'à utilisation.",
-      'active': 'ACTIF',
-      'watch': 'Gratuit'
+    'completed': 'TERMINÉ !',
+    'failed': 'ÉCHEC',
+    'cleared': 'Niveau réussi',
+    'nice': 'Bien !',
+    'excellent': 'Excellent !',
+    'flawless': 'Sans faute — pas un seul raté !',
+    'score': 'Score',
+    'earned': 'Gagné',
+    'outOfMisses': 'Plus d’essais',
+    'continueAd': 'Regarder et continuer',
+    'retry': 'Réessayer',
+    'home': 'Accueil',
+    'next': 'Niveau suivant'
+  },
+  'ads': {
+    'watch': 'Regarder',
+    'revive': 'Revivre',
+    'doubleCoins': '2× pièces',
+    'plusCoins': '+{n} pièces'
+  },
+  'achievements': {
+    'title': 'Succès',
+    'subtitle': 'Atteignez des jalons pour gagner des pièces.',
+    'claim': 'Réclamer',
+    'claimed': 'Réclamé',
+    'progress': '{c} / {t}',
+    'items': {
+      'catches100': {
+        'name': 'Gourmand',
+        'desc': 'Attrapez 100 bonbons au total.'
+      },
+      'catches500': {
+        'name': 'Collectionneur',
+        'desc': 'Attrapez 500 bonbons au total.'
+      },
+      'catches2k': {
+        'name': 'Coup de sucre',
+        'desc': 'Attrapez 2 000 bonbons au total.'
+      },
+      'catches10k': {
+        'name': 'Candy Crusher',
+        'desc': 'Attrapez 10 000 bonbons au total.'
+      },
+      'level5': {
+        'name': 'Premiers pas',
+        'desc': 'Atteignez le niveau 5.'
+      },
+      'level11': {
+        'name': 'Maître du prisme',
+        'desc': 'Atteignez le niveau 11.'
+      },
+      'level24': {
+        'name': 'Légende néon',
+        'desc': 'Atteignez le niveau 24.'
+      },
+      'clears25': {
+        'name': 'Nettoyeur',
+        'desc': 'Réussissez 25 niveaux au total.'
+      },
+      'clears100': {
+        'name': 'Centurion',
+        'desc': 'Réussissez 100 niveaux au total.'
+      },
+      'perfect1': {
+        'name': 'Impeccable',
+        'desc': 'Réussissez un niveau sans aucun raté.'
+      },
+      'perfect10': {
+        'name': 'Précision',
+        'desc': 'Réussissez 10 niveaux sans faute.'
+      },
+      'perfect30': {
+        'name': 'Intouchable',
+        'desc': 'Réussissez 30 niveaux sans faute.'
+      },
+      'combo15': {
+        'name': 'En série',
+        'desc': 'Atteignez un combo de 15.'
+      },
+      'combo30': {
+        'name': 'Inarrêtable',
+        'desc': 'Atteignez un combo de 30.'
+      },
+      'coins5k': {
+        'name': 'Collectionneur de pièces',
+        'desc': 'Gagnez 5 000 pièces au total.'
+      }
+    }
+  },
+  'missions': {
+    'title': 'Missions quotidiennes',
+    'subtitle': 'Accomplissez des objectifs chaque jour pour des pièces.',
+    'claim': 'Réclamer',
+    'done': 'Réclamé',
+    'types': {
+      'coins': 'Gagnez {n} pièces aujourd’hui',
+      'catches': 'Attrapez {n} bonbons aujourd’hui',
+      'combo': 'Atteignez un combo de {n}',
+      'clears': 'Réussissez {n} niveaux aujourd’hui',
+      'perfects': 'Réussissez {n} niveaux sans faute'
     }
   },
   'battlePass': {
@@ -104,9 +150,9 @@ export default {
     'daysLeft': '{n}j restants',
     'maxed': 'BATTLE PASS TERMINÉ',
     'xpProgress': '{current} / {total} XP',
-    'howToEarn': "Comment gagner de l'XP",
-    'perAttempt': 'par partie',
-    'perStageFinish': 'par niveau',
+    'howToEarn': 'Comment gagner de l\'XP',
+    'perAttempt': 'par niveau joué',
+    'perStageFinish': 'par niveau réussi',
     'unlockHint': 'Atteignez {n} XP pour débloquer la récompense suivante — les récompenses non réclamées restent disponibles.'
   },
   'dailyRewards': {
@@ -114,43 +160,6 @@ export default {
     'subtitle': 'Connectez-vous chaque jour pour garder votre série.',
     'day': 'Jour {n}',
     'dayShort': 'J{n}'
-  },
-  'skins': {
-    'title': 'Skins de Balle',
-    'subtitle': 'Dépensez des pièces pour débloquer et équiper de nouveaux looks.',
-    'equip': 'Équiper',
-    'equipped': 'Équipé',
-   'locked': 'Niveau {n}', 'new': 'Nouveau !', 'rarity': { 'common': 'Commun', 'rare': 'Rare', 'epic': 'Épique' }, },
-  'missions': {
-    'title': 'Missions quotidiennes',
-    'subtitle': 'Accomplissez des objectifs chaque jour pour des pièces.',
-    'claim': 'Réclamer',
-    'done': 'Réclamé',
-    'types': {
-      'coins': 'Collectez {n} pièces aujourd\'hui',
-      'tiles': 'Parcourez {n} cases en une partie',
-      'items': 'Attrapez {n} boîtes d\'objets aujourd\'hui',
-      'clears': 'Terminez {n} niveaux aujourd\'hui'
-    }
-  },
-  'endless': {
-    'badge': 'Infini',
-    'toEndless': 'Mode Infini',
-    'toCampaign': 'Campagne',
-    'best': 'Record : {n}'
-  },
-  'boon': {
-    'title': 'Choisissez un bonus',
-    'names': {
-      'secondChance': 'Seconde Chance',
-      'startPowerup': 'Avance',
-      'coinBoost': 'Ruée vers les pièces'
-    },
-    'descriptions': {
-      'secondChance': 'Commencez le niveau suivant avec un bouclier Seconde Chance.',
-      'startPowerup': 'Commencez le niveau suivant avec un bonus aléatoire.',
-      'coinBoost': '1,2× pièces pour tout le niveau suivant.'
-    }
   },
   'options': {
     'title': 'Options',
@@ -166,11 +175,15 @@ export default {
       'trance': 'Tunnel Trance'
     },
     'close': 'Sauvegarder et Fermer',
-    'difficulties': { 'easy': 'Facile', 'medium': 'Moyen', 'hard': 'Difficile' },
+    'difficulties': {
+      'easy': 'Facile',
+      'medium': 'Moyen',
+      'hard': 'Difficile'
+    },
     'difficultyHints': {
-      'easy': 'Vitesse réduite — plus de temps pour réagir.',
+      'easy': 'Les bonbons tombent plus lentement — plus de temps pour réagir.',
       'medium': 'Le rythme équilibré par défaut.',
-      'hard': 'Vitesse accrue — timing plus précis requis.'
+      'hard': 'Les bonbons tombent plus vite — timing plus serré.'
     }
   },
   'adsBlocked': {

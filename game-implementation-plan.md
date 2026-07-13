@@ -1,213 +1,130 @@
-# Epicrolla — Game Implementation Plan
+# Candy Crusher — Implementation Plan
 
-> A mobile-first 2D arcade survival game. A ball rolls diagonally **upward**
-> across an isometric diamond grid. Each tap/click flips the horizontal
-> heading (NE ⇄ NW). Survive as long as possible while roll speed ramps up.
-> Score = number of grid tiles entered. Built on the existing Epicrolla /
-> epicrolla multi-platform Vue 3 + Vite + TS + Pug + Tailwind + SASS stack.
+Derived from `GDD.md`. **Status: core game complete and verified in a real
+browser (dev + production bundle).** 287 tests, typecheck clean, prod build OK.
 
-This document is the **source of truth** for the build. If a session is
-interrupted, resume from the first unchecked item in "Execution Phases".
+Post-launch work now lives in `retention-roadmap.md`; drop-in assets in
+`art-todo.md` / `sound-todo.md`.
 
----
+## Context
 
-## 1. Reused infrastructure (DO NOT rebuild)
+The repo is the previous game (`epicrolla`, a canvas runner) used as a structure
+donor. A blind find-and-replace had renamed `epicrollaState` → `candy-crusherState`
+(an illegal JS identifier) leaving the tree non-compiling. That is fixed as part
+of the port, not separately.
 
-The repo already ships a battle-tested platform layer. We **keep and reuse**:
+**Keep (genre-agnostic, QA-hardened):** `src/platforms/*`, `src/utils/save/*`,
+`src/use/ads/*`, `useAds`, `useGamePause`, `useGamePauseAudio`, `useSound`,
+`useAssets`, `useScreenshake`, `useCoinExplosion`, `useRewardedThrottle`,
+`useFirstStartInterstitial`, `useCrazyGames`, i18n (21 locales), `OptionsModal`,
+`FButton`/`FModal`/atoms.
 
-| System | File(s) | Notes |
-|---|---|---|
-| Single-blob state | `use/useMawState.ts` → renamed `useEpicState.ts` | One localStorage key. Rename `STATE_KEY` → `epicrolla_state`. |
-| Save / cloud sync | `utils/save/*`, `SaveManager`, `BlobStorage`, `SaveMergePolicy` | Mirrors exactly the state blob + `__save_meta__`. |
-| Platform builds | `platforms/*`, `.env.*`, `main.ts` boot | CrazyGames, GameDistribution, Glitch, Itch, Wavedash, GamePix, Playgama, GameMonetize, Yandex. |
-| Ads | `use/useAds.ts`, `use/ads/*`, `use/useRewardedThrottle.ts` | `showRewardedAd`, `showMidgameAd`, `isRewardedReady`, `isInterstitialReady`, `isAdsBlocked`. |
-| Pause gate | `use/useGamePause.ts`, `use/useGamePauseAudio.ts` | `isGamePaused`, `acquireAppPause`. Renderer early-returns on pause. |
-| Sound | `use/useSound.ts`, `use/useAssets.ts`, `use/useSoundPreload.ts` | `useMusic()`, `useSounds().playSound/playRandomVariant/playLoop`. |
-| Modal signal | `use/useModalState.ts` | `acquireModalOpen`, `isAnyModalOpen`. |
-| Screenshake | `use/useScreenshake.ts` | `triggerShake('small'|'strong'|'big')`, `shakeStyle`. |
-| Coin VFX | `use/useCoinExplosion.ts` | `spawnCoinExplosion({ sourceEl, targetEl })`. |
-| Coins / progress | `use/useMawConfig.ts` → `useEpicConfig.ts` | `coins`, `addCoins`, `spendCoins`. |
-| Battle Pass | `use/useBattlePass.ts`, `organisms/BattlePass.vue` | Already coin-only. Keep. Tune XP. |
-| Daily Rewards | `organisms/DailyRewards.vue` | Already coin-only. Keep. |
-| i18n | `i18n/*`, 8 locales (`en de fr es jp kr zh ru`) | Replace key bodies. en = source. |
-| UI atoms | `FButton`, `FModal`, `FReward`, `FMuteButton`, `FIconButton`, `FTabs`, `FSlider`, `FSwitch`, `FSelect`, `FLogoProgress`, `FPerfMeter`, `CoinBadge`, `IconCoin`, `IconMovie`, `StageBadge`, `OptionsModal`, `AdsBlockedModal`, `SaveStatusBanner` | Make F-components fully responsive (no fixed `scale-110` magic). |
-| App shell | `App.vue`, `router/index.ts` | Route `/` → `EpicrollaScene.vue`. Drop `/editor` + LevelEditor. |
+**Replace (runner-specific):** `useEpicGame` (engine), `useEpicArt` (renderer),
+`useEpicProgress` (upgrades), `useEpicSkins`, `usePowerups`, `GameScene.vue`,
+`StageBadge`, `PowerupBanner`, `EpicUpgradesModal`, `SkinModal`.
 
-### Components/composables to DELETE (Epicrolla gameplay-specific)
-`views/MawScene.vue`, `views/LevelEditor.vue`, `use/useMawGame.ts`,
-`use/useMawArt.ts`, `use/useMawCampaign.ts`, `use/useMawProgress.ts`,
-`use/useMawState.ts`(renamed), `use/useMawConfig.ts`(renamed),
-`use/useMawGhost.ts`, `use/useStageBuilder.ts`, `use/useStageMeta.ts`,
-`use/useCustomStages.ts`, `use/useIslandShapes.ts`, `use/useMeteorIntro.ts`,
-`use/useMeteorShower.ts`, `use/useHint.ts`, `organisms/UpgradesModal.vue`
-(rebuilt), `organisms/TreasureChest.vue`, `organisms/SpeedrunButton.vue`,
-`organisms/AchievementsModal.vue` + `SpinnerAchievementsModal.vue`(optional),
-`atoms/LifeBadge.vue` (replaced by powerup/score HUD), `data/campaign-overrides.json`,
-the `mawCampaignOverridesPlugin` in `vite.config.ts`, icons not used.
-Keep `AdRewardButton.vue` (rename internals if needed).
+**Port onto new stats (decision: full meta layer):** coins wallet, `TreasureChest`,
+`DailyRewards`, `BattlePass`, `useAchievements`, `useMissions`, `AdRewardButton`.
 
----
+## Core design (from GDD)
 
-## 2. Game design spec
+- **Cube**: square with 4 triangular facets (green/pink/blue/yellow) split by its
+  diagonals, drawn with 2.5D extrusion + neon edges. 4-fold symmetric, so a 90°
+  spin lands on an identical silhouette with a different colour on top — the
+  rotation reads as a real cube spin.
+  `rot` is an integer; `topColor = facets[((-rot) % 4 + 4) % 4]`. Visual angle
+  tweens toward `rot * 90°` with easing + overshoot.
+- **Controls**: `A`/`←` and `D`/`→` move between lanes. `Space`/`↑`/`W`/left-click
+  turn the cube right; `↓`/`S`/right-click turn it left. Touch: swipe = change
+  lane, tap = turn right. A control legend shows on level 1 only, with each key
+  cap lighting green while held.
+- **Three lanes.** Candy falls down one of three fixed columns; the cube slides
+  between them (A/← and D/→). Every item is therefore TWO decisions — be in its
+  lane, and have its colour up — and there are three outcomes:
+  right lane + right colour → catch; right lane + wrong colour → wrong-colour
+  collision (cube shakes, GDD 2.1); wrong lane → missed outright (the GDD's
+  "completely missed"), candy detonates on the floor and the cube is untouched.
+- **Cross-lane candy** (`crossLaneChance`, from L6): items curve out of their
+  spawn lane into a neighbour — the GDD's "curving, non-linear trajectory". The
+  destination is fixed at spawn and telegraphed by the arc, never a late jump.
+- **Quotas**: per-colour targets in the top bar (`2/5`), multi-colour from L11.
+- **Lives**: `maxMisses` per level. Exceeded → Level Failed (retry / rewarded
+  continue). The GDD has no lose state; adding one gives the run stakes and is
+  the rewarded-ad placement. Playbook rule: L1 winnable but not un-losable.
+- **Stars**: 3 = zero misses (flawless), 2 = 1–2 misses, 1 = 3+.
+- **Score**: 100 × combo per catch; combo climbs on consecutive correct catches.
+  Coins = score / 10. Feeds battle-pass XP, missions, achievements.
 
-### Coordinate system
-- **Isometric diamond grid** like the reference screenshot. A logical grid
-  cell `(col,row)` maps to screen via:
-  - `screenX = originX + (col - row) * (TILE_W/2)`
-  - `screenY = originY + (col + row) * (TILE_H/2)` then negated for upward.
-- The ball travels **up** the screen → world scrolls **down**. We move a
-  `cameraRow` (float) upward over time; rows below scroll off-bottom.
-- Ball occupies a continuous position; "entering a new tile" = crossing into
-  a new `(col,row)` integer cell. Each new cell entered → `score += 1`.
+## Levels
 
-### Ball movement
-- Two diagonal headings: **NE** (`col+`, toward top-right) and **NW**
-  (`row+`… actually `col-`, toward top-left). Both advance "up".
-- Heading flips on tap/click/Space. Movement is continuous at `speed`
-  cells/second along the current diagonal; vertical (upward) progress is the
-  sum so both diagonals climb.
-- `speed` starts at `BASE_SPEED` and ramps: `speed = BASE_SPEED * (1 + elapsed * SPEED_RAMP)` capped at `MAX_SPEED`. Slow-Motion powerup multiplies by 0.5.
+24 handcrafted `LevelDef`s, then a procedural generator that keeps escalating.
+Difficulty knobs: `fallMs`, `spawnIntervalMs`, quota size, colour count,
+`crossLaneChance` (0 until L6, peaking on the L11/L17/L22 set pieces),
+`maxMisses`.
 
-### Grid content
-- Tiles textured from `public/images/props/grid-tile-1..5.webp` (normal,
-  random/checker pattern) and `grid-tile-special-1..3.webp` (accent tiles).
-  Rotate per iso orientation as needed.
-- **Floor holes**: sparse tiles flagged as holes (no floor). Falling in = death
-  (unless Invulnerable). Visual = dark pit tile.
-- **Coins**: random tiles spawn a coin; rolling over collects it (coin shrinks
-  + flies into the ball — short suck animation). Magnet powerup auto-collects
-  in viewport.
-- **Obstacles**: boxes, pyramids, stone boulders, walls placed on tiles.
-  Collision = run over → ball pops (VFX) → death. Push-Force powerup shoves
-  small obstacles (box/stone) aside so no collision.
-- **Item boxes** (Mario-Kart style): 1 spawns every 50 tiles of score, on a
-  tile in the top-most spawned row. Rolling over → grants a random powerup
-  and shows a quick pick animation.
+## File plan
 
-### Powerups (timed; base durations, upgradable)
-| Name | Base | Effect |
-|---|---|---|
-| Invulnerable Mode | 6s | Fly over holes + ignore obstacles. Ball glows bright yellow (star). |
-| Coin Magnet | 6s | Auto-collect all coins within viewport distance. |
-| Dodge Master | 5s | Auto-dodges obstacles & holes (auto-flips heading to avoid). |
-| Slow Motion | 5s | Speed ×0.5; easier collection/evasion. |
-| Push Force | 6s | Pushes small obstacles away; ball never collides with boxes/stones. |
+| File | Status |
+| --- | --- |
+| `src/use/useCandyState.ts` | new (replaces `useEpicState`; `STATE_KEY = 'candy_state'`) |
+| `src/keys.ts` | rewrite — `candy_*` field names |
+| `src/use/useCandyConfig.ts` | new (coins wallet) |
+| `src/use/useCandyLevels.ts` | new (24 defs + procedural) |
+| `src/use/useCandyProgress.ts` | new (level, per-level stars, unlocks) |
+| `src/use/useCandyGame.ts` | new (fixed-step engine, spawn director, catch, combo, particles) |
+| `src/use/useCandyArt.ts` | new (canvas 2D neon renderer) |
+| `src/use/useArtOverrides.ts` | new (drop-in `public/images` override probe) |
+| `src/views/CandyScene.vue` | new (replaces `GameScene.vue`) |
+| `src/components/**` | `TargetBar`, `LevelBadge`, `LevelCompleteModal`, `LevelFailedModal` |
+| meta composables | rewire stats: tiles→catches, clears→levels, items→perfect |
+| i18n | new keys in `en.ts` first, then all 20 other locales |
 
-Only one powerup active at a time (new pickup replaces/extends). Active
-powerup shown as a labeled timer banner near bottom (ref: "INVINCIBLE" bar).
+## Execution order — all done
 
-### Stages
-- Stage 1 target = **200 tiles**; each next stage target = previous + **100**
-  (300, 400, …). Reaching target = **Win** (stage clear) → Win screen, then
-  continue to next stage on next run (persist `epic_stage`). StageBadge
-  top-left shows current stage.
-- Difficulty scales with stage (more obstacles/holes, faster ramp).
+1. ✅ `game-implementation-plan.md`
+2. ✅ State + keys + config (`candy_state`; unbroke the blind-rename damage)
+3. ✅ Levels + progress
+4. ✅ Engine (`useCandyGame`)
+5. ✅ Art overrides + renderer (`useCandyArt`)
+6. ✅ Scene + HUD components
+7. ✅ Meta rewiring (achievements / missions / battle pass / chest / daily / ad reward / cheats)
+8. ✅ i18n (en source + 20 locales, all 135 keys structurally identical)
+9. ✅ Deleted the dead runner files
+10. ✅ Ads: first-session interstitial, interstitial on "Next" (GDD 4.2), rewarded
+    continue, CG `gameplayStart`/`gameplayStop`, rewarded readiness gating
+11. ✅ Typecheck + 268 tests + real-browser verify (Chrome DevTools MCP)
+12. ✅ `art-todo.md`, `sound-todo.md`
+13. ✅ `retention-roadmap.md` (18 items)
 
-### Lose / Win flow
-- **Lose** (collision or fall): 500ms delay → mute music/SFX → request
-  interstitial (handle adblock via AdsBlockedModal) → resume music. Lose
-  screen shows coins collected this run; awards **+12 XP** to Battle Pass; no
-  bonus coins beyond what was collected.
-- **Second Chance** (MawScene `showContinueOffer` pattern): on death, if
-  rewarded ad available AND 30s cooldown elapsed, show modal: "Watch &
-  Continue" (rewarded → revive at safe position) or "Skip" → lose screen.
-  If not available, skip straight to lose screen.
-- **Win**: Win screen with `FReward`, dynamic coin reward = f(tiles travelled,
-  time survived), shows coins collected this run, plus battle-pass campaign-win XP.
-- **2× coins** rewarded button on BOTH win & lose screens (30s cooldown after use).
+## Design decisions worth remembering
 
-### State object — `epicrolla_state` (single in-memory Record, one LS key)
-Fields (internal blob keys, `epic_` prefix):
-```
-epic_stage            number   // current stage (1+)
-epic_coins            number   // wallet
-epic_best_score       number   // best tiles in a run
-epic_upgrades         { levels: Record<string,number> }
-epic_powerup_unlocks  ...      // future
-spinner_user_language / _sound_volume / _music_volume  // settings (kept keys)
-spinner_battle_pass   ...      // BattlePass state (reused composable key)
-spinner_daily_rewards ...      // DailyRewards state
-spinner_ad_button_ready_at ... // AdRewardButton cooldown
-__save_internal__rewarded_history  // throttle (local-only)
-__save_meta__         ...      // save merge meta
-```
-> NOTE: settings + battlepass + daily keys keep their `spinner_` names so the
-> reused composables work unchanged; they're just fields inside the one blob.
-> `STATE_KEY = 'epicrolla_state'` is the single localStorage/cloud key.
-
----
-
-## 3. New files to create
-
-```
-src/use/useEpicState.ts        // single-blob (was useMawState)
-src/use/useEpicConfig.ts       // coins/wallet (was useMawConfig)
-src/use/useEpicProgress.ts     // stage, best score, upgrades
-src/use/useEpicGame.ts         // core loop, entities, collisions, powerups
-src/use/useEpicArt.ts          // canvas drawing: grid, ball, obstacles, coins, vfx
-src/use/usePowerups.ts         // powerup registry + active timer
-src/views/EpicrollaScene.vue  // main scene + HUD + modals
-src/components/atoms/ScoreBadge.vue     // big center score
-src/components/atoms/PowerupBanner.vue  // active powerup timer bar
-src/components/organisms/EpicUpgradesModal.vue  // powerup upgrades
-data/  (drop campaign-overrides)
-docs/epicrolla-roadmap.md     // retention roadmap (deliverable)
-```
-
----
-
-## 4. Execution Phases (checklist)
-
-> **STATUS (initial build complete):** P0–P11 done. Production build green
-> (type-check + obfuscation, no `.js` pollution), dev server boots clean,
-> 242/244 unit tests pass. The 2 failures are **pre-existing, unrelated**
-> platform-SDK tests (`gameMonetizeFill` cooldown timer; `GlitchStrategy`
-> fetch-fail timeout) — both test files are byte-identical to the original and
-> import no Epicrolla code. Cloud‑hydrate is covered by
-> `tests/save/EpicStateCloudHydrate.test.ts`; a driven-browser e2e
-> (`verify-cloud-save-hydration`) still needs running in an env with the
-> Chrome DevTools MCP (not available here). Tuning/art‑swap + the F‑component
-> responsive polish (P6) are the natural next polish pass.
-
-- [x] **P0 Rebrand**: package.json (name `epicrolla`, zip names), index.html
-  (title, splash text/colors, manifest title, preload logo), manifest.json,
-  fonts (only Angry), theme `#`. Remove editor route + vite overrides plugin.
-- [ ] **P1 State**: rename `useMawState`→`useEpicState`, `STATE_KEY='epicrolla_state'`,
-  strip legacy maw migration (fresh slate, keep generic fold), update
-  `SaveMergePolicy` (STATE_KEY import, score formula → stage+upgrades),
-  `keys.ts` (`epic_*`), and all importers. Build green.
-- [ ] **P2 Engine**: `useEpicState/Config/Progress`, `usePowerups`, `useEpicGame`
-  (grid model, ball, scroll, scoring, spawn director, collisions, powerups,
-  stage transitions, death/win, second-chance hooks).
-- [ ] **P3 Art/VFX**: `useEpicArt` iso renderer (tiles via images w/ vector
-  fallback, ball vector w/ glow states, obstacle vectors+image fallback, coin
-  sprite + suck anim, ball-pop particles, powerup auras). Hook screenshake.
-- [ ] **P4 Scene/HUD**: `EpicrollaScene.vue` — canvas + pointer, ScoreBadge,
-  StageBadge, hint, tap-to-start, PowerupBanner, bottom-left mute/settings +
-  Daily/AdReward/BattlePass, bottom-right upgrades, second-chance modal,
-  win/lose FReward, 2× rewarded. Responsive all viewports + safe-area.
-- [ ] **P5 Meta**: tune BattlePass XP (12/attempt), wire awards; DailyRewards;
-  EpicUpgradesModal (powerup durations, magnet radius, start speed, extra life?).
-- [ ] **P6 F-component responsiveness pass**: remove brittle fixed scales,
-  ensure no 0-size collapse, FModal header no overlap.
-- [ ] **P7 i18n**: rewrite `en.ts`, propagate to 7 other locales.
-- [ ] **P8 Env cleanup**: blank platform keys/ids/title_id/test_install_id.
-  `pnpm type-check` + `pnpm build` green.
-- [ ] **P9 Tests**: prune Epicrolla gameplay tests, keep save/plugins/battlepass;
-  add `useEpicGame`/`useEpicProgress`/`usePowerups`/`useEpicConfig` tests.
-- [ ] **P10 Cloud hydration e2e** via Chrome DevTools MCP (`verify-cloud-save-hydration`).
-- [ ] **P11 Roadmap**: `docs/epicrolla-roadmap.md`, ≥15 retention features.
-
-## 5. Performance / mobile rules
-- Canvas sized to devicePixelRatio-capped; redraw only in RAF; early-return on
-  `isGamePaused`. Pre-tessellate tile draw; cache rotated tile images per
-  orientation. Object pools for coins/particles. Defer audio + non-critical
-  art decode until after first paint (`schedulePreloadOnIdle`). No fixed px;
-  size by `vw/vh/%`; honor `env(safe-area-inset-*)`. Images non-selectable,
-  pointer-events for canvas only.
-
-## 6. Open defaults (chosen, per "pick recommended")
-- One active powerup at a time. Revive cost (coins) optional — primary revive
-  is rewarded-ad. Ball pop VFX = programmatic particles until spritesheet
-  provided (easy swap via `/public/images` lookup). Dodge Master = auto-flip
-  heading + auto-fly toggles. Item box art = vector gift box until asset given.
+- **Level 1 uses TWO colours, not one.** A single-colour quota is
+  unplayable-by-accident: if that colour starts face-up, the player clears the
+  level without one input. Caught in browser verification; pinned by a test.
+- **A lose state was added** (`maxMisses` per level). The GDD defines none, but
+  "impossible to lose = 0 fun", and it is where the rewarded-continue lives.
+- **The interstitial fires on the "Next" tap**, not behind the result screen —
+  the GDD's "natural friction break after Level Complete, before the next level".
+- **Difficulty is TIME, not pixels** (`fallMs` + normalised `0→1` item progress),
+  so every viewport plays identically.
+- **The lane slide must NOT overshoot.** The rotation tween is a springy,
+  under-damped spring on purpose (an overshooting spin is juice). The lane tween
+  is a plain exponential approach, because lane position is INFORMATION — an
+  under-damped slide sailed 0.65 of a lane past its target and rang for ~1s,
+  drawing the cube in a lane it was not logically in. Caught in browser testing.
+- **Neon = pre-baked glow sprites**, never per-frame `shadowBlur` (which would
+  drop frames on mobile with 300 particles live).
+- **Difficulty pass (post-playtest).** The late campaign was brutal: L24 wanted
+  36 catches at a 1.2s fall / 780ms gap, which is near reaction-time when every
+  item costs a LANE decision and a COLOUR decision. Three changes:
+  quotas cut ~30% (campaign total 434 → 309 catches); the speed ramp flattened
+  (L24 now 1.65s fall / 1.07s gap — ~35% more time per candy); and the endless
+  generator's floors raised from 900ms/620ms to 1250ms/900ms, which is where
+  the ramp actually broke.
+- **Rubber-band assist** (`useCandyProgress.assistTimeScale`): each consecutive
+  loss on a level slows the GAMEPLAY clock 15%, to a 60% floor; a clear wipes
+  the counter. It scales candy fall + spawn rate only — NOT the cube's tweens.
+  Slowing the input tweens would make an assisted level feel laggy rather than
+  easier, which is the opposite of the help it's offering. Silent by design:
+  telling a frustrated player you made it easier devalues the win they're about
+  to get.

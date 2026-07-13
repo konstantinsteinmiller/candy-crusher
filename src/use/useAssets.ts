@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { prependBaseUrl } from '@/utils/function'
 
-// Epicrolla draws all gameplay art programmatically (via Canvas 2D)
+// candy-crusher draws all gameplay art programmatically (via Canvas 2D)
 // and uses inline SVG for HUD icons, so the asset preloader is intentionally
 // empty. SFX are decoded on first play (see `useSound.ts`); the splash
 // screen exits as soon as the JS bundle is parsed.
@@ -179,7 +179,20 @@ export const getCachedImage = (src: string): HTMLImageElement => {
 
 const pendingDecodes = new Map<string, Promise<AudioBuffer | null>>()
 
-export const loadAudioBuffer = async (src: string): Promise<AudioBuffer | null> => {
+export const loadAudioBuffer = async (
+  src: string,
+  /**
+   * Suppress the failure warning. Set by the drop-in SFX PROBE
+   * (`useSoundPreload`), which deliberately asks for files that are not
+   * expected to exist yet — a miss there is the normal case, not a fault, and
+   * warning about it would fill the console with eight scary-looking lines on
+   * every single boot and bury real audio errors.
+   *
+   * Every other caller leaves this off: a decode failure on a sound the game
+   * genuinely ships IS a fault and must stay loud.
+   */
+  quiet = false
+): Promise<AudioBuffer | null> => {
   const cached = resourceCache.audioBuffers.get(src)
   if (cached) return cached
   const existing = pendingDecodes.get(src)
@@ -197,7 +210,7 @@ export const loadAudioBuffer = async (src: string): Promise<AudioBuffer | null> 
       resourceCache.audioBuffers.set(src, buffer)
       return buffer
     } catch (e) {
-      console.warn(`[assets] decodeAudioData failed for ${src}`, e)
+      if (!quiet) console.warn(`[assets] decodeAudioData failed for ${src}`, e)
       return null
     } finally {
       pendingDecodes.delete(src)
@@ -247,39 +260,27 @@ const decodeImage = (src: string): Promise<void> => {
 
 // ─── Off-hot-path background warm-up ───────────────────────────────────────
 // Runs ONCE, only after the splash has hidden (hot path fully done + first
-// paint). Strict priority order so the hot path is never contended:
-//   1. gameplay SFX decode (sounds are NOT in the hot path — they decode on
-//      first play anyway; this just warms them so the first burst is smooth),
-//   2. the parchment-ribbon result-screen bitmap (needed before any win/lose
-//      screen, but never on the first frame), then
-//   3. the remaining (non-selected) ball skins — lowest priority, since the
-//      player only sees them if they open the Skin shop.
-// All dynamic-imported so none of this is linked into the entry chunk.
+// paint).
+//
+// Candy Crusher's gameplay art is PROCEDURAL — the renderer bakes its item and
+// glow sprites into offscreen canvases on first draw, so there are no bitmaps on
+// the critical path at all. That leaves exactly one thing worth warming here:
+// the gameplay SFX, so the first catch-burst doesn't pay a decode.
+//
+// Player-supplied art overrides (`public/images/*`) are NOT warmed here on
+// purpose — `useArtOverrides.primeArtOverrides()` probes them from the scene
+// after its first frame is scheduled, and a missing file must stay a cheap
+// non-event rather than something that can stall the splash.
 let backgroundWarmStarted = false
-const RIBBON_SRC = 'images/bg/parchment-ribbon_553x188.webp'
 
 const runBackgroundWarmup = (): void => {
   if (backgroundWarmStarted) return
   backgroundWarmStarted = true
   void (async () => {
     try {
-      // 1. Sounds first — bg music still streams lazily on first use (not here).
+      // Sounds only — bg music still streams lazily on first use (not here).
       const sp = await import('@/use/useSoundPreload')
       await sp.preloadGameplaySounds()
-    } catch { /* non-critical */ }
-
-    let art: typeof import('@/use/useEpicArt') | null = null
-    try { art = await import('@/use/useEpicArt') } catch { /* non-critical */ }
-
-    // 2. Parchment ribbon — before the (already-deferred) remaining skins.
-    try { await art?.warmImages?.([RIBBON_SRC]) } catch { /* non-critical */ }
-
-    // 3. Every other ball skin (the selected one was warmed in the hot path).
-    try {
-      const skins = await import('@/use/useEpicSkins')
-      const selected = skins.selectedSkinId.value
-      const rest = skins.SKINS.filter((s) => s.id !== selected).map((s) => s.src)
-      await art?.warmImages?.(rest)
     } catch { /* non-critical */ }
   })()
 }
@@ -288,31 +289,15 @@ export default () => {
   const preloadAssets = async (): Promise<void> => {
     loadingProgress.value = 0
     areAllAssetsLoaded.value = false
-    // ── HOT PATH ── Only what the FIRST gameplay frame needs: the grid /
-    // prop sprites and the player's CURRENTLY-EQUIPPED ball skin. No sounds,
-    // no bg-music, no non-selected skins, no result-screen art — those all
-    // warm in `runBackgroundWarmup()` after the splash hides.
+    // ── HOT PATH ── Candy Crusher's gameplay art is procedural (the renderer
+    // bakes its sprites into offscreen canvases on first draw), so the only
+    // blocking work here is the handful of UI bitmaps in CRITICAL_IMAGE_SRCS.
+    // Sounds and player-supplied art overrides both warm AFTER first paint —
+    // see `runBackgroundWarmup()` and `useArtOverrides.primeArtOverrides()`.
     //
-    // The dynamic import keeps the renderer chunk off the entry bundle; it
-    // streams in PARALLEL with the static splash render, so the player sees the
-    // animated logo immediately while the gameplay bytes arrive.
-    const stageTask = (async () => {
-      try {
-        const art = await import('@/use/useEpicArt')
-        await art.warmTileImages?.()
-        // Warm ONLY the selected skin in the hot path (it's drawn on the ball
-        // from the first frame). The rest defer to the background warm-up.
-        try {
-          const skins = await import('@/use/useEpicSkins')
-          await art.warmImages?.([skins.skinById(skins.selectedSkinId.value).src])
-        } catch { /* selected skin falls back to the default ball texture */ }
-      } catch { /* non-critical: renderer falls back to procedural tiles */ }
-    })()
-    // Kick decoding in parallel; resolve when every critical sprite is
-    // ready. `Promise.allSettled` swallows individual asset errors so a
-    // 404 on one bitmap doesn't strand the splash screen.
-    const imageTasks = CRITICAL_IMAGE_SRCS.map(decodeImage)
-    const tasks: Promise<unknown>[] = [...imageTasks, stageTask]
+    // `Promise.allSettled` swallows individual asset errors so a 404 on one
+    // bitmap can't strand the splash screen.
+    const tasks: Promise<unknown>[] = CRITICAL_IMAGE_SRCS.map(decodeImage)
     let done = 0
     for (const task of tasks) {
       task.then(() => {

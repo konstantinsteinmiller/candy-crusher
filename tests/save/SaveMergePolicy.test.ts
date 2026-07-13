@@ -16,11 +16,11 @@ const reader = (snap: Record<string, string>): { get: (k: string) => string | nu
   get: (k: string) => (k in snap ? snap[k]! : null)
 })
 
-const upgradesJson = (levels: Record<string, number> = {}): string =>
-  JSON.stringify({ levels })
+/** The `candy_stars` blob: a map of level id → best star rating (1–3). */
+const starsJson = (stars: Record<string, unknown> = {}): string => JSON.stringify(stars)
 
 describe('SaveMergePolicy.computeMeta', () => {
-  it('returns score=500 for a fresh-defaults snapshot (stage 1, nothing else)', () => {
+  it('returns score=500 for a fresh-defaults snapshot (level 1, nothing else)', () => {
     const meta = computeMeta(reader({}), '2026-04-27T10:00:00Z')
     expect(meta).toEqual({
       savedAt: '2026-04-27T10:00:00Z',
@@ -30,51 +30,49 @@ describe('SaveMergePolicy.computeMeta', () => {
     })
   })
 
-  it('counts stage * 500', () => {
-    const meta = computeMeta(reader({ [SAVE_KEYS.STAGE]: '7' }))
+  it('counts maxLevel * 500', () => {
+    const meta = computeMeta(reader({ [SAVE_KEYS.MAX_LEVEL]: '7' }))
     expect(meta.progressScore).toBe(7 * 500)
     expect(meta.maxStage).toBe(7)
   })
 
-  it('clamps stage at 1 when storage has 0 / negative / garbage', () => {
-    expect(computeMeta(reader({ [SAVE_KEYS.STAGE]: '0' })).progressScore).toBe(500)
-    expect(computeMeta(reader({ [SAVE_KEYS.STAGE]: '-3' })).progressScore).toBe(500)
-    expect(computeMeta(reader({ [SAVE_KEYS.STAGE]: 'abc' })).progressScore).toBe(500)
+  it('clamps maxLevel at 1 when storage has 0 / negative / garbage', () => {
+    expect(computeMeta(reader({ [SAVE_KEYS.MAX_LEVEL]: '0' })).progressScore).toBe(500)
+    expect(computeMeta(reader({ [SAVE_KEYS.MAX_LEVEL]: '-3' })).progressScore).toBe(500)
+    expect(computeMeta(reader({ [SAVE_KEYS.MAX_LEVEL]: 'abc' })).progressScore).toBe(500)
   })
 
-  it('counts every upgrade level at 150 each', () => {
+  it('counts every star at 150 each', () => {
     const meta = computeMeta(reader({
-      [SAVE_KEYS.STAGE]: '1',
-      [SAVE_KEYS.UPGRADES]: upgradesJson({ maxLife: 3, chainLength: 2, sawDamage: 5 })
+      [SAVE_KEYS.MAX_LEVEL]: '1',
+      [SAVE_KEYS.STARS]: starsJson({ 1: 3, 2: 3, 3: 2, 4: 2 })
     }))
-    // stage 1*500 + 10 levels * 150 = 500 + 1500 = 2000
+    // level 1*500 + 10 stars * 150 = 500 + 1500 = 2000
     expect(meta.progressScore).toBe(2000)
   })
 
-  it('ignores negative / non-numeric upgrade values defensively', () => {
+  it('ignores negative / non-numeric star values defensively', () => {
     const meta = computeMeta(reader({
-      [SAVE_KEYS.UPGRADES]: JSON.stringify({
-        levels: { maxLife: -2, chainLength: 'broken', sawDamage: 4, coinMagnetMs: NaN, rotationSpeed: 3 }
-      })
+      [SAVE_KEYS.STARS]: starsJson({ 1: -2, 2: 'broken', 3: 4, 4: NaN, 5: 3 })
     }))
-    // Only `sawDamage: 4` and `rotationSpeed: 3` count → 7 * 150 = 1050; +500 stage = 1550
+    // Only `3: 4` and `5: 3` count → 7 * 150 = 1050; +500 for level 1 = 1550
     expect(meta.progressScore).toBe(1550)
   })
 
-  it('combines stage + upgrades per the formula', () => {
+  it('combines maxLevel + stars per the formula', () => {
     const meta = computeMeta(reader({
-      [SAVE_KEYS.STAGE]: '12',
-      [SAVE_KEYS.UPGRADES]: upgradesJson({ maxLife: 5, chainLength: 5 })
+      [SAVE_KEYS.MAX_LEVEL]: '12',
+      [SAVE_KEYS.STARS]: starsJson({ 1: 3, 2: 3, 3: 2, 4: 2 })
     }))
     // 12*500 + 10*150
     expect(meta.progressScore).toBe(6000 + 1500)
     expect(meta.maxStage).toBe(12)
   })
 
-  it('survives malformed JSON in upgrades key', () => {
+  it('survives malformed JSON in the stars key', () => {
     const meta = computeMeta(reader({
-      [SAVE_KEYS.STAGE]: '3',
-      [SAVE_KEYS.UPGRADES]: '{not json'
+      [SAVE_KEYS.MAX_LEVEL]: '3',
+      [SAVE_KEYS.STARS]: '{not json'
     }))
     expect(meta.progressScore).toBe(3 * 500)
   })

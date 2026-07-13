@@ -1,28 +1,28 @@
 {
   "permissions": {
     "allow": [
-      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\epicrolla\\\\src\" .)",
-      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\epicrolla\\\\public\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\package.json\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\vite.config.ts\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tsconfig.json\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env\" .env)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.crazy-web\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.gamedistribution\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.glitch\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.itch\" .)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.crazy-web.local\" .env.crazy-web)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.game-distribution.local\" .env.game-distribution)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.glitch.local\" .env.glitch)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.itch.local\" .env.itch)",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\.env.wavedash.local\" .env.wavedash)",
+      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\src\" .)",
+      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\public\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\package.json\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\vite.config.ts\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tsconfig.json\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env\" .env)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.crazy-web\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.gamedistribution\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.glitch\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.itch\" .)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.crazy-web.local\" .env.crazy-web)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.game-distribution.local\" .env.game-distribution)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.glitch.local\" .env.glitch)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.itch.local\" .env.itch)",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\.env.wavedash.local\" .env.wavedash)",
       "Bash(pnpm vue-tsc *)",
       "Bash(pnpm vite *)",
-      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tests\\\\save\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\\\\\" && cp -r \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tests\\\\platforms\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\\\\\")",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tests\\\\keys.test.ts\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\\\\\" 2>&1; ls \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\" 2>&1)",
-      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tests\\\\save\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\\\\save\")",
-      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tests\\\\platforms\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\\\\platforms\")",
-      "Bash(cp \"C:\\\\Users\\\\konst\\\\epicrolla\\\\tests\\\\keys.test.ts\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\epicrolla\\\\tests\\\\keys.test.ts\")",
+      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tests\\\\save\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\\\\\" && cp -r \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tests\\\\platforms\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\\\\\")",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tests\\\\keys.test.ts\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\\\\\" 2>&1; ls \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\" 2>&1)",
+      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tests\\\\save\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\\\\save\")",
+      "Bash(cp -r \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tests\\\\platforms\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\\\\platforms\")",
+      "Bash(cp \"C:\\\\Users\\\\konst\\\\candy-crusher\\\\tests\\\\keys.test.ts\" \"C:\\\\Users\\\\konst\\\\Documents\\\\__p\\\\candy-crusher\\\\tests\\\\keys.test.ts\")",
       "Bash(pnpm vitest *)",
       "PowerShell(npx vue-tsc --noEmit 2>&1 | Select-Object -First 100)",
       "PowerShell(npx vue-tsc --noEmit 2>&1 | Select-Object -First 80)",
@@ -47,7 +47,11 @@
       "Bash(python3 -c ' *)",
       "Bash(echo \"exitcode=$?\")",
       "Bash(pnpm build:playgama)",
-      "Bash(pnpm build:crazy-web)"
+      "Bash(pnpm build:crazy-web)",
+      "PowerShell(npm run *)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "chrome-devtools"
+  ]
 }

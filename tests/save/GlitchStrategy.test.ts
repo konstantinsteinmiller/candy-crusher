@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GlitchStrategy, type ConflictResolver } from '@/utils/save/GlitchStrategy'
 import { SaveManager } from '@/utils/save/SaveManager'
+import { SAVE_KEYS } from '@/utils/save/SaveMergePolicy'
 
 // ─── test helpers ──────────────────────────────────────────────────────────
 
@@ -295,9 +296,13 @@ describe('GlitchStrategy (isGlitch guard)', () => {
   it('degrades to a pure local mirror when list fetch fails', async () => {
     // Pre-seed local with non-fresh data so SaveManager's boot-time
     // sanity guard doesn't engage (it only retries when local looks like
-    // fresh defaults — see SaveManager.shouldRunSanityGuard). The point
-    // of THIS test is the local-mirror fallback, not the retry behaviour.
-    window.localStorage.setItem('spinner_campaign_stage', '5')
+    // fresh defaults — see SaveManager.localLooksFresh). The point of THIS
+    // test is the local-mirror fallback, not the retry behaviour.
+    //
+    // It has to be a key `localLooksFresh` actually READS — seeding some other
+    // key leaves local looking fresh, the guard engages, and its retry backoff
+    // runs the test past its timeout.
+    window.localStorage.setItem(SAVE_KEYS.MAX_LEVEL, '5')
     const fetchImpl = vi.fn(async () => new Response('boom', { status: 500 }))
     const strategy = makeStrategy({ fetchImpl })
     const manager = new SaveManager(strategy)

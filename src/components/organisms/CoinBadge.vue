@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
-import useEpicConfig from '@/use/useEpicConfig'
+import useCandyConfig from '@/use/useCandyConfig'
 
-const { coins } = useEpicConfig()
+const { coins } = useCandyConfig()
 
 // Exposed so siblings (e.g. TreasureChest) can target the badge for fly-to VFX.
 const rootEl = ref<HTMLElement | null>(null)

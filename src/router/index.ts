@@ -1,7 +1,7 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'main', component: () => import('@/views/GameScene.vue') },
+  { path: '/', name: 'main', component: () => import('@/views/CandyScene.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import useEpicConfig from '@/use/useEpicConfig'
+import useCandyConfig from '@/use/useCandyConfig'
 import useSounds from '@/use/useSound.ts'
 import { spawnCoinExplosion } from '@/use/useCoinExplosion'
 import IconCoin from '@/components/icons/IconCoin.vue'
-// Persist through the unified `epicrolla_state` blob — getState/setState write
+// Persist through the unified `candy_state` blob — getState/setState write
 // the chest's collected-at key into the single in-memory record that the
 // SaveManager mirrors to localStorage AND the active platform SDK's cloud save.
-import { getState, setState } from '@/use/useEpicState'
+import { getState, setState } from '@/use/useCandyState'
 
 interface Props {
   /** Element where the coin explosion VFX flies to (the coin badge). */
@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<Props>(), {
   targetEl: null
 })
 
-const { addCoins } = useEpicConfig()
+const { addCoins } = useCandyConfig()
 const { playSound } = useSounds()
 
 const SMALL_READY_AT_MS = 3 * 60 * 1000

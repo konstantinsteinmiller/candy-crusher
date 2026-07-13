@@ -397,11 +397,11 @@ const shouldRunSanityGuard = (state: HydrateState, local: LocalStorageAccessor):
 }
 
 const localLooksFresh = (local: LocalStorageAccessor): boolean => {
-  const stage = parseInt(local.get(SAVE_KEYS.STAGE) ?? '1', 10) || 1
-  if (stage > 1) return false
+  const maxLevel = parseInt(local.get(SAVE_KEYS.MAX_LEVEL) ?? '1', 10) || 1
+  if (maxLevel > 1) return false
   const coins = parseInt(local.get(SAVE_KEYS.COINS) ?? '0', 10) || 0
   if (coins > 0) return false
-  if (local.get(SAVE_KEYS.UPGRADES)) return false
+  if (local.get(SAVE_KEYS.STARS)) return false
   return true
 }
 
