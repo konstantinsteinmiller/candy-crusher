@@ -4,10 +4,10 @@
 metric it moves and why, and a concrete implementation against the code that
 exists today.
 
-The shipped game already has: 24 handcrafted levels + a procedural continuation,
-a 3-star system, coins, daily rewards, a treasure chest, daily missions,
-achievements, a battle pass, rewarded-continue, and the interstitial placement.
-This list is what it does **not** have.
+**Items 1-8 are shipped (✅).** The game now also has a level-select grid with
+star-gated reward chests, six cube skins, an interactive first-play tutorial,
+near-miss feedback, three pre-level boosters (coin *or* rewarded ad), a Daily
+Challenge, and combo insurance. Items 9-18 remain.
 
 ---
 
@@ -23,70 +23,92 @@ move the campaign frontier.
 A scrolling **node path** with a world theme is still the richer version of this,
 and is the natural next iteration — the data (`stars`, `maxLevel`) already backs it.
 
-### 2. Star-gated rewards in the level grid
-**Moves:** replay rate, average playtime.
-**Now the top item.** The grid ships, so stars are finally *visible* — but they
-still spend nowhere, so a 1-star clear has no consequence beyond a smaller number.
-Star gates give a concrete reason to replay solved levels, which is the cheapest
-content you will ever ship.
-**How:** `totalStars` is already a computed in `useCandyProgress`, and the grid
-already renders it in its header. Add reward chests at 15 / 30 / 50 / 75 stars
-along the top of the modal, paying coins + a cosmetic. Persist claims in
-`candy_star_chests: string[]` in the one blob.
+### 2. ~~Star-gated rewards in the level grid~~ — ✅ SHIPPED
+`useStarChests` + `StarChestRow`, along the top of the level grid, right next to
+the star count it is asking you to grow. Chests at **15 / 30 / 50 / 75** stars
+paying 400 / 900 / 2,000 / 4,500 coins; an un-openable one shows a progress rail
+so you can see how far off you are. Claims persist in `candy_star_chests`.
 
-### 3. Cube skins
-**Moves:** conversion, coin sink, session length.
-Coins currently only flow *in*. With nothing to buy, every meta reward is
-abstract. The cube is on screen 100% of the time — it is the perfect cosmetic
-surface.
-**How:** `useCandySkins.ts` + a `SkinModal`, mirroring the deleted `useEpicSkins`
-(see git history for the shape). A skin overrides the facet gradients and edge
-colours in `useCandyArt.drawCube` — it does **not** touch the four gameplay
-colours, which must stay readable. Price in coins, gate some behind star counts.
+An openable chest badges the Levels button — a sink nobody knows about is not a
+sink.
 
-### 4. A real interactive tutorial for level 1
-**Moves:** Day-1 retention (biggest single lever for new-player drop-off).
-Today level 1 shows one line of text. New players who don't grasp "rotate to
-match" in the first 10 seconds churn.
-**How:** In `CandyScene`, when `progress.maxLevel === 1`, freeze the first item at
-`t ≈ 0.55` (the engine is time-parameterised, so just stop advancing `t`), dim
-everything except that item and the matching facet, and pulse a hand icon on the
-tap side that rotates toward it. Resume on the correct rotation. ~40 lines.
+### 3. ~~Cube skins~~ — ✅ SHIPPED
+`useCandySkins` + `SkinModal`. Six skins — Neon (free), Chrome, Candy Gloss,
+Shadow, Gold, Holo — priced 800 → 12,000 coins, the last three also star-gated.
+Each shop card renders a **live preview** of the cube in that material, because a
+flat swatch would be lying about what you are buying.
 
-### 5. Near-miss / close-call feedback
-**Moves:** game feel, perceived fairness.
-A wrong-colour hit currently reads identically whether the player was 1 rotation
-away or 3. That makes failure feel arbitrary instead of instructive.
-**How:** In `useCandyGame.onMiss`, compute the rotation distance between
-`topColor()` and `item.color`. Distance 1 → a softer shake, a "SO CLOSE!" float,
-and a lighter combo penalty (halve rather than reset). Distance 2 → the full
-error. Costs nothing and makes the miss *teach*.
+**A skin only ever changes the MATERIAL** — rim, body, sheen, shading. It never
+touches the four gameplay colours: those are how the player reads what to catch,
+and recolouring them would turn a cosmetic into a difficulty modifier, a paid one
+at that. A test asserts the style object literally cannot express a facet colour.
+
+### 4. ~~A real interactive tutorial for level 1~~ — ✅ SHIPPED
+On a player's first-ever level the engine **freezes the whole board** when the
+first candy reaches `t = 0.55`, spotlights it and the cube (dimming everything
+else), rings the lane it will land in, and shows a two-step coach card that ticks
+green as each step is satisfied: *move into its lane*, then *turn its colour up*.
+
+Freezing only the ONE candy — which is what the plan above said — was worse than
+useless: the spawn director kept firing and a player who stopped to read the card
+**lost the level while reading it**. The one thing a tutorial must guarantee is
+that you cannot fail it. Caught in browser testing; pinned by a test that idles
+30 seconds and asserts zero misses.
+
+### 5. ~~Near-miss / close-call feedback~~ — ✅ SHIPPED
+`missDistance()` measures how far the player was in INPUTS — lane steps for a
+wrong-lane miss, quarter-turns for a wrong-colour one. One input out (they read it
+and were merely late) → a softer shake, a **"SO CLOSE!"** float, a gentler
+vignette, and the combo is **halved rather than wiped**. Two out → the full error.
+
+The punishment now fits the size of the mistake, so a miss teaches instead of
+feeling arbitrary.
 
 ---
 
 ## Tier 2 — Strong loop reinforcement
 
-### 6. Pre-level power-ups (coin sink #2)
-**Moves:** coin sink, conversion, rewarded-ad impressions.
-**How:** A booster row on the idle overlay: **Slow-Mo** (`fallMs × 1.3` for the
-level), **Shield** (absorb the first miss — just seed `misses = -1`), **Auto-Spin**
-(the cube auto-rotates to the first 3 items). Buy with coins *or* a rewarded ad.
-All three are a handful of lines because the engine reads `fallMs` and `misses`
-straight off the level def and refs.
+### 6. ~~Pre-level boosters (coin sink #2)~~ — ✅ SHIPPED
+`useBoosters` + `BoosterBar`, on the idle screen — the exact moment a player is
+deciding whether a level they just lost is worth another go, which is the
+highest-intent moment in the game for both a coin spend and a rewarded ad.
 
-### 7. Daily Challenge level
-**Moves:** Day-1 and Day-7 return rate.
-**How:** `useCandyLevels` already has a deterministic seeded generator
-(`hashInt`). Seed it with the date string instead of the level id → everyone
-worldwide gets the same level today. One attempt per day, big coin payout, a
-"come back tomorrow" timer on the idle overlay.
+- **Slow-Mo** (250c) — the gameplay clock runs at 75%. Stacks *multiplicatively*
+  with the rubber-band assist: a player who has lost three times AND paid for
+  Slow-Mo has asked for help twice.
+- **Shield** (400c) — absorbs one extra miss. It buys **survival, not stars**: the
+  mistake still costs a star. A shield that also protected your rating would let
+  you *buy* a 3-star clear and cheapen every honestly-earned one on the grid.
+  Shown as an extra blue pip on the miss meter.
+- **Auto-Pilot** (700c) — solves the first 3 candies outright, on **both axes**.
+  In a three-lane game, a booster that only fixed the colour would be half a
+  booster.
 
-### 8. Combo shield / streak insurance
-**Moves:** session length, frustration reduction.
-Losing a 20-combo to one mistake is the #1 rage-quit moment in this genre.
-**How:** At combo ≥ 10, the *first* miss burns the combo down to 5 instead of 0,
-and fires a distinct "COMBO SAVED!" float. Track a `comboShieldUsed` flag per
-level in `useCandyGame`.
+Each is also obtainable with a rewarded ad (hidden entirely when no ad can fill).
+Armed boosters **persist**: losing a paid booster to a page refresh is the fastest
+way to make someone never buy another one.
+
+### 7. ~~Daily Challenge level~~ — ✅ SHIPPED
+`getDailyLevel(day)` seeds the generator from the **local** date, so every player
+on Earth gets the identical level today — that "we all played the same one" is
+what makes a daily worth opening; a privately-rolled random level is just another
+level. Four colours, heavy cross-lane, tuned as a *showcase* rather than a wall.
+
+One attempt a day, spent on a **loss as well as a win** (that is what gives it
+stakes) — so there is no Retry button, and the fail screen says so. Pays
+300 + 200/star. It carries its own level id (`-1`), so it can never write stars
+into a campaign level or move the frontier. The button nags when unplayed and
+shows a countdown to tomorrow once spent.
+
+### 8. ~~Combo shield / streak insurance~~ — ✅ SHIPPED
+At a combo of **10+**, the *first* miss of the level burns the streak down to 5
+instead of wiping it, and fires a distinct **"COMBO SAVED!"** float. Once per
+level — an unlimited shield would make the combo meaningless. The miss still
+counts: it protects the streak, not the level.
+
+---
+
+## Remaining (9-18)
 
 ### 9. Score-based leaderboard
 **Moves:** competition, return rate.

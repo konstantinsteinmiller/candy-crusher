@@ -5,6 +5,7 @@ import FModal from '@/components/molecules/FModal.vue'
 import useCandyProgress, { starsFor } from '@/use/useCandyProgress'
 import { getLevel, totalQuota, levelColors, COLOR_HEX, HANDCRAFTED_COUNT } from '@/use/useCandyLevels'
 import useSounds from '@/use/useSound'
+import StarChestRow from '@/components/organisms/StarChestRow.vue'
 
 // Level select.
 //
@@ -22,6 +23,7 @@ const props = defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{
   (e: 'update:modelValue', v: boolean): void
   (e: 'select', levelId: number): void
+  (e: 'coins-awarded', sourceEl: HTMLElement): void
 }>()
 
 const { t } = useI18n()
@@ -96,6 +98,10 @@ const pick = (card: Card): void => {
           )
         span.font-black.game-text(class="text-[#ffd23c] text-lg") {{ progress.totalStars.value }}
         span.game-text.opacity-60(class="text-xs") {{ t('levelSelect.starsCollected') }}
+
+      //- The star SINK, right next to the star count it's asking you to grow.
+      //- Anywhere else and the player would have to already know it exists.
+      StarChestRow(@coins-awarded="(el) => emit('coins-awarded', el)")
 
       div.game-text.opacity-70(class="text-xs sm:text-sm px-2") {{ t('levelSelect.subtitle') }}
 

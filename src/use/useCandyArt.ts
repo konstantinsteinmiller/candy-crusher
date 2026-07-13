@@ -23,6 +23,7 @@ import {
   type CandyColor, type CandyTheme
 } from '@/use/useCandyLevels'
 import { artImage } from '@/use/useArtOverrides'
+import { activeSkinStyle } from '@/use/useCandySkins'
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
 
@@ -114,6 +115,19 @@ const makeCanvas = (size: number): HTMLCanvasElement => {
   return c
 }
 
+/** Reusable full-screen scratch layer for the tutorial scrim. Allocated once and
+ *  resized only when the viewport changes — a fresh canvas per frame would churn
+ *  a screen's worth of memory 60 times a second. */
+let scrim: HTMLCanvasElement | null = null
+const scrimCanvas = (w: number, h: number): HTMLCanvasElement => {
+  if (!scrim) scrim = document.createElement('canvas')
+  if (scrim.width !== Math.round(w) || scrim.height !== Math.round(h)) {
+    scrim.width = Math.round(w)
+    scrim.height = Math.round(h)
+  }
+  return scrim
+}
+
 /** Radial bloom in `hex`, baked once. Blitted additively — this IS the neon. */
 const glowSprite = (hex: string): HTMLCanvasElement => {
   const key = `glow:${hex}`
@@ -140,6 +154,11 @@ const hexA = (hex: string, a: number): string => {
   const n = parseInt(hex.slice(1), 16)
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
 }
+
+/** Cycling rim hue for the holographic skin. Kept OUT of the four gameplay
+ *  colours' business — it only ever paints the rim, never a facet fill. */
+const shimmerHue = (t: number): string =>
+  `hsl(${Math.round((t * 60) % 360)}, 100%, 78%)`
 
 /** Scale a hex colour's brightness, staying OPAQUE. Used for the cube facets:
  *  shading them with a translucent black would let the near-black cube body
@@ -525,10 +544,16 @@ const drawCube = (ctx: CanvasRenderingContext2D): void => {
   // cube, so mid-spin the slab juts out sideways and the illusion of a solid
   // object standing on the floor collapses. Depth follows the viewer, not the
   // object.
+  // The active cube SKIN. It only ever changes the material — rim, body, sheen,
+  // shading. It must never touch the four gameplay colours: those are how the
+  // player reads what to catch, and recolouring them would turn a cosmetic into
+  // a difficulty modifier (a paid one, at that).
+  const skin = activeSkinStyle()
+
   ctx.save()
   ctx.translate(0, depth)
   ctx.rotate(angle)
-  ctx.fillStyle = 'rgba(6, 10, 26, 0.95)'
+  ctx.fillStyle = skin.body
   ctx.beginPath()
   ctx.rect(-cubeHalf, -cubeHalf, cubeHalf * 2, cubeHalf * 2)
   ctx.fill()
@@ -576,20 +601,44 @@ const drawCube = (ctx: CanvasRenderingContext2D): void => {
       // Shade from the lit outer edge toward a darker centre so the box reads as
       // a solid, lit object rather than four flat triangles. Opaque stops only —
       // see `shade()`.
+      // The skin SHADES the colour; it never replaces it. The up-facing facet is
+      // still lifted a step so the catching surface stays the clearest read on
+      // screen whatever material the player has equipped.
       const fg = ctx.createLinearGradient(0, 0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-      fg.addColorStop(0, shade(core, isUp ? 0.72 : 0.42))
-      fg.addColorStop(1, isUp ? shade(core, 1.25) : core)
+      fg.addColorStop(0, shade(core, skin.fillDark * (isUp ? 1.7 : 1)))
+      fg.addColorStop(1, shade(core, skin.fillLight * (isUp ? 1.25 : 1)))
       ctx.fillStyle = fg
       ctx.fill()
     }
 
-    // Every facet gets the same rim, in its own colour. The up-facing one used
-    // to take a thick WHITE border on top of that — it read as a hard outline
-    // stuck to the cube rather than as light, and it fought the candy for
-    // attention. The brightened fill above already says which face is up.
-    ctx.strokeStyle = edge
-    ctx.lineWidth = Math.max(1, unit * 0.004)
+    // Every facet gets the same rim. The up-facing one used to take a thick WHITE
+    // border on top of that — it read as a hard outline stuck to the cube rather
+    // than as light, and it fought the candy for attention. The brightened fill
+    // above already says which face is up.
+    ctx.strokeStyle = skin.rim === 'auto'
+      ? (skin.shimmer ? shimmerHue(game.clock) : edge)
+      : skin.rim
+    ctx.lineWidth = Math.max(1, unit * 0.004 * skin.rimWidth)
     ctx.stroke()
+  }
+
+  // Glossy specular sweep across the top plate — the thing that makes chrome
+  // read as chrome and candy read as sugar-glazed. Clipped to the plate so it
+  // can't leak past the silhouette.
+  if (skin.gloss) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(-cubeHalf, -cubeHalf, cubeHalf * 2, cubeHalf * 2)
+    ctx.clip()
+    ctx.globalCompositeOperation = 'lighter'
+    const gg = ctx.createLinearGradient(-cubeHalf, -cubeHalf, cubeHalf * 0.2, cubeHalf * 0.6)
+    gg.addColorStop(0, 'rgba(255,255,255,0)')
+    gg.addColorStop(0.42, 'rgba(255,255,255,0.30)')
+    gg.addColorStop(0.52, 'rgba(255,255,255,0.06)')
+    gg.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = gg
+    ctx.fillRect(-cubeHalf, -cubeHalf, cubeHalf * 2, cubeHalf * 2)
+    ctx.restore()
   }
   ctx.restore()
 
@@ -618,6 +667,104 @@ const drawCube = (ctx: CanvasRenderingContext2D): void => {
     const eg = glowSprite('#ff2d55')
     const d2 = cubeHalf * 6
     ctx.drawImage(eg, cubeCX + shakeX - d2 / 2, cubeCY - d2 / 2, d2, d2)
+    ctx.restore()
+  }
+
+  // Shield booster ate a miss — a cold blue bubble, so it can never be confused
+  // with the red of an unprotected mistake.
+  if (game.shieldFlash > 0.001) {
+    ctx.save()
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.globalAlpha = Math.min(1, game.shieldFlash) * 0.85
+    ctx.strokeStyle = '#3cc9ff'
+    ctx.lineWidth = Math.max(1.5, unit * 0.006)
+    ctx.beginPath()
+    ctx.arc(cubeCX + shakeX, cubeCY, cubeHalf * (1.8 + (1 - game.shieldFlash) * 1.4), 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  // Auto-Pilot took the wheel — a quick cyan sweep so the player understands the
+  // catch they didn't make was the booster, not a bug.
+  if (game.autoPilotFlash > 0.001) {
+    ctx.save()
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.globalAlpha = Math.min(1, game.autoPilotFlash) * 0.6
+    const ag = glowSprite('#3cc9ff')
+    const d3 = cubeHalf * 5
+    ctx.drawImage(ag, cubeCX + shakeX - d3 / 2, cubeCY - d3 / 2, d3, d3)
+    ctx.restore()
+  }
+}
+
+/**
+ * Tutorial spotlight.
+ *
+ * A dark scrim over the whole board with two holes punched in it: the candy the
+ * engine is holding, and the cube. Everything a brand-new player needs to look
+ * at, and nothing else.
+ *
+ * Drawn with `destination-out` on an offscreen-style pass rather than by
+ * compositing gradients: punching real holes means the scrim can be genuinely
+ * dark without dimming the two things it is trying to point at.
+ */
+const drawTutorialSpotlight = (ctx: CanvasRenderingContext2D): void => {
+  if (!game.tutorialHold) return
+
+  const held = game.items.find((i) => !i.dead && i.t >= 0.5)
+  const { cssW, cssH, x, y, w, h, cubeCY, cubeHalf, itemR } = layout
+
+  // The scrim is composited on an OFFSCREEN layer, then blitted over the board.
+  //
+  // Punching the holes with `destination-out` straight onto the main canvas
+  // does not do what it looks like it does: it erases the pixels ALREADY THERE
+  // — which is the game — so the candy and the cube come out as black voids,
+  // the exact opposite of a spotlight. The holes have to be punched in the
+  // scrim while the scrim is alone on its own surface.
+  const scrim = scrimCanvas(cssW, cssH)
+  const s = scrim.getContext('2d')!
+  s.setTransform(1, 0, 0, 1, 0, 0)
+  s.clearRect(0, 0, cssW, cssH)
+
+  s.globalCompositeOperation = 'source-over'
+  s.fillStyle = 'rgba(2, 4, 12, 0.78)'
+  s.fillRect(0, 0, cssW, cssH)
+
+  s.globalCompositeOperation = 'destination-out'
+  const punch = (px: number, py: number, r: number): void => {
+    const g = s.createRadialGradient(px, py, r * 0.35, px, py, r)
+    g.addColorStop(0, 'rgba(0,0,0,1)')
+    g.addColorStop(0.7, 'rgba(0,0,0,0.9)')
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    s.fillStyle = g
+    s.beginPath()
+    s.arc(px, py, r, 0, Math.PI * 2)
+    s.fill()
+  }
+
+  if (held) {
+    const p = itemPos(held, game.level, cubeFaceY)
+    punch(x + p.x * w, y + p.y * h, itemR * 3.8)
+  }
+  punch(cubeCXNow(), cubeCY, cubeHalf * 3.6)
+
+  ctx.save()
+  ctx.drawImage(scrim, 0, 0, cssW, cssH)
+  ctx.restore()
+
+  // A pulsing ring around the lane the candy is going to land in — the single
+  // clearest way to say "stand HERE" without a word of text.
+  if (held) {
+    const laneCX = x + laneX(held.targetLane) * w
+    const pulse = 0.5 + Math.sin(game.clock * 5) * 0.5
+    ctx.save()
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.globalAlpha = 0.35 + pulse * 0.5
+    ctx.strokeStyle = COLOR_HEX[held.color].glow
+    ctx.lineWidth = Math.max(2, layout.unit * 0.006)
+    ctx.beginPath()
+    ctx.ellipse(laneCX, cubeCY + cubeHalf * 0.6, cubeHalf * (1.3 + pulse * 0.2), cubeHalf * 0.36, 0, 0, Math.PI * 2)
+    ctx.stroke()
     ctx.restore()
   }
 }
@@ -826,6 +973,9 @@ export const drawScene = (ctx: CanvasRenderingContext2D): void => {
   drawItems(ctx)
   drawCube(ctx)
   drawParticles(ctx)
+  // The spotlight sits UNDER the float texts (so praise still reads over it) but
+  // OVER the board, which is exactly what it is trying to hide.
+  drawTutorialSpotlight(ctx)
   drawFloats(ctx)
   drawErrorGlow(ctx)
 }

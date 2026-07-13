@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'BENE',
     'great': 'OTTIMO!',
-    'excellent': 'ECCELLENTE!'
+    'excellent': 'ECCELLENTE!',
+    'soClose': 'QUASI!',
+    'comboSaved': 'COMBO SALVATA!',
+    'shielded': 'PROTETTO!'
+  },
+  'tutorial': {
+    'catchThis': 'Prendi questa',
+    'stepLane': 'Vai sulla sua corsia',
+    'stepColor': 'Porta il suo colore in alto'
+  },
+  'daily': {
+    'title': 'Sfida giornaliera',
+    'badge': 'Giornaliera',
+    'oneShot': 'Un tentativo al giorno — torna domani',
+    'comeBack': 'Prossima sfida tra {t}'
+  },
+  'boosters': {
+    'title': 'Potenziamenti',
+    'names': {
+      'slowmo': 'Rallentatore',
+      'shield': 'Scudo',
+      'autopilot': 'Pilota auto.'
+    },
+    'descriptions': {
+      'slowmo': 'Le caramelle cadono il 25% più lentamente.',
+      'shield': 'Assorbe un errore in più.',
+      'autopilot': 'Prende le prime 3 caramelle per te.'
+    }
+  },
+  'skins': {
+    'title': 'Skin del cubo',
+    'subtitle': 'Spendi monete per restilizzare il cubo. I quattro colori non cambiano mai.',
+    'equip': 'Equipaggia',
+    'equipped': 'Equipaggiato',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Cromo',
+      'candy': 'Caramella lucida',
+      'shadow': 'Ombra',
+      'gold': 'Oro',
+      'holo': 'Olo'
+    }
+  },
+  'starChests': {
+    'title': 'Premi stella'
   },
   'result': {
     'completed': 'COMPLETATO!',

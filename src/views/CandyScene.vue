@@ -3,13 +3,18 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useI18n } from 'vue-i18n'
 
 import useCandyGame, {
-  phase, score, combo, misses, missesLeft, caught, peakCombo,
-  currentLevel, levelProgress, topColorRef, setTranslator, setTimeScale
+  game, phase, score, combo, misses, missesLeft, caught, peakCombo,
+  currentLevel, levelProgress, topColorRef, setTranslator, setTimeScale,
+  shieldPips, resetForLevelDef, armBoosters, armTutorial, topColor
 } from '@/use/useCandyGame'
 import { configureGeometry, drawScene, type Insets } from '@/use/useCandyArt'
 import { primeArtOverrides } from '@/use/useArtOverrides'
-import { starsForMisses, totalQuota } from '@/use/useCandyLevels'
+import { starsForMisses, totalQuota, DAILY_LEVEL_ID } from '@/use/useCandyLevels'
 import useCandyProgress from '@/use/useCandyProgress'
+import useBoosters, { boosterEffects } from '@/use/useBoosters'
+import useDailyChallenge from '@/use/useDailyChallenge'
+import { ONBOARDED_KEY } from '@/keys'
+import { getState, setState } from '@/use/useCandyState'
 import useCandyConfig from '@/use/useCandyConfig'
 import useMissions from '@/use/useMissions'
 import useAchievements from '@/use/useAchievements'
@@ -38,6 +43,10 @@ import DailyRewards from '@/components/organisms/DailyRewards.vue'
 import BattlePass from '@/components/organisms/BattlePass.vue'
 import AchievementsButton from '@/components/organisms/AchievementsButton.vue'
 import LevelSelectButton from '@/components/organisms/LevelSelectButton.vue'
+import SkinButton from '@/components/organisms/SkinButton.vue'
+import DailyChallengeButton from '@/components/organisms/DailyChallengeButton.vue'
+import BoosterBar from '@/components/organisms/BoosterBar.vue'
+import TutorialCoach from '@/components/organisms/TutorialCoach.vue'
 import MissionsModal from '@/components/organisms/MissionsModal.vue'
 import AdRewardButton from '@/components/organisms/AdRewardButton.vue'
 import OptionsModal from '@/components/organisms/OptionsModal.vue'
@@ -50,6 +59,8 @@ const { addCoins } = useCandyConfig()
 const { recordLevel: recordMissionLevel } = useMissions()
 const { recordLevel: recordAchievementLevel } = useAchievements()
 const { awardXp } = useBattlePass()
+const { consume: consumeBoosters } = useBoosters()
+const daily = useDailyChallenge()
 const { startBattleMusic, stopBattleMusic } = useMusic()
 const { shakeStyle } = useScreenshake()
 
@@ -123,12 +134,63 @@ const resize = (): void => {
   configureGeometry(cssW, cssH, insets.value, reserve)
 }
 
+// ─── First-play tutorial ────────────────────────────────────────────────────
+//
+// The engine freezes the first candy in mid-air (`game.tutorialHold`); these
+// derive the coach card's two steps from it. The engine's state is a plain
+// object (deliberately non-reactive — see `useCandyGame`'s header), so the loop
+// bumps a counter to pull the reads through. Only while the tutorial is actually
+// holding: a per-frame ref bump on every level would be pointless churn.
+const tutorialTick = ref(0)
+let wasHolding = false
+
+const heldItem = computed(() => {
+  void tutorialTick.value
+  if (!game.tutorialHold) return null
+  return game.items.find((i) => !i.dead && i.t >= 0.5) ?? null
+})
+
+// Each of these reads `tutorialTick` DIRECTLY, and that is load-bearing.
+//
+// Depending on `heldItem` alone is not enough: it returns the same Item object
+// every frame, so its computed value is reference-identical, Vue skips the
+// invalidation, and these never re-run after their first evaluation. The steps
+// then freeze on whatever they happened to say on frame one — which showed
+// "move into its lane" as already DONE while the cube sat in the wrong lane.
+//
+// The cube's lane and rotation live on the non-reactive `game` object (see
+// `useCandyGame`'s header), so the tick is the only thing that can pull them
+// through.
+const tutorialLaneOk = computed(() => {
+  void tutorialTick.value
+  const it = heldItem.value
+  return !!it && it.targetLane === game.cubeLane
+})
+const tutorialColorOk = computed(() => {
+  void tutorialTick.value
+  const it = heldItem.value
+  return !!it && it.color === topColor()
+})
+/** Which way they still have to move: −1 left, +1 right, 0 already there. */
+const tutorialLaneDir = computed(() => {
+  void tutorialTick.value
+  const it = heldItem.value
+  return it ? Math.sign(it.targetLane - game.cubeLane) : 0
+})
+
 const loop = (ts: number): void => {
   const frameMs = lastTs ? ts - lastTs : 16.7
   lastTs = ts
 
   step(frameMs)
   if (ctx) drawScene(ctx)
+
+  // Bump for one frame PAST the release, not just while holding. Stopping the
+  // instant `tutorialHold` clears leaves the computeds stale on their last
+  // value — so `heldItem` never re-evaluates to null and the coach card stays
+  // on screen forever, over a game that has already resumed.
+  if (game.tutorialHold || wasHolding) tutorialTick.value++
+  wasHolding = game.tutorialHold
 
   rafId = requestAnimationFrame(loop)
 }
@@ -314,11 +376,56 @@ const loadLevel = (id: number): void => {
  *  the attempt, arming the rewarded continue, starting music, opening the
  *  CrazyGames gameplay bracket — can only ever be done one way. */
 const launch = (): void => {
+  // ── Boosters ──
+  // Applied here, at the single choke point every route into gameplay passes
+  // through, and CONSUMED in the same breath: a booster the player paid for is
+  // spent on exactly the level it was bought for, and exactly once.
+  const fx = boosterEffects()
+  armBoosters({ shield: fx.shield, autoPilot: fx.autoPilot })
+  // Slow-Mo stacks MULTIPLICATIVELY with the rubber-band assist. A player who
+  // has lost three times AND paid for Slow-Mo has asked for help twice; giving
+  // them only the larger of the two would quietly pocket the coins they spent.
+  setTimeScale(progress.assistTimeScale(currentLevel.value.id) * fx.timeScale)
+  consumeBoosters()
+
+  // ── First-play tutorial ──
+  // Only for a player who has genuinely never finished a level. It holds the
+  // first candy in mid-air until they've solved BOTH axes.
+  if (isFirstEverLevel.value) armTutorial()
+
   progress.recordGamePlayed()
   continueUsed.value = false
   startBattleMusic()
   begin()
   startGameplay()
+}
+
+/** True only for a player who has never cleared anything. */
+const isFirstEverLevel = computed(() =>
+  progress.maxLevel.value <= 1 && getState<boolean>(ONBOARDED_KEY, false) !== true
+)
+
+// ─── Daily Challenge ────────────────────────────────────────────────────────
+
+/** True while the level on screen is today's Daily, not a campaign level. */
+const isDaily = computed(() => currentLevel.value.id === DAILY_LEVEL_ID)
+
+const handlePlayDaily = async (): Promise<void> => {
+  if (busy.value || daily.isDailyDone.value) return
+  resetForLevelDef(daily.level.value)
+  // The Daily is outside the campaign, so it gets no rubber-band assist — the
+  // whole point is that it's the same level, at the same speed, for everyone
+  // today. `launch()` sets the scale from the CURRENT level, and the Daily has
+  // no fail history, so `assistTimeScale(-1)` is 1. Boosters still apply: those
+  // are the player's own money.
+  await nextTick()
+  busy.value = true
+  try {
+    await playFirstStartInterstitial()
+  } finally {
+    busy.value = false
+  }
+  launch()
 }
 
 const startLevel = async (): Promise<void> => {
@@ -392,6 +499,14 @@ const handleHome = (): void => {
   loadLevel(progress.level.value)
 }
 
+/** After the Daily there is no "next" — it is one level, once a day. Next sends
+ *  the player back to their campaign instead of into level 0. */
+const handleNextFromDaily = (): void => {
+  if (busy.value) return
+  stopBattleMusic()
+  loadLevel(progress.level.value)
+}
+
 const handleContinue = async (): Promise<void> => {
   if (busy.value || continueUsed.value) return
   busy.value = true
@@ -421,8 +536,25 @@ watch(phase, (p, prev) => {
     stopBattleMusic()
 
     const level = currentLevel.value
+
+    // ── Daily Challenge ──
+    // It lives outside the campaign: it must not write stars into a level id, and
+    // it must not advance the frontier. Its own record + payout, then out.
+    if (level.id === DAILY_LEVEL_ID) {
+      const stars = starsForMisses(misses.value)
+      earnedStars.value = stars
+      earnedCoins.value = daily.recordAttempt(true, stars)
+      progress.recordScore(score.value)
+      progress.recordCombo(peakCombo.value)
+      triggerHappytime()
+      return
+    }
+
     const stars = progress.recordClear(level.id, misses.value)
     earnedStars.value = stars
+
+    // The tutorial has served its purpose the moment the first level is beaten.
+    if (level.id === 1) setState(ONBOARDED_KEY, true)
 
     // Payout: the catches themselves, plus a star bonus, plus a flawless bonus.
     // Star-weighted so replaying an old level for a missing star is still worth
@@ -460,6 +592,15 @@ watch(phase, (p, prev) => {
     stopBattleMusic()
 
     const level = currentLevel.value
+
+    // The Daily's one attempt is spent whether you win or lose — that is what
+    // gives it stakes. No payout, and no fail counter (there is no retry to
+    // rubber-band).
+    if (level.id === DAILY_LEVEL_ID) {
+      daily.recordAttempt(false, 0)
+      progress.recordCombo(peakCombo.value)
+      return
+    }
     // A failed attempt still feeds the lifetime counters — the catches happened.
     let catches = 0
     for (const c of Object.keys(level.quotas) as Array<keyof typeof caught>) {
@@ -602,7 +743,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           TreasureChest(v-show="phase !== 'playing'" :target-el="coinBadgeEl")
 
         div.flex.items-center(class="gap-1.5 sm:gap-2")
-          LevelBadge(:level="currentLevel.id")
+          LevelBadge(:level="currentLevel.id" :is-daily="isDaily")
           FMuteButton
           button.pause-btn.pointer-events-auto.cursor-pointer.rounded-lg.flex.items-center.justify-center(
             class="w-8 h-8 sm:w-10 sm:h-10"
@@ -627,6 +768,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           v-show="phase === 'playing'"
           :max="currentLevel.maxMisses"
           :left="missesLeft"
+          :shields="shieldPips"
         )
 
       //- Live score + combo, centred under the target bar.
@@ -647,10 +789,25 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           }"
         ) ×{{ combo }}
 
+      //- The first-play tutorial takes the bottom slot while it's holding a
+      //- candy; the control legend has it the rest of level 1. They never show
+      //- together — two panels of instructions at once is noise, not teaching.
+      div.absolute.left-0.right-0.flex.justify-center.px-3.z-20(
+        v-if="heldItem"
+        :style="{ bottom: 'calc(1.6rem + env(safe-area-inset-bottom, 0px))' }"
+      )
+        TutorialCoach(
+          :color="heldItem.color"
+          :theme="currentLevel.theme"
+          :lane-ok="tutorialLaneOk"
+          :color-ok="tutorialColorOk"
+          :lane-dir="tutorialLaneDir"
+        )
+
       //- Control legend — LEVEL 1 ONLY. Each cap lights green while its key is
       //- actually held, so the panel doubles as live input feedback.
       div.absolute.left-0.right-0.flex.justify-center.px-3(
-        v-if="showControls"
+        v-if="showControls && !heldItem"
         ref="controlsWrapRef"
         :style="{ bottom: 'calc(1.6rem + env(safe-area-inset-bottom, 0px))' }"
       )
@@ -693,10 +850,17 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
 
         //- Meta hub. Lives on the idle screen only, so gameplay stays clean —
         //- during a level the HUD is just the target queue, misses and slider.
+        //- Pre-level boosters. On the idle screen because that is the exact
+        //- moment the player is deciding whether a level they just lost is worth
+        //- another go — the highest-intent moment for both a coin spend and an ad.
+        BoosterBar(:class="isShortViewport ? 'mt-1' : 'mt-2'")
+
         div.flex.items-center.justify-center.flex-wrap.pointer-events-auto(
           :class="isShortViewport ? 'gap-2 mt-1' : 'gap-2 sm:gap-3 mt-2'"
         )
-          LevelSelectButton(@select="handleSelectLevel")
+          LevelSelectButton(@select="handleSelectLevel" @coins-awarded="onCoinsAwarded")
+          DailyChallengeButton(@play="handlePlayDaily")
+          SkinButton
           DailyRewards(@coins-awarded="onCoinsAwarded")
           BattlePass(@coins-awarded="onCoinsAwarded")
           AchievementsButton(@coins-awarded="onCoinsAwarded")
@@ -707,21 +871,23 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
     LevelCompleteModal(
       v-if="phase === 'cleared'"
       :level="currentLevel.id"
+      :is-daily="isDaily"
       :stars="earnedStars"
       :score="score"
       :coins="earnedCoins"
       :is-perfect="isPerfect"
       :busy="busy"
-      @next="handleNext"
+      @next="isDaily ? handleNextFromDaily() : handleNext()"
       @home="handleHome"
     )
 
     LevelFailedModal(
       v-if="phase === 'failed'"
       :level="currentLevel.id"
+      :is-daily="isDaily"
       :progress="levelProgress"
       :busy="busy"
-      :can-continue="!continueUsed"
+      :can-continue="!continueUsed && !isDaily"
       @continue="handleContinue"
       @retry="handleRetry"
       @home="handleHome"

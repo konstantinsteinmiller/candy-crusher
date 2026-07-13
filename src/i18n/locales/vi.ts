@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'TỐT',
     'great': 'TUYỆT!',
-    'excellent': 'XUẤT SẮC!'
+    'excellent': 'XUẤT SẮC!',
+    'soClose': 'SUÝT NỮA!',
+    'comboSaved': 'GIỮ ĐƯỢC COMBO!',
+    'shielded': 'ĐÃ CHẶN!'
+  },
+  'tutorial': {
+    'catchThis': 'Bắt viên này',
+    'stepLane': 'Sang làn của nó',
+    'stepColor': 'Xoay màu của nó lên trên'
+  },
+  'daily': {
+    'title': 'Thử thách hằng ngày',
+    'badge': 'Hằng ngày',
+    'oneShot': 'Một lượt mỗi ngày — quay lại vào ngày mai',
+    'comeBack': 'Thử thách kế tiếp sau {t}'
+  },
+  'boosters': {
+    'title': 'Tăng lực',
+    'names': {
+      'slowmo': 'Quay chậm',
+      'shield': 'Khiên',
+      'autopilot': 'Lái tự động'
+    },
+    'descriptions': {
+      'slowmo': 'Kẹo rơi chậm hơn 25%.',
+      'shield': 'Hấp thụ thêm một lần hụt.',
+      'autopilot': 'Bắt 3 viên kẹo đầu tiên giúp bạn.'
+    }
+  },
+  'skins': {
+    'title': 'Giao diện khối',
+    'subtitle': 'Dùng xu để đổi kiểu khối. Bốn màu bắt kẹo không bao giờ thay đổi.',
+    'equip': 'Trang bị',
+    'equipped': 'Đang dùng',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Crôm',
+      'candy': 'Kẹo bóng',
+      'shadow': 'Bóng tối',
+      'gold': 'Vàng',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Phần thưởng sao'
   },
   'result': {
     'completed': 'HOÀN THÀNH!',

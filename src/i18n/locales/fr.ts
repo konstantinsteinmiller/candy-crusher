@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'BIEN',
     'great': 'SUPER !',
-    'excellent': 'EXCELLENT !'
+    'excellent': 'EXCELLENT !',
+    'soClose': 'PRESQUE !',
+    'comboSaved': 'COMBO SAUVÉ !',
+    'shielded': 'PROTÉGÉ !'
+  },
+  'tutorial': {
+    'catchThis': 'Attrape celui-ci',
+    'stepLane': 'Va sur sa voie',
+    'stepColor': 'Mets sa couleur en haut'
+  },
+  'daily': {
+    'title': 'Défi du jour',
+    'badge': 'Quotidien',
+    'oneShot': 'Un essai par jour — revenez demain',
+    'comeBack': 'Prochain défi dans {t}'
+  },
+  'boosters': {
+    'title': 'Bonus',
+    'names': {
+      'slowmo': 'Ralenti',
+      'shield': 'Bouclier',
+      'autopilot': 'Pilote auto'
+    },
+    'descriptions': {
+      'slowmo': 'Les bonbons tombent 25% plus lentement.',
+      'shield': 'Absorbe un raté supplémentaire.',
+      'autopilot': 'Attrape les 3 premiers bonbons pour vous.'
+    }
+  },
+  'skins': {
+    'title': 'Skins du cube',
+    'subtitle': 'Dépensez des pièces pour restyler votre cube. Les quatre couleurs ne changent jamais.',
+    'equip': 'Équiper',
+    'equipped': 'Équipé',
+    'names': {
+      'neon': 'Néon',
+      'chrome': 'Chrome',
+      'candy': 'Bonbon glacé',
+      'shadow': 'Ombre',
+      'gold': 'Or',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Récompenses étoiles'
   },
   'result': {
     'completed': 'TERMINÉ !',

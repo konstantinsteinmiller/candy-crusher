@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'YAXSHI',
     'great': 'ZO‘R!',
-    'excellent': 'AJOYIB!'
+    'excellent': 'AJOYIB!',
+    'soClose': 'OZGINA QOLDI!',
+    'comboSaved': 'KOMBO SAQLANDI!',
+    'shielded': 'HIMOYALANDI!'
+  },
+  'tutorial': {
+    'catchThis': 'Shuni ushlang',
+    'stepLane': 'Uning yo‘lagiga o‘ting',
+    'stepColor': 'Uning rangini tepaga buring'
+  },
+  'daily': {
+    'title': 'Kunlik sinov',
+    'badge': 'Kunlik',
+    'oneShot': 'Kuniga bitta urinish — ertaga qayting',
+    'comeBack': 'Keyingi sinov {t} dan keyin'
+  },
+  'boosters': {
+    'title': 'Kuchaytirgichlar',
+    'names': {
+      'slowmo': 'Sekinlashuv',
+      'shield': 'Qalqon',
+      'autopilot': 'Avtopilot'
+    },
+    'descriptions': {
+      'slowmo': 'Konfetlar 25% sekinroq tushadi.',
+      'shield': 'Bitta qo‘shimcha xatoni yutadi.',
+      'autopilot': 'Birinchi 3 konfetni siz uchun ushlaydi.'
+    }
+  },
+  'skins': {
+    'title': 'Kub ko‘rinishlari',
+    'subtitle': 'Kubni yangilash uchun tanga sarflang. To‘rt rang hech qachon o‘zgarmaydi.',
+    'equip': 'Kiyish',
+    'equipped': 'Kiyilgan',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Xrom',
+      'candy': 'Konfet yaltirog‘i',
+      'shadow': 'Soya',
+      'gold': 'Oltin',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Yulduz mukofotlari'
   },
   'result': {
     'completed': 'BAJARILDI!',

@@ -314,6 +314,7 @@ export const SFX_FALLBACKS: Readonly<Record<string, string>> = {
   miss: 'obstacle-hit',
   rotate: 'anchor-swap',
   move: 'dodge',
+  shield: 'gravity',
   praise: 'happy',
   star: 'level-up',
   'level-clear': 'win',

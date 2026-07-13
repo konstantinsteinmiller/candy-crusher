@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'बढ़िया',
     'great': 'शानदार!',
-    'excellent': 'लाजवाब!'
+    'excellent': 'लाजवाब!',
+    'soClose': 'बस थोड़ा और!',
+    'comboSaved': 'कॉम्बो बचा!',
+    'shielded': 'सुरक्षित!'
+  },
+  'tutorial': {
+    'catchThis': 'इसे पकड़ें',
+    'stepLane': 'इसकी लेन पर जाएँ',
+    'stepColor': 'इसका रंग ऊपर लाएँ'
+  },
+  'daily': {
+    'title': 'दैनिक चुनौती',
+    'badge': 'दैनिक',
+    'oneShot': 'दिन में एक मौका — कल फिर आएँ',
+    'comeBack': 'अगली चुनौती {t} में'
+  },
+  'boosters': {
+    'title': 'बूस्टर',
+    'names': {
+      'slowmo': 'स्लो-मो',
+      'shield': 'ढाल',
+      'autopilot': 'ऑटो-पायलट'
+    },
+    'descriptions': {
+      'slowmo': 'कैंडी 25% धीरे गिरती हैं।',
+      'shield': 'एक अतिरिक्त चूक सोख लेती है।',
+      'autopilot': 'पहली 3 कैंडी आपके लिए पकड़ता है।'
+    }
+  },
+  'skins': {
+    'title': 'क्यूब स्किन',
+    'subtitle': 'क्यूब का रूप बदलने के लिए सिक्के खर्च करें। चारों रंग कभी नहीं बदलते।',
+    'equip': 'लगाएँ',
+    'equipped': 'लगा हुआ',
+    'names': {
+      'neon': 'नियॉन',
+      'chrome': 'क्रोम',
+      'candy': 'कैंडी ग्लॉस',
+      'shadow': 'छाया',
+      'gold': 'सोना',
+      'holo': 'होलो'
+    }
+  },
+  'starChests': {
+    'title': 'सितारा पुरस्कार'
   },
   'result': {
     'completed': 'पूरा हुआ!',

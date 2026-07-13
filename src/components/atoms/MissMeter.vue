@@ -8,18 +8,29 @@ import { computed } from 'vue'
 // Pips drain right-to-left and the last one pulses, so the player feels the
 // pressure building before they actually fail.
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   max: number
   left: number
-}>()
+  /** Unused Shield-booster charges, shown as extra BLUE pips on the left so the
+   *  player can see the thing they paid for sitting there. */
+  shields?: number
+}>(), { shields: 0 })
 
-const pips = computed(() =>
-  Array.from({ length: props.max }, (_, i) => ({
-    // Pips are consumed from the right, so index < left means "still have it".
-    alive: i < props.left,
-    critical: i === 0 && props.left === 1
+const pips = computed(() => {
+  const shieldPips = Array.from({ length: props.shields }, () => ({
+    alive: true, critical: false, shield: true
   }))
-)
+  // The Shield charges are extra budget, so they come OUT of `left` for the
+  // purposes of the normal pips — otherwise the same charge would be drawn twice.
+  const normalLeft = Math.max(0, props.left - props.shields)
+  const normal = Array.from({ length: props.max }, (_, i) => ({
+    // Pips are consumed from the right, so index < left means "still have it".
+    alive: i < normalLeft,
+    critical: i === 0 && normalLeft === 1 && props.shields === 0,
+    shield: false
+  }))
+  return [...shieldPips, ...normal]
+})
 </script>
 
 <template lang="pug">
@@ -28,7 +39,7 @@ const pips = computed(() =>
       v-for="(pip, i) in pips"
       :key="i"
       class="w-2 h-2 sm:w-3 sm:h-3"
-      :class="{ 'is-dead': !pip.alive, 'is-critical': pip.critical }"
+      :class="{ 'is-dead': !pip.alive, 'is-critical': pip.critical, 'is-shield': pip.shield }"
     )
 </template>
 
@@ -42,6 +53,12 @@ const pips = computed(() =>
     background: #2a3350
     box-shadow: none
     opacity: 0.5
+
+  // A Shield charge: the extra life you bought, visibly different from the ones
+  // the level gave you for free.
+  &.is-shield
+    background: #3cc9ff
+    box-shadow: 0 0 0.35rem #00b3ff, 0 0 0.75rem rgba(0, 179, 255, 0.7)
 
   &.is-critical
     background: #ff2d55

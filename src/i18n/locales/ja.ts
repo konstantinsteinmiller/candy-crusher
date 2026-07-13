@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'ナイス',
     'great': 'グレート！',
-    'excellent': 'エクセレント！'
+    'excellent': 'エクセレント！',
+    'soClose': 'おしい！',
+    'comboSaved': 'コンボ継続！',
+    'shielded': 'ガード！'
+  },
+  'tutorial': {
+    'catchThis': 'これをキャッチ',
+    'stepLane': 'このレーンへ移動',
+    'stepColor': 'この色を上に向ける'
+  },
+  'daily': {
+    'title': 'デイリーチャレンジ',
+    'badge': 'デイリー',
+    'oneShot': '1日1回だけ — また明日',
+    'comeBack': '次のチャレンジまで {t}'
+  },
+  'boosters': {
+    'title': 'ブースター',
+    'names': {
+      'slowmo': 'スローモー',
+      'shield': 'シールド',
+      'autopilot': 'オートパイロット'
+    },
+    'descriptions': {
+      'slowmo': 'キャンディの落下が25%遅くなる。',
+      'shield': 'ミスを1回だけ肩代わりする。',
+      'autopilot': '最初の3個を自動でキャッチ。'
+    }
+  },
+  'skins': {
+    'title': 'キューブスキン',
+    'subtitle': 'コインでキューブの見た目を変更。4色のキャッチ色は変わりません。',
+    'equip': '装備',
+    'equipped': '装備中',
+    'names': {
+      'neon': 'ネオン',
+      'chrome': 'クローム',
+      'candy': 'キャンディ',
+      'shadow': 'シャドウ',
+      'gold': 'ゴールド',
+      'holo': 'ホロ'
+    }
+  },
+  'starChests': {
+    'title': 'スター報酬'
   },
   'result': {
     'completed': 'クリア！',

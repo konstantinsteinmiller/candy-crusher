@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'NIEŹLE',
     'great': 'ŚWIETNIE!',
-    'excellent': 'DOSKONALE!'
+    'excellent': 'DOSKONALE!',
+    'soClose': 'BLISKO!',
+    'comboSaved': 'COMBO URATOWANE!',
+    'shielded': 'OSŁONIĘTE!'
+  },
+  'tutorial': {
+    'catchThis': 'Złap ten',
+    'stepLane': 'Przejdź na jego pas',
+    'stepColor': 'Obróć jego kolor do góry'
+  },
+  'daily': {
+    'title': 'Wyzwanie dnia',
+    'badge': 'Codzienne',
+    'oneShot': 'Jedna próba dziennie — wróć jutro',
+    'comeBack': 'Następne wyzwanie za {t}'
+  },
+  'boosters': {
+    'title': 'Wzmocnienia',
+    'names': {
+      'slowmo': 'Zwolnienie',
+      'shield': 'Tarcza',
+      'autopilot': 'Autopilot'
+    },
+    'descriptions': {
+      'slowmo': 'Cukierki spadają 25% wolniej.',
+      'shield': 'Pochłania jedno dodatkowe pudło.',
+      'autopilot': 'Łapie za ciebie 3 pierwsze cukierki.'
+    }
+  },
+  'skins': {
+    'title': 'Skiny kostki',
+    'subtitle': 'Wydawaj monety, by odmienić kostkę. Cztery kolory nigdy się nie zmieniają.',
+    'equip': 'Załóż',
+    'equipped': 'Założone',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Chrom',
+      'candy': 'Cukierkowy połysk',
+      'shadow': 'Cień',
+      'gold': 'Złoto',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Nagrody za gwiazdki'
   },
   'result': {
     'completed': 'UKOŃCZONO!',

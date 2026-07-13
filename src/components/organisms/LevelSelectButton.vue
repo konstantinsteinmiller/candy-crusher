@@ -2,12 +2,15 @@
 import { ref, computed } from 'vue'
 import LevelSelectModal from '@/components/organisms/LevelSelectModal.vue'
 import useCandyProgress from '@/use/useCandyProgress'
+import useStarChests from '@/use/useStarChests'
 
 const emit = defineEmits<{
   (e: 'select', levelId: number): void
+  (e: 'coins-awarded', sourceEl: HTMLElement): void
 }>()
 
 const progress = useCandyProgress()
+const { claimableChestCount } = useStarChests()
 const isModalOpen = ref(false)
 
 // Only worth opening once there is something to go BACK to. On level 1 there is
@@ -39,8 +42,16 @@ const hasHistory = computed(() => progress.maxLevel.value > 1)
         class="-translate-y-1 translate-x-1 min-w-4 h-4 px-1 text-[10px] bg-[#ffd23c] border-white text-[#3a2a00]"
       ) {{ progress.totalStars.value }}
 
+      //- An openable star chest is the ONLY thing that should make this button
+      //- shout. Without it the sink is a door nobody knows to open.
+      div.absolute.rounded-full.border-2.bg-red-500.border-white.text-white.font-black.game-text.flex.items-center.justify-center(
+        v-if="claimableChestCount > 0"
+        class="-bottom-1 -left-1 w-4 h-4 text-[10px]"
+      ) !
+
   LevelSelectModal(
     v-model="isModalOpen"
     @select="(id) => emit('select', id)"
+    @coins-awarded="(el) => emit('coins-awarded', el)"
   )
 </template>

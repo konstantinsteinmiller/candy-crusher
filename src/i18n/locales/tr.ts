@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'GÜZEL',
     'great': 'HARİKA!',
-    'excellent': 'MÜKEMMEL!'
+    'excellent': 'MÜKEMMEL!',
+    'soClose': 'ÇOK YAKIN!',
+    'comboSaved': 'KOMBO KURTARILDI!',
+    'shielded': 'KORUNDU!'
+  },
+  'tutorial': {
+    'catchThis': 'Bunu yakala',
+    'stepLane': 'Onun şeridine geç',
+    'stepColor': 'Rengini üste getir'
+  },
+  'daily': {
+    'title': 'Günlük görev',
+    'badge': 'Günlük',
+    'oneShot': 'Günde bir deneme — yarın tekrar gel',
+    'comeBack': 'Sonraki görev {t} sonra'
+  },
+  'boosters': {
+    'title': 'Güçlendiriciler',
+    'names': {
+      'slowmo': 'Ağır çekim',
+      'shield': 'Kalkan',
+      'autopilot': 'Otopilot'
+    },
+    'descriptions': {
+      'slowmo': 'Şekerler %25 daha yavaş düşer.',
+      'shield': 'Bir fazladan hatayı emer.',
+      'autopilot': 'İlk 3 şekeri senin için yakalar.'
+    }
+  },
+  'skins': {
+    'title': 'Küp görünümleri',
+    'subtitle': 'Küpünü yenilemek için altın harca. Dört yakalama rengi asla değişmez.',
+    'equip': 'Kuşan',
+    'equipped': 'Kuşanıldı',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Krom',
+      'candy': 'Şeker parlaklığı',
+      'shadow': 'Gölge',
+      'gold': 'Altın',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Yıldız ödülleri'
   },
   'result': {
     'completed': 'TAMAMLANDI!',

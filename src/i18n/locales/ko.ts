@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': '좋아요',
     'great': '훌륭해요!',
-    'excellent': '완벽해요!'
+    'excellent': '완벽해요!',
+    'soClose': '아깝다!',
+    'comboSaved': '콤보 유지!',
+    'shielded': '보호됨!'
+  },
+  'tutorial': {
+    'catchThis': '이걸 받으세요',
+    'stepLane': '이 레인으로 이동',
+    'stepColor': '이 색을 위로 돌리기'
+  },
+  'daily': {
+    'title': '일일 도전',
+    'badge': '일일',
+    'oneShot': '하루 한 번 — 내일 다시 오세요',
+    'comeBack': '다음 도전까지 {t}'
+  },
+  'boosters': {
+    'title': '부스터',
+    'names': {
+      'slowmo': '슬로우모션',
+      'shield': '보호막',
+      'autopilot': '오토파일럿'
+    },
+    'descriptions': {
+      'slowmo': '캔디가 25% 느리게 떨어집니다.',
+      'shield': '실수 한 번을 대신 막아줍니다.',
+      'autopilot': '처음 3개를 대신 받아줍니다.'
+    }
+  },
+  'skins': {
+    'title': '큐브 스킨',
+    'subtitle': '코인으로 큐브를 꾸미세요. 네 가지 캐치 색상은 절대 바뀌지 않습니다.',
+    'equip': '장착',
+    'equipped': '장착 중',
+    'names': {
+      'neon': '네온',
+      'chrome': '크롬',
+      'candy': '캔디 글로스',
+      'shadow': '섀도',
+      'gold': '골드',
+      'holo': '홀로'
+    }
+  },
+  'starChests': {
+    'title': '별 보상'
   },
   'result': {
     'completed': '완료!',

@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'GUT',
     'great': 'SUPER!',
-    'excellent': 'AUSGEZEICHNET!'
+    'excellent': 'AUSGEZEICHNET!',
+    'soClose': 'FAST!',
+    'comboSaved': 'COMBO GERETTET!',
+    'shielded': 'GESCHÜTZT!'
+  },
+  'tutorial': {
+    'catchThis': 'Fang dieses hier',
+    'stepLane': 'Geh auf seine Spur',
+    'stepColor': 'Dreh seine Farbe nach oben'
+  },
+  'daily': {
+    'title': 'Tagesherausforderung',
+    'badge': 'Täglich',
+    'oneShot': 'Ein Versuch pro Tag — komm morgen wieder',
+    'comeBack': 'Nächste Herausforderung in {t}'
+  },
+  'boosters': {
+    'title': 'Booster',
+    'names': {
+      'slowmo': 'Zeitlupe',
+      'shield': 'Schild',
+      'autopilot': 'Autopilot'
+    },
+    'descriptions': {
+      'slowmo': 'Bonbons fallen im ganzen Level 25% langsamer.',
+      'shield': 'Fängt einen zusätzlichen Fehler ab.',
+      'autopilot': 'Fängt die ersten 3 Bonbons für dich.'
+    }
+  },
+  'skins': {
+    'title': 'Würfel-Skins',
+    'subtitle': 'Gib Münzen aus, um deinen Würfel umzugestalten. Die vier Fangfarben ändern sich nie.',
+    'equip': 'Ausrüsten',
+    'equipped': 'Ausgerüstet',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Chrom',
+      'candy': 'Bonbon-Glanz',
+      'shadow': 'Schatten',
+      'gold': 'Gold',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Sternbelohnungen'
   },
   'result': {
     'completed': 'GESCHAFFT!',

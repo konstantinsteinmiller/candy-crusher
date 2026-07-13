@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'جيد',
     'great': 'رائع!',
-    'excellent': 'ممتاز!'
+    'excellent': 'ممتاز!',
+    'soClose': 'كدت تنجح!',
+    'comboSaved': 'تم إنقاذ التتابع!',
+    'shielded': 'محميّ!'
+  },
+  'tutorial': {
+    'catchThis': 'التقط هذه',
+    'stepLane': 'انتقل إلى مسارها',
+    'stepColor': 'أدر لونها إلى الأعلى'
+  },
+  'daily': {
+    'title': 'تحدي اليوم',
+    'badge': 'يومي',
+    'oneShot': 'محاولة واحدة يوميًا — عد غدًا',
+    'comeBack': 'التحدي التالي بعد {t}'
+  },
+  'boosters': {
+    'title': 'المعززات',
+    'names': {
+      'slowmo': 'إبطاء',
+      'shield': 'درع',
+      'autopilot': 'طيار آلي'
+    },
+    'descriptions': {
+      'slowmo': 'تسقط الحلوى أبطأ بنسبة 25%.',
+      'shield': 'يمتص خطأ إضافيًا واحدًا.',
+      'autopilot': 'يلتقط أول 3 حلوى نيابة عنك.'
+    }
+  },
+  'skins': {
+    'title': 'أشكال المكعب',
+    'subtitle': 'أنفق العملات لتغيير شكل مكعبك. ألوان الالتقاط الأربعة لا تتغير أبدًا.',
+    'equip': 'تجهيز',
+    'equipped': 'مُجهّز',
+    'names': {
+      'neon': 'نيون',
+      'chrome': 'كروم',
+      'candy': 'لمعة حلوى',
+      'shadow': 'ظل',
+      'gold': 'ذهب',
+      'holo': 'هولو'
+    }
+  },
+  'starChests': {
+    'title': 'مكافآت النجوم'
   },
   'result': {
     'completed': 'اكتمل!',

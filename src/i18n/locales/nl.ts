@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'GOED',
     'great': 'TOP!',
-    'excellent': 'UITSTEKEND!'
+    'excellent': 'UITSTEKEND!',
+    'soClose': 'BIJNA!',
+    'comboSaved': 'COMBO GERED!',
+    'shielded': 'BESCHERMD!'
+  },
+  'tutorial': {
+    'catchThis': 'Vang deze',
+    'stepLane': 'Ga naar zijn baan',
+    'stepColor': 'Draai zijn kleur naar boven'
+  },
+  'daily': {
+    'title': 'Dagelijkse uitdaging',
+    'badge': 'Dagelijks',
+    'oneShot': 'Eén poging per dag — kom morgen terug',
+    'comeBack': 'Volgende uitdaging over {t}'
+  },
+  'boosters': {
+    'title': 'Boosters',
+    'names': {
+      'slowmo': 'Slow-mo',
+      'shield': 'Schild',
+      'autopilot': 'Autopiloot'
+    },
+    'descriptions': {
+      'slowmo': 'Snoepjes vallen 25% langzamer.',
+      'shield': 'Vangt één extra misser op.',
+      'autopilot': 'Vangt de eerste 3 snoepjes voor je.'
+    }
+  },
+  'skins': {
+    'title': 'Kubus-skins',
+    'subtitle': 'Geef munten uit om je kubus te restylen. De vier vangkleuren veranderen nooit.',
+    'equip': 'Uitrusten',
+    'equipped': 'Uitgerust',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Chroom',
+      'candy': 'Snoepglans',
+      'shadow': 'Schaduw',
+      'gold': 'Goud',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Sterbeloningen'
   },
   'result': {
     'completed': 'VOLTOOID!',

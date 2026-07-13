@@ -32,6 +32,15 @@ export const ACHIEVEMENTS_KEY = 'candy_achievements'
 export const DAILY_BONUS_DAY_KEY = 'candy_daily_bonus_day'
 /** First-run onboarding assist consumed flag (true once level 1 finishes). */
 export const ONBOARDED_KEY = 'candy_onboarded'
+/** Star-gated reward chests already claimed: string[] of chest ids. */
+export const STAR_CHESTS_KEY = 'candy_star_chests'
+/** Cube skins: { owned: string[], selected: string }. */
+export const SKINS_KEY = 'candy_skins'
+/** Boosters armed for the NEXT level: string[] of booster ids. Consumed on
+ *  level start, so a paid booster can never be silently lost to a reload. */
+export const BOOSTERS_KEY = 'candy_boosters'
+/** Daily Challenge bookkeeping: { day: 'YYYY-MM-DD', done: boolean, stars: number }. */
+export const DAILY_CHALLENGE_KEY = 'candy_daily_challenge'
 /** Mobile-only hard audio mute (boolean). On phones the OS volume rocker owns
  *  the device level and the Web Audio gain has no effect, so the on-screen mute
  *  is a silence toggle instead: suspend all audio + block new music/SFX.

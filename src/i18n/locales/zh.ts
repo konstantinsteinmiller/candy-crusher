@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': '不错',
     'great': '很棒！',
-    'excellent': '完美！'
+    'excellent': '完美！',
+    'soClose': '就差一点！',
+    'comboSaved': '连击保住了！',
+    'shielded': '已抵挡！'
+  },
+  'tutorial': {
+    'catchThis': '接住这颗',
+    'stepLane': '移动到它的轨道',
+    'stepColor': '把它的颜色转到上方'
+  },
+  'daily': {
+    'title': '每日挑战',
+    'badge': '每日',
+    'oneShot': '每天一次机会 —— 明天再来',
+    'comeBack': '下次挑战还有 {t}'
+  },
+  'boosters': {
+    'title': '强化道具',
+    'names': {
+      'slowmo': '慢动作',
+      'shield': '护盾',
+      'autopilot': '自动驾驶'
+    },
+    'descriptions': {
+      'slowmo': '糖果下落速度慢 25%。',
+      'shield': '替你挡下一次失误。',
+      'autopilot': '替你接住前 3 颗糖果。'
+    }
+  },
+  'skins': {
+    'title': '方块皮肤',
+    'subtitle': '花金币给方块换个造型。四种接取颜色永远不变。',
+    'equip': '装备',
+    'equipped': '已装备',
+    'names': {
+      'neon': '霓虹',
+      'chrome': '铬金属',
+      'candy': '糖果光泽',
+      'shadow': '暗影',
+      'gold': '黄金',
+      'holo': '全息'
+    }
+  },
+  'starChests': {
+    'title': '星星奖励'
   },
   'result': {
     'completed': '通关！',

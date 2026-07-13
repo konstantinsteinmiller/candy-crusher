@@ -15,6 +15,7 @@ import { isRewardedReady } from '@/use/useAds'
 
 const props = defineProps<{
   level: number
+  isDaily?: boolean
   /** Fraction of the level's quota that was already caught — shown to make the
    *  continue offer concrete ("you were 80% there"). */
   progress: number
@@ -56,10 +57,20 @@ const { t } = useI18n()
         :class="isShortViewport ? 'text-xs' : 'text-sm sm:text-base'"
       ) {{ t('result.outOfMisses') }}
 
+      //- The Daily is one attempt a day. Saying so here is what stops the player
+      //- hunting for a Retry button that deliberately isn't there.
+      div.text-center.font-black.uppercase.game-text.tracking-widest(
+        v-if="isDaily"
+        class="text-[#ff6be0]"
+        :class="isShortViewport ? 'text-[0.6rem]' : 'text-xs sm:text-sm'"
+      ) {{ t('daily.oneShot') }}
+
       //- How close they were. This is the whole pitch for the rewarded watch.
       div.w-full(:class="isShortViewport ? 'px-2' : 'px-4 sm:px-8'")
         div.flex.justify-between.items-baseline.mb-1
-          span.uppercase.game-text.opacity-60.text-white(class="text-[0.6rem] sm:text-xs tracking-widest") {{ t('hud.level') }} {{ level }}
+          span.uppercase.game-text.opacity-60.text-white(class="text-[0.6rem] sm:text-xs tracking-widest")
+            template(v-if="isDaily") {{ t('daily.title') }}
+            template(v-else) {{ t('hud.level') }} {{ level }}
           span.font-black.game-text.tabular-nums(class="text-[#ffd23c] text-sm sm:text-lg") {{ Math.round(progress * 100) }}%
         div.rail.relative.w-full.rounded-full.overflow-hidden(class="h-2")
           div.rail-fill.absolute.inset-y-0.left-0.rounded-full(:style="{ width: `${Math.round(progress * 100)}%` }")
@@ -88,7 +99,9 @@ const { t } = useI18n()
               fill="#ffffff"
             )
 
+        //- No Retry on the Daily: one attempt a day is what gives it stakes.
         button.circle-btn.is-retry.cursor-pointer(
+          v-if="!isDaily"
           :class="isShortViewport ? 'w-14 h-14' : 'w-16 h-16 sm:w-20 sm:h-20'"
           :disabled="busy"
           :aria-label="t('result.retry')"

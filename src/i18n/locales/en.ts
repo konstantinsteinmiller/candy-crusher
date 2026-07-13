@@ -42,7 +42,51 @@ export default {
   'praise': {
     'nice': 'NICE',
     'great': 'GREAT!',
-    'excellent': 'EXCELLENT!'
+    'excellent': 'EXCELLENT!',
+    'soClose': 'SO CLOSE!',
+    'comboSaved': 'COMBO SAVED!',
+    'shielded': 'SHIELDED!'
+  },
+  'tutorial': {
+    'catchThis': 'Catch this one',
+    'stepLane': 'Move into its lane',
+    'stepColor': 'Turn its colour up'
+  },
+  'daily': {
+    'title': 'Daily Challenge',
+    'badge': 'Daily',
+    'oneShot': 'One attempt per day — come back tomorrow',
+    'comeBack': 'Next challenge in {t}'
+  },
+  'boosters': {
+    'title': 'Boosters',
+    'names': {
+      'slowmo': 'Slow-Mo',
+      'shield': 'Shield',
+      'autopilot': 'Auto-Pilot'
+    },
+    'descriptions': {
+      'slowmo': 'Candy falls 25% slower for the whole level.',
+      'shield': 'Absorbs one extra miss before you fail.',
+      'autopilot': 'Catches the first 3 candies for you.'
+    }
+  },
+  'skins': {
+    'title': 'Cube Skins',
+    'subtitle': 'Spend coins to restyle your cube. The four catch colours never change.',
+    'equip': 'Equip',
+    'equipped': 'Equipped',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Chrome',
+      'candy': 'Candy Gloss',
+      'shadow': 'Shadow',
+      'gold': 'Gold',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Star Rewards'
   },
   'result': {
     'completed': 'COMPLETED!',

@@ -17,6 +17,7 @@ import { isShortViewport } from '@/use/useUser'
 
 const props = defineProps<{
   level: number
+  isDaily?: boolean
   stars: number
   score: number
   coins: number
@@ -57,9 +58,10 @@ const headline = computed(() =>
       ) {{ t('result.completed') }}
 
       div.text-center.font-black.uppercase.game-text.tracking-widest(
-        class="text-[#3cc9ff]"
-        :class="isShortViewport ? 'text-xs' : 'text-sm sm:text-lg'"
-      ) {{ t('hud.level') }} {{ level }}
+        :class="[isShortViewport ? 'text-xs' : 'text-sm sm:text-lg', isDaily ? 'text-[#ff6be0]' : 'text-[#3cc9ff]']"
+      )
+        template(v-if="isDaily") {{ t('daily.title') }}
+        template(v-else) {{ t('hud.level') }} {{ level }}
 
       StarRating(:stars="stars")
 
@@ -109,10 +111,14 @@ const headline = computed(() =>
         button.circle-btn.is-next.cursor-pointer(
           :class="isShortViewport ? 'w-14 h-14' : 'w-16 h-16 sm:w-20 sm:h-20'"
           :disabled="busy"
-          :aria-label="t('result.next')"
+          :aria-label="isDaily ? t('result.home') : t('result.next')"
           @click="emit('next')"
         )
-          svg(viewBox="0 0 24 24" fill="none" class="w-1/2 h-1/2")
+          //- After the Daily there is no "next" — it is one level, once a day —
+          //- so the green button sends you back to your campaign instead.
+          svg(v-if="isDaily" viewBox="0 0 24 24" fill="none" class="w-1/2 h-1/2")
+            path(d="M3 11.2L12 4l9 7.2V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" fill="#ffffff")
+          svg(v-else viewBox="0 0 24 24" fill="none" class="w-1/2 h-1/2")
             path(
               d="M8 4l10 8-10 8z"
               fill="#ffffff"

@@ -1,7 +1,7 @@
 import { ref, reactive, computed, type Ref } from 'vue'
 import {
   getLevel, totalQuota, levelColors, CANDY_COLORS,
-  LANE_COUNT, START_LANE, laneX,
+  LANE_COUNT, LANES, START_LANE, laneX,
   type CandyColor, type LevelDef
 } from '@/use/useCandyLevels'
 import useSounds from '@/use/useSound'
@@ -52,6 +52,9 @@ export interface Item {
   spin: number
   /** Set the frame the item resolves, so the renderer can pop it out. */
   dead: boolean
+  /** True once Auto-Pilot has solved this item, so it can't burn two charges
+   *  on the same candy. */
+  autoPiloted?: boolean
 }
 
 /**
@@ -146,12 +149,40 @@ export const game = {
   nodePulse: [0, 0, 0] as number[],
   /** Full-screen error vignette, decays after a miss. */
   errorGlow: 0,
+  /** Blue rim flash when the Shield booster eats a miss. */
+  shieldFlash: 0,
+  /** Cyan sweep when Auto-Pilot takes the wheel. */
+  autoPilotFlash: 0,
   /** Free-running clock (seconds) — drives ambient shimmer in the renderer. */
   clock: 0,
+
+  // ─── Boosters (armed before the level, consumed during it) ───
+  /** Shield: extra misses the level can absorb before it fails. */
+  shieldCharges: 0,
+  /** Misses that the Shield paid for. Refunded against the FAIL threshold but
+   *  not against the star rating — see `onMiss`. */
+  shieldedMisses: 0,
+  /** Auto-Pilot: items it will still solve for you (lane + colour). */
+  autoPilotCharges: 0,
+
+  /** Combo shield (streak insurance) — once per level. */
+  comboShieldUsed: false,
+
+  // ─── Tutorial (first-ever level only) ───
+  /** While true the closest item is HELD in mid-air and the renderer dims
+   *  everything except it and the cube. Cleared once the player solves it. */
+  tutorialHold: false,
 
   /** Level being played. */
   level: getLevel(1) as LevelDef
 }
+
+/** Combo at which streak insurance arms, and what a saved streak drops to. */
+export const COMBO_SHIELD_MIN = 10
+export const COMBO_SHIELD_KEEP = 5
+/** Where the tutorial freezes the first candy — low enough that the player can
+ *  see it bearing down on them, high enough that they still have room to act. */
+const TUTORIAL_HOLD_T = 0.55
 
 let nextItemId = 1
 let particleCursor = 0
@@ -195,10 +226,21 @@ export const isQuotaComplete = computed(() => {
   return true
 })
 
-/** Misses left before the level fails. */
+/** Misses left before the level FAILS. Shield-absorbed misses are refunded here
+ *  (they still count against the star rating — see `onMiss`), and the remaining
+ *  shield charges add to the budget, so the meter shows the truth. */
 export const missesLeft = computed(() =>
-  Math.max(0, currentLevel.value.maxMisses - misses.value)
+  Math.max(0, currentLevel.value.maxMisses - misses.value + shieldedMissesRef.value) + shieldChargesRef.value
 )
+
+// The engine's hot state is a plain object (no reactivity — see the file
+// header), but the HUD needs these two values to tick live. Mirrored into refs
+// at the end of each tick rather than making the whole `game` object reactive,
+// which would fire a notification per particle.
+const shieldChargesRef = ref(0)
+const shieldedMissesRef = ref(0)
+/** Blue pips on the miss meter — one per unused Shield charge. */
+export const shieldPips = computed(() => shieldChargesRef.value)
 
 /** The colour currently facing UP — the catching surface.
  *
@@ -683,7 +725,7 @@ const pickColor = (): CandyColor | null => {
 }
 
 const spawnItem = (): void => {
-  const color = pickColor()
+  let color = pickColor()
   if (!color) return
 
   const level = game.level
@@ -691,7 +733,7 @@ const spawnItem = (): void => {
   // Round-robin the spawn lanes (with a jitter) rather than randomising: pure
   // random clumps items into one column, which both looks broken and lets the
   // player park the cube in one lane and stop moving.
-  const lane = (laneCursor + 1 + Math.floor(Math.random() * (LANE_COUNT - 1))) % LANE_COUNT
+  let lane = (laneCursor + 1 + Math.floor(Math.random() * (LANE_COUNT - 1))) % LANE_COUNT
   laneCursor = lane
 
   // Cross-lane candy: drift to a NEIGHBOURING lane (never a two-lane jump — that
@@ -703,6 +745,26 @@ const spawnItem = (): void => {
     targetLane = options[Math.floor(Math.random() * options.length)] ?? lane
   }
 
+  // ── The tutorial's first candy ──
+  //
+  // Force it to require BOTH inputs: a different lane, and a different colour.
+  //
+  // Otherwise the roll can hand a brand-new player a candy that already matches
+  // where the cube is standing and what it has facing up. The tutorial then sees
+  // it as "solved" the instant it engages, releases without teaching anything,
+  // and drops a player who has never pressed a key into a live level — which
+  // they promptly fail. The one lesson has to actually be teachable.
+  if (game.tutorialHold && game.items.length === 0) {
+    const otherLanes = LANES.filter((l) => l !== game.cubeLane)
+    lane = otherLanes[Math.floor(Math.random() * otherLanes.length)]!
+    targetLane = lane   // no drift on the very first candy — one thing at a time
+    laneCursor = lane
+
+    const up = topColor()
+    const owed = levelColors(level).filter((c) => c !== up && outstanding(c) > 0)
+    if (owed.length > 0) color = owed[Math.floor(Math.random() * owed.length)]!
+  }
+
   game.items.push({
     id: nextItemId++,
     color,
@@ -710,7 +772,8 @@ const spawnItem = (): void => {
     lane,
     targetLane,
     spin: Math.random() * Math.PI * 2,
-    dead: false
+    dead: false,
+    autoPiloted: false
   })
 
   game.nodePulse[lane] = 1
@@ -765,32 +828,96 @@ const onCatch = (item: Item): void => {
  *     where it landed and the cube is untouched. Shaking the cube for an item
  *     that never reached it would be a lie about what happened.
  */
+/**
+ * How far the player was from catching this item, in INPUTS.
+ *
+ * Wrong lane → how many lane steps away the cube was.
+ * Wrong colour → how many quarter-turns away the matching face was. The facets
+ * sit on a 4-cycle, so the answer is only ever 1 or 2: the opposite face (2) is
+ * as wrong as it is possible to be, while one turn out (1) means the player read
+ * it right and was simply late.
+ *
+ * That difference is worth surfacing. A miss that reads identically whether you
+ * were one input away or three teaches nothing, and feels arbitrary.
+ */
+const missDistance = (item: Item, wrongLane: boolean): number => {
+  if (wrongLane) return Math.abs(item.targetLane - game.cubeLane)
+  const want = game.facets.indexOf(item.color)
+  const have = ((-game.rot % 4) + 4) % 4
+  const d = Math.abs(want - have)
+  return Math.min(d, 4 - d)
+}
+
 const onMiss = (item: Item, wrongLane: boolean): void => {
   const level = game.level
   const pos = itemPos(item, level, cubeFaceY)
 
-  misses.value += 1
-  combo.value = 0
-  burstMiss(pos.x, pos.y, wrongLane)
-
-  game.errorGlow = 1
-  if (wrongLane) {
-    triggerShake('small')
-  } else {
-    game.shake = 1
-    game.flash = -1
-    triggerShake('small')
+  // ── Booster: Shield ──
+  // Buys one extra miss for the level. It does NOT hide the miss: the mistake
+  // still happened, it still counts toward the star rating, and the player still
+  // sees the error. It only buys survival. A shield that also protected your
+  // stars would let you buy a 3-star clear, which cheapens every honestly-earned
+  // one on the level grid.
+  if (game.shieldCharges > 0) {
+    game.shieldCharges -= 1
+    misses.value += 1
+    game.shieldedMisses += 1     // refunded against the fail threshold, not the stars
+    combo.value = 0
+    burstMiss(pos.x, pos.y, wrongLane)
+    game.errorGlow = 0.5
+    game.shieldFlash = 1
+    pushFloat(translate('praise.shielded'), cubeX(), cubeFaceY - 0.18, '#3cc9ff', 1)
+    playSound('shield', 0.06)
+    return
   }
-  playSound('miss', 0.05)
+
+  misses.value += 1
+
+  const dist = missDistance(item, wrongLane)
+  const nearMiss = dist === 1
+
+  // ── Combo shield (streak insurance) ──
+  // Losing a 20-catch streak to one mistake is the single biggest rage-quit
+  // moment in this genre. Once per level, a hot streak survives a mistake —
+  // burnt down, not wiped out. It is deliberately once: an unlimited one would
+  // make the combo meaningless.
+  if (combo.value >= COMBO_SHIELD_MIN && !game.comboShieldUsed) {
+    game.comboShieldUsed = true
+    combo.value = COMBO_SHIELD_KEEP
+    pushFloat(translate('praise.comboSaved'), cubeX(), cubeFaceY - 0.26, '#ffd23c', 1.15)
+    playSound('shield', 0.05)
+  } else if (nearMiss) {
+    // One input out: you read it, you were just late. Halve the streak instead
+    // of wiping it — the punishment should fit the size of the mistake.
+    combo.value = Math.floor(combo.value / 2)
+  } else {
+    combo.value = 0
+  }
+
+  burstMiss(pos.x, pos.y, wrongLane)
+  game.errorGlow = nearMiss ? 0.45 : 1
+
+  if (wrongLane) {
+    triggerShake(nearMiss ? 'small' : 'strong')
+  } else {
+    game.shake = nearMiss ? 0.45 : 1
+    game.flash = -1
+    triggerShake(nearMiss ? 'small' : 'strong')
+  }
+
+  if (nearMiss) {
+    pushFloat(translate('praise.soClose'), pos.x, pos.y - 0.06, '#ff9a3c', 0.9)
+  }
+  playSound('miss', nearMiss ? 0.035 : 0.05, nearMiss ? 1.15 : 1)
 }
 
 const clearItems = (): void => { game.items.length = 0 }
 
 // ─── Lifecycle ──────────────────────────────────────────────────────────────
 
-/** Load a level and return to the pre-start (`idle`) state. */
-export const resetForLevel = (id: number): void => {
-  const level = getLevel(id)
+/** Load a level BY DEFINITION. The Daily Challenge isn't in the campaign table,
+ *  so it can't be addressed by id — it hands its generated def straight in. */
+export const resetForLevelDef = (level: LevelDef): void => {
   game.level = level
   currentLevel.value = level
 
@@ -820,6 +947,16 @@ export const resetForLevel = (id: number): void => {
   game.squash = 0
   game.flash = 0
   game.errorGlow = 0
+  game.shieldFlash = 0
+  game.autoPilotFlash = 0
+
+  // Boosters are re-armed per level by the scene (`armBoosters`) — cleared here
+  // so an unspent charge can never leak from one level into the next.
+  game.shieldCharges = 0
+  game.shieldedMisses = 0
+  game.autoPilotCharges = 0
+  game.comboShieldUsed = false
+  game.tutorialHold = false
 
   for (const c of CANDY_COLORS) caught[c] = 0
   score.value = 0
@@ -834,6 +971,38 @@ export const resetForLevel = (id: number): void => {
   laneCursor = 0
   phase.value = 'idle'
 }
+
+/** Load a campaign level by id and return to the pre-start (`idle`) state. */
+export const resetForLevel = (id: number): void => {
+  resetForLevelDef(getLevel(id))
+}
+
+/** Arm this level's boosters. Called by the scene AFTER `resetForLevel` (which
+ *  clears them), so a paid booster is applied to exactly the level it was bought
+ *  for and never carries into the next one. */
+export const armBoosters = (opts: { shield?: number; autoPilot?: number }): void => {
+  game.shieldCharges = Math.max(0, Math.floor(opts.shield ?? 0))
+  game.autoPilotCharges = Math.max(0, Math.floor(opts.autoPilot ?? 0))
+}
+
+/** Turn on the first-play tutorial: the first candy is held in mid-air until the
+ *  player has moved into its lane AND turned its colour up. */
+export const armTutorial = (): void => {
+  game.tutorialHold = true
+}
+
+/** The item the tutorial is currently holding, or null. The coach card reads it
+ *  to know which step the player still owes. */
+export const tutorialItem = (): Item | null => {
+  if (!game.tutorialHold) return null
+  return game.items.find((i) => !i.dead && i.t >= TUTORIAL_HOLD_T) ?? null
+}
+
+/** Misses the player is actually charged against the FAIL threshold — the ones
+ *  the Shield booster ate don't count here (but they DO still count against the
+ *  star rating; see `onMiss`). */
+export const effectiveMisses = (): number =>
+  Math.max(0, misses.value - game.shieldedMisses)
 
 /** Begin play. The first item is given a beat of air so the player can read the
  *  board before anything is falling at them. */
@@ -873,6 +1042,32 @@ export const moveLane = (dir: 1 | -1): void => {
   if (next < 0 || next >= LANE_COUNT) return
   game.cubeLane = next
   playSound('move', 0.035, 0.95 + Math.random() * 0.1)
+}
+
+/** Slide the cube directly to a lane (Auto-Pilot). Unlike `moveLane` this is not
+ *  a player input, so it skips the sound and the one-step limit. */
+const moveLaneTo = (lane: number): void => {
+  game.cubeLane = Math.max(0, Math.min(LANE_COUNT - 1, Math.floor(lane)))
+}
+
+/** Turn the cube to bring `color` up, taking the SHORT way round (the facets sit
+ *  on a 4-cycle, so a naive assignment could spin the long way for no reason). */
+const rotateTo = (color: CandyColor): void => {
+  const want = game.facets.indexOf(color)
+  if (want < 0) return
+  const targetRot = -want
+  const cur = game.rot
+  // Pick the representative of `targetRot` (mod 4) closest to the current
+  // rotation, so the visual tween takes the shortest arc.
+  let best = targetRot
+  let bestDist = Infinity
+  for (let k = -2; k <= 2; k++) {
+    const cand = targetRot + k * 4
+    const d = Math.abs(cand - cur)
+    if (d < bestDist) { bestDist = d; best = cand }
+  }
+  game.rot = best
+  topColorRef.value = topColor()
 }
 
 /** Rewarded-ad continue: wipe the board, hand back the miss budget, resume.
@@ -955,6 +1150,8 @@ const tick = (dtMs: number): void => {
   game.squash = decay(game.squash, 0.0005)
   game.flash = decay(game.flash, 0.0002)
   game.errorGlow = decay(game.errorGlow, 0.02)
+  game.shieldFlash = decay(game.shieldFlash, 0.004)
+  game.autoPilotFlash = decay(game.autoPilotFlash, 0.004)
   for (let i = 0; i < game.nodePulse.length; i++) {
     game.nodePulse[i] = decay(game.nodePulse[i]!, 0.02)
   }
@@ -991,12 +1188,56 @@ const tick = (dtMs: number): void => {
   // stays on real time so the controls keep their snap. See `setTimeScale`.
   const gameMs = dtMs * timeScale
 
+  // ── Tutorial hold ──
+  //
+  // Freeze the WHOLE BOARD — not just the candy being taught — until the
+  // brand-new player has both moved into its lane and turned its colour up.
+  //
+  // Holding only the one candy was worse than useless: the spawn director kept
+  // firing, the rest of the board kept falling, and a player who actually stopped
+  // to read the coach card lost the level while doing it. The one thing a
+  // tutorial must guarantee is that you cannot fail it.
+  //
+  // The engine is parameterised by `t`, so "freeze" is literally just not
+  // advancing anything — no special-case physics, no parallel tutorial mode to
+  // keep in sync with the real game.
+  const held = game.tutorialHold
+    ? game.items.find((i) => !i.dead && i.t >= TUTORIAL_HOLD_T) ?? null
+    : null
+
+  if (held) {
+    if (held.targetLane === game.cubeLane && held.color === topColor()) {
+      // They did it. Let go, and never hold again this level.
+      game.tutorialHold = false
+    }
+    // Nothing else moves while the world is held: no spawns, no falling, no
+    // resolution. The cube's own tweens (above) keep running, so the controls
+    // stay alive and the player can see their inputs land.
+    return
+  }
+
   // ── Spawning ──
   spawnTimer += gameMs
   const gap = level.spawnIntervalMs + (Math.random() - 0.5) * 2 * level.spawnJitterMs
   if (spawnTimer >= gap) {
     spawnTimer = 0
     spawnItem()
+  }
+
+  // ── Auto-Pilot booster ──
+  // Solves the next few items outright — BOTH axes, because in a three-lane game
+  // a booster that only fixed the colour would be half a booster. It acts early
+  // (at 45% of the fall) so the player watches it happen rather than being
+  // surprised by a catch they didn't make.
+  if (game.autoPilotCharges > 0) {
+    const next = game.items.find((i) => !i.dead && i.t >= 0.45 && !i.autoPiloted)
+    if (next) {
+      next.autoPiloted = true
+      game.autoPilotCharges -= 1
+      if (game.cubeLane !== next.targetLane) moveLaneTo(next.targetLane)
+      if (topColor() !== next.color) rotateTo(next.color)
+      game.autoPilotFlash = 1
+    }
   }
 
   // ── Items ──
@@ -1026,10 +1267,15 @@ const tick = (dtMs: number): void => {
     game.items = game.items.filter((i) => !i.dead)
   }
 
+  // Mirror the two booster counters the HUD renders. Done once per tick rather
+  // than making `game` reactive, which would fire a notification per particle.
+  if (shieldChargesRef.value !== game.shieldCharges) shieldChargesRef.value = game.shieldCharges
+  if (shieldedMissesRef.value !== game.shieldedMisses) shieldedMissesRef.value = game.shieldedMisses
+
   // ── Win / lose ──
   // Fail first: a miss that both busts the budget AND fills the last quota
   // should read as a failure, not a clear.
-  if (misses.value > level.maxMisses) {
+  if (effectiveMisses() > level.maxMisses) {
     phase.value = 'failed'
     clearItems()
     triggerShake('strong')
@@ -1104,7 +1350,12 @@ const useCandyGame = () => ({
   levelProgress,
   isQuotaComplete,
   topColorRef,
+  shieldPips,
   resetForLevel,
+  resetForLevelDef,
+  armBoosters,
+  armTutorial,
+  tutorialItem,
   begin,
   rotate,
   moveLane,

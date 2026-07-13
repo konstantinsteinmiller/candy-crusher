@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': '¡BIEN!',
     'great': '¡GENIAL!',
-    'excellent': '¡EXCELENTE!'
+    'excellent': '¡EXCELENTE!',
+    'soClose': '¡CASI!',
+    'comboSaved': '¡COMBO SALVADO!',
+    'shielded': '¡PROTEGIDO!'
+  },
+  'tutorial': {
+    'catchThis': 'Atrapa este',
+    'stepLane': 'Ve a su carril',
+    'stepColor': 'Pon su color arriba'
+  },
+  'daily': {
+    'title': 'Reto diario',
+    'badge': 'Diario',
+    'oneShot': 'Un intento al día: vuelve mañana',
+    'comeBack': 'Próximo reto en {t}'
+  },
+  'boosters': {
+    'title': 'Mejoras',
+    'names': {
+      'slowmo': 'Cámara lenta',
+      'shield': 'Escudo',
+      'autopilot': 'Piloto auto.'
+    },
+    'descriptions': {
+      'slowmo': 'Los caramelos caen un 25% más lento todo el nivel.',
+      'shield': 'Absorbe un fallo extra antes de perder.',
+      'autopilot': 'Atrapa los 3 primeros caramelos por ti.'
+    }
+  },
+  'skins': {
+    'title': 'Aspectos del cubo',
+    'subtitle': 'Gasta monedas para reestilizar tu cubo. Los cuatro colores nunca cambian.',
+    'equip': 'Equipar',
+    'equipped': 'Equipado',
+    'names': {
+      'neon': 'Neón',
+      'chrome': 'Cromo',
+      'candy': 'Brillo caramelo',
+      'shadow': 'Sombra',
+      'gold': 'Oro',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Recompensas de estrellas'
   },
   'result': {
     'completed': '¡COMPLETADO!',

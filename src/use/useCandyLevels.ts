@@ -252,3 +252,62 @@ export const getLevel = (id: number): LevelDef => {
   const n = Math.max(1, Math.floor(id))
   return LEVELS[n - 1] ?? generateLevel(n)
 }
+
+// ─── Daily Challenge ────────────────────────────────────────────────────────
+//
+// One level a day, the SAME level for every player on the planet, generated from
+// the date. That "we all played the same thing today" is what makes a daily
+// worth talking about; a randomly-rolled private level is just another level.
+//
+// It carries its own id so nothing in the campaign can collide with it — the
+// progress layer keys stars/fails by level id, and a daily must never write into
+// level 7's record.
+
+export const DAILY_LEVEL_ID = -1
+
+/** Local calendar day, `YYYY-MM-DD`. Local, not UTC: a "daily" that rolls over at
+ *  3am local time feels broken to the player living in that timezone. */
+export const todayKey = (): string => {
+  const d = new Date()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
+}
+
+/** FNV-1a over the date string — same day, same level, on every device. */
+const hashStr = (s: string): number => {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+/**
+ * The Daily Challenge level for a given day.
+ *
+ * Tuned as a SHOWCASE, not a wall: all four colours and heavy cross-lane
+ * pressure so it feels like an event, but a pace around the level-18 mark and a
+ * quota you can finish in about a minute. You get one attempt a day — a daily
+ * that most players fail is a daily most players stop opening.
+ */
+export const getDailyLevel = (day: string = todayKey()): LevelDef => {
+  const h = hashStr(day)
+
+  return {
+    id: DAILY_LEVEL_ID,
+    theme: (h & 0x1) === 0 ? 'fruit' : 'bakery',
+    quotas: {
+      green: 4 + ((h >> 2) & 0x3),
+      pink: 4 + ((h >> 5) & 0x3),
+      blue: 4 + ((h >> 8) & 0x3),
+      yellow: 4 + ((h >> 11) & 0x3)
+    },
+    fallMs: 1850 - ((h >> 14) & 0x7) * 25,          // ~1675–1850ms
+    spawnIntervalMs: 1220 - ((h >> 17) & 0x7) * 20, // ~1080–1220ms
+    spawnJitterMs: 200,
+    crossLaneChance: 0.45 + ((h >> 20) & 0x3) * 0.05,
+    maxMisses: 4
+  }
+}

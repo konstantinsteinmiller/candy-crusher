@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'BOM',
     'great': 'ÓTIMO!',
-    'excellent': 'EXCELENTE!'
+    'excellent': 'EXCELENTE!',
+    'soClose': 'QUASE!',
+    'comboSaved': 'COMBO SALVO!',
+    'shielded': 'PROTEGIDO!'
+  },
+  'tutorial': {
+    'catchThis': 'Pegue este',
+    'stepLane': 'Vá para a pista dele',
+    'stepColor': 'Deixe a cor dele em cima'
+  },
+  'daily': {
+    'title': 'Desafio diário',
+    'badge': 'Diário',
+    'oneShot': 'Uma tentativa por dia — volte amanhã',
+    'comeBack': 'Próximo desafio em {t}'
+  },
+  'boosters': {
+    'title': 'Turbos',
+    'names': {
+      'slowmo': 'Câmera lenta',
+      'shield': 'Escudo',
+      'autopilot': 'Piloto auto.'
+    },
+    'descriptions': {
+      'slowmo': 'Os doces caem 25% mais devagar.',
+      'shield': 'Absorve um erro extra.',
+      'autopilot': 'Pega os 3 primeiros doces por você.'
+    }
+  },
+  'skins': {
+    'title': 'Skins do cubo',
+    'subtitle': 'Gaste moedas para reestilizar seu cubo. As quatro cores nunca mudam.',
+    'equip': 'Equipar',
+    'equipped': 'Equipado',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Cromo',
+      'candy': 'Brilho doce',
+      'shadow': 'Sombra',
+      'gold': 'Ouro',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Recompensas de estrelas'
   },
   'result': {
     'completed': 'CONCLUÍDO!',

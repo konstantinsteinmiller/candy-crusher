@@ -39,7 +39,51 @@ export default {
   'praise': {
     'nice': 'BAGUS',
     'great': 'HEBAT!',
-    'excellent': 'LUAR BIASA!'
+    'excellent': 'LUAR BIASA!',
+    'soClose': 'NYARIS!',
+    'comboSaved': 'KOMBO SELAMAT!',
+    'shielded': 'TERLINDUNGI!'
+  },
+  'tutorial': {
+    'catchThis': 'Tangkap yang ini',
+    'stepLane': 'Pindah ke jalurnya',
+    'stepColor': 'Putar warnanya ke atas'
+  },
+  'daily': {
+    'title': 'Tantangan harian',
+    'badge': 'Harian',
+    'oneShot': 'Satu percobaan per hari — kembali besok',
+    'comeBack': 'Tantangan berikutnya dalam {t}'
+  },
+  'boosters': {
+    'title': 'Booster',
+    'names': {
+      'slowmo': 'Slow-Mo',
+      'shield': 'Perisai',
+      'autopilot': 'Pilot Otomatis'
+    },
+    'descriptions': {
+      'slowmo': 'Permen jatuh 25% lebih lambat.',
+      'shield': 'Menyerap satu kesalahan tambahan.',
+      'autopilot': 'Menangkap 3 permen pertama untukmu.'
+    }
+  },
+  'skins': {
+    'title': 'Skin Kubus',
+    'subtitle': 'Belanjakan koin untuk mengubah gaya kubus. Empat warna tangkap tidak pernah berubah.',
+    'equip': 'Pakai',
+    'equipped': 'Dipakai',
+    'names': {
+      'neon': 'Neon',
+      'chrome': 'Krom',
+      'candy': 'Kilau Permen',
+      'shadow': 'Bayangan',
+      'gold': 'Emas',
+      'holo': 'Holo'
+    }
+  },
+  'starChests': {
+    'title': 'Hadiah Bintang'
   },
   'result': {
     'completed': 'SELESAI!',
