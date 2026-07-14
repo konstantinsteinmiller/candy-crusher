@@ -11,12 +11,11 @@ import { isRewardedReady } from '@/use/useAds'
 // The GDD's Level Complete screen (3.2): a big COMPLETED! banner, the 3-star
 // panel, a red Home button and a green Next button.
 //
-// The interstitial does NOT fire behind this screen — it fires on the NEXT tap,
-// which is the "natural friction break immediately following the Level Complete
-// screen and prior to loading the subsequent level" the GDD asks for. That
-// ordering also satisfies the platform QA rule that a result screen must never
-// be shown for a beat and then immediately buried under an ad the player did
-// not ask for.
+// The interstitial has ALREADY played by the time this panel mounts — the scene
+// holds it back until the ad closes (`resultAdPending`). That satisfies the
+// platform QA rule that a result screen must never be shown for a beat and then
+// buried under an ad the player did not ask for, and it means the Next tap is
+// instant: no ad fires behind this screen or after it.
 
 const props = defineProps<{
   level: number

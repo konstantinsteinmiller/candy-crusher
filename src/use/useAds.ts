@@ -23,6 +23,7 @@ import { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygam
 import type { AdProvider } from './ads/types'
 import { resolveAdProvider } from '@/platforms/resolveAdProvider'
 import { isRewardedThrottled, recordRewardedGranted } from '@/use/useRewardedThrottle'
+import { recordInterstitialShown } from '@/use/useInterstitialThrottle'
 import { isAdShowing, isGamePaused, acquireAppPause } from '@/use/useGamePause'
 import { installGamePauseAudio } from '@/use/useGamePauseAudio'
 import { __audioDebugSnapshot, killOneShotSfx } from '@/use/useAssets'
@@ -215,6 +216,10 @@ export const showMidgameAd = async (): Promise<void> => {
     console.warn(`${TAG} ✖ interstitial ERROR (provider=${provider.name}) — resuming`, e)
   } finally {
     isAdShowing.value = false
+    // Start the clock for the frequency cap. Recorded here — not at the call
+    // sites — so EVERY placement counts toward the gap, including the
+    // moderation-required first-play ad that is itself allowed to bypass it.
+    recordInterstitialShown()
   }
 }
 

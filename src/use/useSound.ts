@@ -318,7 +318,15 @@ export const SFX_FALLBACKS: Readonly<Record<string, string>> = {
   praise: 'happy',
   star: 'level-up',
   'level-clear': 'win',
-  fail: 'lose'
+  fail: 'lose',
+  // The three mechanics that currently borrow a generic sound. A bomb going off
+  // shares the LEVEL-LOST sting today, which tells the player they have lost the
+  // run when they have only lost a life; a golden catch is a pitched normal
+  // catch; a near miss is a pitched miss. Each deserves its own file, so each has
+  // its own FINAL name and a placeholder to stand in until that file is dropped.
+  bomb: 'obstacle-hit',
+  golden: 'celebration-1',
+  'near-miss': 'dodge'
 }
 
 const presentSfx = new Set<string>()

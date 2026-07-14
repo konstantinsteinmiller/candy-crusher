@@ -2,8 +2,15 @@
 import { ref } from 'vue'
 import IconCoin from '@/components/icons/IconCoin.vue'
 import useCandyConfig from '@/use/useCandyConfig'
+import { registerChordTap } from '@/use/useVConsole'
 
 const { coins } = useCandyConfig()
+
+// The wallet carries the vConsole tap-chord (20 taps in 60s). It used to live on
+// the level badge, but that badge now opens the level grid — and once a modal is
+// up it covers the badge, so the chord could never reach 20 taps on the only
+// platform it arms on (mobile portrait). The wallet is the nearest HUD element
+// that stays put and does nothing else when tapped.
 
 // Exposed so siblings (e.g. TreasureChest) can target the badge for fly-to VFX.
 const rootEl = ref<HTMLElement | null>(null)
@@ -11,9 +18,12 @@ defineExpose({ rootEl })
 </script>
 
 <template lang="pug">
-  div.coin-badge.relative.flex.items-center.gap-2.rounded-full.font-bold(
+  div.coin-badge.relative.flex.items-center.gap-2.rounded-full.font-bold.select-none(
     ref="rootEl"
     class="pl-1 pr-3 py-1 text-sm sm:text-base"
+    @pointerdown="registerChordTap"
+    @touchstart="registerChordTap"
+    @click="registerChordTap"
   )
     div.coin-badge__icon.flex.items-center.justify-center.rounded-full(
       class="w-7 h-7 sm:w-8 sm:h-8"

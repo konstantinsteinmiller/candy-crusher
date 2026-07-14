@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'レベル',
     'pause': '一時停止',
+    'changeLevel': 'レベル変更',
     'tapToStart': 'タップしてスタート',
     'hint': 'キャンディのレーンに移動し、キューブを回して同じ色を上にしよう！'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': 'ギブアップ',
     'title': 'オプション',
     'general': '全般',
     'audio': 'オーディオ',

@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Seviye',
     'pause': 'Duraklat',
+    'changeLevel': 'Seviye değiştir',
     'tapToStart': 'Başlamak için dokun',
     'hint': 'Şekerin şeridine geç ve rengi üstte olacak şekilde küpü döndür!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'G{n}'
   },
   'options': {
+    'surrender': 'Pes et',
     'title': 'Seçenekler',
     'general': 'Genel',
     'audio': 'Ses',

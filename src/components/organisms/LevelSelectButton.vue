@@ -1,28 +1,26 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import LevelSelectModal from '@/components/organisms/LevelSelectModal.vue'
 import useCandyProgress from '@/use/useCandyProgress'
 import useStarChests from '@/use/useStarChests'
 
-const emit = defineEmits<{
-  (e: 'select', levelId: number): void
-  (e: 'coins-awarded', sourceEl: HTMLElement): void
-}>()
+// The grid modal itself is owned by the scene, not by this button: the level
+// badge in the HUD opens the same grid, and two owners would mean two modals.
+defineEmits<{ (e: 'open'): void }>()
 
 const progress = useCandyProgress()
 const { claimableChestCount } = useStarChests()
-const isModalOpen = ref(false)
 
-// Only worth opening once there is something to go BACK to. On level 1 there is
-// no history, so the button would just be a door to a grid of padlocks.
-const hasHistory = computed(() => progress.maxLevel.value > 1)
+// This used to hide itself until you had beaten level 1, on the theory that a
+// grid of padlocks is not worth opening. But it is the ONLY door to the level
+// map, the star chests and the star total — hiding it meant a new player's first
+// impression of the game had no visible progression at all, and anyone looking
+// for the level map simply could not find it. It is always here now; the grid
+// shows level 1 unlocked and the rest as the goal.
 </script>
 
 <template lang="pug">
   button.level-select-btn(
-    v-if="hasHistory"
     class="cursor-pointer pointer-events-auto active:scale-95 transition-transform scale-80 sm:scale-100"
-    @click="isModalOpen = true"
+    @click="$emit('open')"
   )
     div.relative
       div.absolute.inset-0.translate-y-1.rounded-lg(class="bg-[#1c4a6e]")
@@ -38,8 +36,11 @@ const hasHistory = computed(() => progress.maxLevel.value > 1)
           rect(x="13.5" y="13.5" width="7" height="7" rx="1.5")
 
       //- Total stars — the number this button exists to make you want to grow.
-      div.absolute.top-0.right-0.rounded-full.border-2.flex.items-center.justify-center.font-black.game-text(
-        class="-translate-y-1 translate-x-1 min-w-4 h-4 px-1 text-[10px] bg-[#ffd23c] border-white text-[#3a2a00]"
+      //- White, NOT the dark brown the gold chrome uses elsewhere: `.game-text`
+      //- paints a black outline on all four sides, and a near-black glyph inside
+      //- a black outline is a black blob at 10px.
+      div.absolute.top-0.right-0.rounded-full.border-2.flex.items-center.justify-center.font-black.game-text.text-white(
+        class="-translate-y-1 translate-x-1 min-w-4 h-4 px-1 text-[10px] bg-[#ffd23c] border-white"
       ) {{ progress.totalStars.value }}
 
       //- An openable star chest is the ONLY thing that should make this button
@@ -48,10 +49,4 @@ const hasHistory = computed(() => progress.maxLevel.value > 1)
         v-if="claimableChestCount > 0"
         class="-bottom-1 -left-1 w-4 h-4 text-[10px]"
       ) !
-
-  LevelSelectModal(
-    v-model="isModalOpen"
-    @select="(id) => emit('select', id)"
-    @coins-awarded="(el) => emit('coins-awarded', el)"
-  )
 </template>

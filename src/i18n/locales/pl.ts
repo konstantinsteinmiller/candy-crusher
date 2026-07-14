@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Poziom',
     'pause': 'Pauza',
+    'changeLevel': 'Zmień poziom',
     'tapToStart': 'Dotknij, aby zacząć',
     'hint': 'Przejdź na pas cukierka i obróć kostkę tak, by jego kolor był na górze!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': 'Poddaj się',
     'title': 'Opcje',
     'general': 'Ogólne',
     'audio': 'Dźwięk',

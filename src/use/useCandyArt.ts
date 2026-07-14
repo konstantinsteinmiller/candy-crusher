@@ -576,15 +576,21 @@ const drawItems = (ctx: CanvasRenderingContext2D): void => {
     ctx.drawImage(gs, px - d / 2, py - d / 2, d, d)
     ctx.restore()
 
-    // Body (override sprite if the player dropped one in, else procedural)
-    const override = isBomb || isGolden
-      ? null
-      : artImage(`item-${theme}-${item.color}` as const)
-    const sprite = isBomb
-      ? bombSprite()
+    // Body (override sprite if the player dropped one in, else procedural).
+    // Bombs and golden candy take overrides too: they are the two items whose
+    // read matters most, so they are the two most likely to want real art.
+    const override = isBomb
+      ? artImage('item-bomb')
       : isGolden
-        ? goldenSprite(theme, item.color)
-        : override ?? itemSprite(theme, item.color)
+        ? artImage(`item-golden-${item.color}` as const)
+        : artImage(`item-${theme}-${item.color}` as const)
+    const sprite = override ?? (
+      isBomb
+        ? bombSprite()
+        : isGolden
+          ? goldenSprite(theme, item.color)
+          : itemSprite(theme, item.color)
+    )
     const bodyD = r * (override ? 2.4 : 3.0)
 
     ctx.save()
@@ -1132,7 +1138,13 @@ const drawPreview = (ctx: CanvasRenderingContext2D): void => {
 
     ctx.globalCompositeOperation = 'source-over'
     ctx.globalAlpha = 0.85 * fade
-    const sprite = p.kind === 'bomb' ? bombSprite() : itemSprite(theme, p.color)
+    // The preview must show the SAME art the item will fall as, overrides
+    // included — a preview that doesn't match what lands teaches distrust.
+    const sprite = p.kind === 'bomb'
+      ? (artImage('item-bomb') ?? bombSprite())
+      : p.kind === 'golden'
+        ? (artImage(`item-golden-${p.color}` as const) ?? goldenSprite(theme, p.color))
+        : (artImage(`item-${theme}-${p.color}` as const) ?? itemSprite(theme, p.color))
     const bd = r * 2.6
     ctx.drawImage(sprite, px - bd / 2, py + bob - bd / 2, bd, bd)
 

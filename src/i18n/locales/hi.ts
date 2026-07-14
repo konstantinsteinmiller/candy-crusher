@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'लेवल',
     'pause': 'रोकें',
+    'changeLevel': 'लेवल बदलें',
     'tapToStart': 'शुरू करने के लिए टैप करें',
     'hint': 'कैंडी की लेन पर जाएँ और क्यूब घुमाकर उसका रंग ऊपर लाएँ!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'दि{n}'
   },
   'options': {
+    'surrender': 'हार मानें',
     'title': 'विकल्प',
     'general': 'सामान्य',
     'audio': 'ऑडियो',

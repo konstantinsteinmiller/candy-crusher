@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Level',
     'pause': 'Pauze',
+    'changeLevel': 'Level wisselen',
     'tapToStart': 'Tik om te starten',
     'hint': 'Ga naar de baan van het snoepje en draai de kubus tot zijn kleur bovenaan staat!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': 'Opgeven',
     'title': 'Opties',
     'general': 'Algemeen',
     'audio': 'Audio',

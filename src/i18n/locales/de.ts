@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Level',
     'pause': 'Pause',
+    'changeLevel': 'Level wechseln',
     'tapToStart': 'Zum Starten tippen',
     'hint': 'Wechsle auf die Spur des Bonbons und drehe den Würfel, bis seine Farbe oben ist!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'T{n}'
   },
   'options': {
+    'surrender': 'Aufgeben',
     'title': 'Optionen',
     'general': 'Allgemein',
     'audio': 'Audio',

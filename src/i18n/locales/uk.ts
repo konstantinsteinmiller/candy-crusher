@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Рівень',
     'pause': 'Пауза',
+    'changeLevel': 'Змінити рівень',
     'tapToStart': 'Торкніться, щоб почати',
     'hint': 'Перейдіть на смугу цукерки й поверніть куб так, щоб її колір був згори!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'Д{n}'
   },
   'options': {
+    'surrender': 'Здатися',
     'title': 'Опції',
     'general': 'Загальні',
     'audio': 'Аудіо',

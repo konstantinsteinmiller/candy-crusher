@@ -985,8 +985,9 @@ const onCatch = (item: Item): void => {
   game.flash = 1
 
   // Pitch climbs with the combo so a streak audibly builds.
-  playSound('catch', golden ? 0.07 : 0.05, golden ? 1.5 : 1 + Math.min(0.6, combo.value * 0.04))
-  if (golden) playSound('star', 0.06, 1.3)
+  // A golden is worth 3× — it should not sound like a normal catch played higher.
+  if (golden) playSound('golden', 0.07)
+  else playSound('catch', 0.05, 1 + Math.min(0.6, combo.value * 0.04))
 
   const praise = praiseFor(combo.value)
   if (praise) {
@@ -1030,7 +1031,9 @@ const onBombHit = (item: Item): void => {
   game.flash = -1
   game.errorGlow = 1
   triggerShake('big')
-  playSound('fail', 0.05)
+  // NOT the level-lost sting: a bomb costs you a life, not the run, and using the
+  // lose sound tells the player they are done when they still have misses left.
+  playSound('bomb', 0.05)
   pushFloat(translate('praise.boom'), cubeX(), cubeFaceY - 0.22, '#ff2d55', 1.15)
 }
 
@@ -1135,7 +1138,10 @@ const onMiss = (item: Item, wrongLane: boolean): void => {
   if (nearMiss) {
     pushFloat(translate('praise.soClose'), pos.x, pos.y - 0.06, '#ff9a3c', 0.9)
   }
-  playSound('miss', nearMiss ? 0.035 : 0.05, nearMiss ? 1.15 : 1)
+  // A near miss is its own event — "you almost had it" should not sound identical
+  // to "you weren't close", which is the feedback that teaches the read.
+  if (nearMiss) playSound('near-miss', 0.035)
+  else playSound('miss', 0.05)
 }
 
 const clearItems = (): void => { game.items.length = 0 }

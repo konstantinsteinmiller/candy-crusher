@@ -64,7 +64,10 @@
 * **Dynamic Layout Variations:** Advanced levels can shift the cube's horizontal location (e.g., Level 11 places the cube in the bottom right corner with items curving downward along a non-linear trajectory).
 
 ### 4.2 Monetization Integration
-* **Interstitial Ads:** Displayed at natural friction breaks immediately following the Level Complete screen and prior to loading the subsequent level layout. This ensures consistent ad impressions without breaking active gameplay flow.
+* **Interstitial Ads:** Displayed at the natural friction break when a level ENDS — fired *before* the Level Complete / Level Failed screen appears, with the board frozen exactly as the player left it, so the panel is the first thing they see when the ad closes. It is never shown behind a result screen and never fires on the Next tap.
+  * *This overrides the original "immediately following the Level Complete screen" wording.* A result screen that appears for a beat and is then buried under an unrequested ad is a known CrazyGames QA rejection, and it robs the player of the moment the whole level was building toward.
+  * Capped at one interstitial per **120s** (`INTERSTITIAL_MIN_GAP_MS`) so a player grinding a hard level does not eat a full-screen ad every 30 seconds. When throttled, the result panel simply appears immediately.
+  * The GameMonetize / GameDistribution **first-play interstitial** (on the session's first click-to-start) deliberately bypasses the cap — it is a moderation requirement, not a nicety.
 
 ## General
 In GENERAL for all work: Do your work on a very high-fidelity basis, don't do just good enough! that's important. Make the interactions feel good,

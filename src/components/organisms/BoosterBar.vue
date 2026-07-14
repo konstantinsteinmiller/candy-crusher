@@ -105,7 +105,10 @@ const onWatch = async (id: BoosterId, armed: boolean): Promise<void> => {
 .buy
   background: linear-gradient(180deg, #ffcd00, #f7a000)
   border: 1px solid #0f1a30
-  color: #3a2a00
+  // White, not the dark brown the other gold chrome uses. `.game-text` paints a
+  // black outline on all four sides, and a dark glyph inside a black outline on
+  // a saturated gold fill collapses into an unreadable smudge at this size.
+  color: #ffffff
 
   &.is-poor
     filter: saturate(0.4) brightness(0.75)

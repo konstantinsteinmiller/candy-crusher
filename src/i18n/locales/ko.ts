@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': '레벨',
     'pause': '일시정지',
+    'changeLevel': '레벨 변경',
     'tapToStart': '탭하여 시작',
     'hint': '캔디의 레인으로 이동한 뒤 큐브를 돌려 같은 색이 위로 오게 하세요!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': '포기하기',
     'title': '옵션',
     'general': '일반',
     'audio': '오디오',

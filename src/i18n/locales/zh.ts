@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': '关卡',
     'pause': '暂停',
+    'changeLevel': '切换关卡',
     'tapToStart': '点击开始',
     'hint': '移动到糖果所在的轨道，再旋转方块让它的颜色朝上！'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': '放弃本关',
     'title': '选项',
     'general': '常规',
     'audio': '音频',

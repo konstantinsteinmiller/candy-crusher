@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Livello',
     'pause': 'Pausa',
+    'changeLevel': 'Cambia livello',
     'tapToStart': 'Tocca per iniziare',
     'hint': 'Spostati sulla corsia della caramella e ruota il cubo finché il suo colore è in alto!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'G{n}'
   },
   'options': {
+    'surrender': 'Arrenditi',
     'title': 'Opzioni',
     'general': 'Generale',
     'audio': 'Audio',

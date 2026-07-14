@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Niveau',
     'pause': 'Pause',
+    'changeLevel': 'Changer de niveau',
     'tapToStart': 'Touchez pour commencer',
     'hint': 'Placez-vous sur la voie du bonbon, puis tournez le cube pour mettre sa couleur en haut !'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'J{n}'
   },
   'options': {
+    'surrender': 'Abandonner',
     'title': 'Options',
     'general': 'Général',
     'audio': 'Audio',

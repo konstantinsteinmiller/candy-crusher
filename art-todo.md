@@ -51,7 +51,43 @@ Used by levels 4–5, 8–9, 12–13, 16–17, 20–21, 24.
 | `public/images/item-bakery-blue.webp` | 256×256 | ” | ” |
 | `public/images/item-bakery-yellow.webp` | 256×256 | ” | ” |
 
-## 3. Cube facets
+## 3. The bomb — the one item you must NOT catch
+
+Introduced at level 12. Standing in its lane is the mistake, and no facet colour
+saves you.
+
+| Path | Size | Spec | Current fallback |
+| --- | --- | --- | --- |
+| `public/images/item-bomb.webp` | 256×256 | One sprite. **No colour and no theme variants** | Dark spiked mine, red rim, hot orange core |
+
+⚠️ Deliberately **colour-agnostic**. The moment it reads as "a candy of some
+colour", the mechanic is dead — the player will try to match it. It must read as
+obviously *not food*, at speed, in peripheral vision.
+
+It **spins** instead of bobbing, so author it with no "up" — it has to look right
+at every rotation. The renderer adds the pulsing red aura and the red danger
+column down its lane; don't bake either in.
+
+## 4. Golden candy — worth 3×
+
+Introduced at level 3, rolled at 6%.
+
+| Path | Size | Spec | Current fallback |
+| --- | --- | --- | --- |
+| `public/images/item-golden-green.webp` | 256×256 | Its colour first, gold second | Themed item sprite + gold shell and sheen |
+| `public/images/item-golden-pink.webp` | 256×256 | ” | ” |
+| `public/images/item-golden-blue.webp` | 256×256 | ” | ” |
+| `public/images/item-golden-yellow.webp` | 256×256 | ” | ” |
+
+⚠️ Golden candy **still carries a real colour and still has to be matched** — it
+is a fat bonus, not a free one. If the gold treatment swamps the hue, the player
+cannot tell which facet to turn up and a reward turns into a trap. Read the hue
+from across the room; read the gold second.
+
+Theme-agnostic — one set covers fruit and bakery levels alike (the gold *is* its
+theme).
+
+## 5. Cube facets
 
 | Path | Size | Spec | Current fallback |
 | --- | --- | --- | --- |
@@ -65,7 +101,7 @@ and expect only the centre-to-edge triangle to survive. Keep it low-detail: at
 play size a facet is ~45px, and the face currently facing UP already gets a white
 rim + brightness boost from the renderer — don't bake either into the texture.
 
-## 4. Scenery (optional)
+## 6. Scenery (optional)
 
 | Path | Size | Spec | Current fallback |
 | --- | --- | --- | --- |
@@ -88,3 +124,19 @@ tinted per-colour at runtime, so a bitmap would be strictly worse:
 - the cube's rotation, squash-and-stretch, and error shake
 - neon borders, the error vignette, praise popups ("NICE" / "EXCELLENT!")
 - stars, coins, and all HUD chrome (inline SVG + CSS)
+- the six **cube skins** (`useCandySkins.ts`) — these are procedural *materials*
+  (rim, fill, gloss, shimmer) layered around the facet colour, not textures. A
+  skin cannot express a facet image, and a facet image cannot express a skin.
+
+---
+
+## Priority, if you are only doing some of it
+
+1. **Items — fruit** (§1). Six of the first ten levels use them; it is the first
+   thing anyone sees.
+2. **The bomb** (§3). One file, and it is the sprite whose read carries the most
+   risk of being misread as food.
+3. **Cube facets** (§5). The most-looked-at pixels on the screen.
+4. **Items — bakery** (§2), then **golden** (§4).
+5. **Scenery** (§6) last, and only if it stays quiet — the procedural grid is
+   doing real work and a busy backdrop actively damages the colour read.

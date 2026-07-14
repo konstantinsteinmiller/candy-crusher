@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Уровень',
     'pause': 'Пауза',
+    'changeLevel': 'Сменить уровень',
     'tapToStart': 'Нажмите, чтобы начать',
     'hint': 'Перейдите на полосу конфеты и поверните куб так, чтобы её цвет был сверху!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'Д{n}'
   },
   'options': {
+    'surrender': 'Сдаться',
     'title': 'Опции',
     'general': 'Общие',
     'audio': 'Аудио',

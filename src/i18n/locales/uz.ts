@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Daraja',
     'pause': 'Pauza',
+    'changeLevel': 'Darajani almashtirish',
     'tapToStart': 'Boshlash uchun bosing',
     'hint': 'Konfet yo‘lagiga o‘ting va uning rangi tepada bo‘lguncha kubni aylantiring!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': '{n}-k'
   },
   'options': {
+    'surrender': 'Taslim bo‘lish',
     'title': 'Sozlamalar',
     'general': 'Umumiy',
     'audio': 'Audio',

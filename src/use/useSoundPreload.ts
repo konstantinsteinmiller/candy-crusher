@@ -24,16 +24,19 @@ import { SFX_FALLBACKS, markSfxPresent } from '@/use/useSound'
 // guaranteed present, and each is the stand-in for one of Candy Crusher's final
 // sounds (see SFX_FALLBACKS in useSound.ts). Decoding them up front is what
 // makes the first catch-burst smooth.
+//
+// DERIVED from the fallback map rather than hand-listed. The hand-written list
+// had already drifted: `dodge` (the stand-in for `move`) and `gravity` (for
+// `shield`) were missing, so the two most frequent sounds in the game — every
+// lane change and every shield save — decoded late, on first use. Deriving it
+// means adding a fallback can never again forget to preload its placeholder.
 const PLACEHOLDER_SFX: ReadonlyArray<string> = [
-  'coin-pickup',
-  'obstacle-hit',
-  'anchor-swap',
-  'happy',
-  'level-up',
-  'win',
-  'lose',
-  'modal-open',
-  'reward-continue'
+  ...new Set([
+    ...Object.values(SFX_FALLBACKS),
+    // Played directly by name, so they have no fallback entry to derive from.
+    'modal-open',
+    'reward-continue'
+  ])
 ]
 
 /** The FINAL sound names the game asks for. None of these files ship yet — the

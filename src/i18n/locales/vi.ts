@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Màn',
     'pause': 'Tạm dừng',
+    'changeLevel': 'Đổi màn',
     'tapToStart': 'Chạm để bắt đầu',
     'hint': 'Di chuyển sang làn của viên kẹo, rồi xoay khối để màu của nó lên trên!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'N{n}'
   },
   'options': {
+    'surrender': 'Đầu hàng',
     'title': 'Tùy chọn',
     'general': 'Chung',
     'audio': 'Âm thanh',

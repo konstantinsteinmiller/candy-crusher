@@ -30,6 +30,7 @@ import { isAnyModalOpen } from '@/use/useModalState'
 import { isMobileLandscape, isShortViewport } from '@/use/useUser'
 import { spawnCoinExplosion } from '@/use/useCoinExplosion'
 import { showMidgameAd, showRewardedAd } from '@/use/useAds'
+import { isInterstitialThrottled } from '@/use/useInterstitialThrottle'
 import { playFirstStartInterstitial } from '@/use/useFirstStartInterstitial'
 import { startGameplay, stopGameplay, triggerHappytime } from '@/use/useCrazyGames'
 
@@ -46,6 +47,7 @@ import DailyRewards from '@/components/organisms/DailyRewards.vue'
 import BattlePass from '@/components/organisms/BattlePass.vue'
 import AchievementsButton from '@/components/organisms/AchievementsButton.vue'
 import LevelSelectButton from '@/components/organisms/LevelSelectButton.vue'
+import LevelSelectModal from '@/components/organisms/LevelSelectModal.vue'
 import SkinButton from '@/components/organisms/SkinButton.vue'
 import DailyChallengeButton from '@/components/organisms/DailyChallengeButton.vue'
 import BoosterBar from '@/components/organisms/BoosterBar.vue'
@@ -55,6 +57,7 @@ import MissionsModal from '@/components/organisms/MissionsModal.vue'
 import AdRewardButton from '@/components/organisms/AdRewardButton.vue'
 import OptionsModal from '@/components/organisms/OptionsModal.vue'
 import FMuteButton from '@/components/atoms/FMuteButton.vue'
+import IconFlag from '@/components/icons/IconFlag.vue'
 
 const { t } = useI18n()
 const { resetForLevel, begin, rotate, moveLane, revive, step } = useCandyGame()
@@ -518,18 +521,11 @@ const startLevel = async (): Promise<void> => {
   launch()
 }
 
-const handleNext = async (): Promise<void> => {
+const handleNext = (): void => {
   if (busy.value) return
-  busy.value = true
-  try {
-    // GDD 4.2: the interstitial plays at the natural friction break AFTER the
-    // Level Complete screen and BEFORE the next level loads — i.e. on this tap,
-    // never unprompted behind the result screen.
-    await showMidgameAd()
-  } finally {
-    busy.value = false
-  }
-
+  // No ad here. The interstitial already played BEFORE this screen appeared
+  // (see `playResultAd`); firing a second one on the Next tap would mean two
+  // ads either side of one result panel.
   loadLevel(currentLevel.value.id + 1)
   launch()
 }
@@ -629,12 +625,42 @@ const handleContinue = async (): Promise<void> => {
 
 const isPerfect = computed(() => misses.value === 0)
 
+/**
+ * The result-screen interstitial.
+ *
+ * The ad plays BEFORE the Level Complete / Level Failed panel appears — never
+ * after it, and never on top of it. Showing a result screen for a beat and then
+ * burying it under an ad the player did not ask for is the exact pattern that
+ * gets a build rejected (CrazyGames QA), and it robs the player of the one
+ * moment the whole level was building toward.
+ *
+ * While the ad runs, the board stays frozen exactly as they left it: the phase
+ * is already off `'playing'`, so the fixed-step loop stops advancing items and
+ * the canvas keeps painting the final frame. The candy that killed them is still
+ * sitting there when the ad closes.
+ *
+ * Gated on the frequency cap, so a player grinding a hard level does not eat an
+ * ad every 30 seconds. When it is throttled the panel simply appears at once.
+ */
+const resultAdPending = ref(false)
+
+const playResultAd = async (): Promise<void> => {
+  if (isInterstitialThrottled()) return
+  resultAdPending.value = true
+  try {
+    await showMidgameAd()
+  } finally {
+    resultAdPending.value = false
+  }
+}
+
 watch(phase, (p, prev) => {
   if (p === prev) return
 
   if (p === 'cleared') {
     stopGameplay()
     stopBattleMusic()
+    void playResultAd()
 
     const level = currentLevel.value
 
@@ -691,6 +717,7 @@ watch(phase, (p, prev) => {
   if (p === 'failed') {
     stopGameplay()
     stopBattleMusic()
+    void playResultAd()
 
     const level = currentLevel.value
 
@@ -782,6 +809,29 @@ watch(isAnyModalOpen, (open) => {
 })
 
 const openOptions = (): void => { isOptionsOpen.value = true }
+
+// The level grid is owned here rather than by `LevelSelectButton`, because the
+// HUD's level badge opens the same grid and two owners would mean two modals.
+const isLevelSelectOpen = ref(false)
+const openLevelSelect = (): void => { isLevelSelectOpen.value = true }
+
+/**
+ * Give up the current run and go back to the hub.
+ *
+ * It deliberately does NOT record a fail. A fail feeds the rubber-band assist
+ * (each loss slows the clock a little, down to 60%), so counting a surrender
+ * would let anyone tap pause → surrender three times to buy themselves permanent
+ * slow-motion. Quitting costs you the run in progress and nothing else.
+ */
+const handleSurrender = (): void => {
+  if (busy.value) return
+  stopBattleMusic()
+  // Land back on the level you were actually playing, not on the campaign
+  // frontier — quitting a level-3 replay should not fling you to level 20. The
+  // Daily and Endless have no level of their own to return to, so those go home.
+  const back = isDaily.value || isEndless.value ? progress.level.value : currentLevel.value.id
+  loadLevel(back)
+}
 
 // ─── Lifecycle ──────────────────────────────────────────────────────────────
 
@@ -875,7 +925,24 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           TreasureChest(v-show="phase !== 'playing'" :target-el="coinBadgeEl")
 
         div.flex.items-center(class="gap-1.5 sm:gap-2")
-          LevelBadge(:level="currentLevel.id" :is-daily="isDaily" :is-endless="isEndless")
+          //- Surrender. Only while a run is actually in progress — on the idle
+          //- screen it would be a button with nothing to give up. It sits here
+          //- rather than in the pause menu so quitting is one tap, not two.
+          button.surrender-btn.pointer-events-auto.cursor-pointer.rounded-lg.flex.items-center.justify-center(
+            v-if="phase === 'playing'"
+            class="w-8 h-8 sm:w-10 sm:h-10"
+            :aria-label="t('options.surrender')"
+            :title="t('options.surrender')"
+            @click="handleSurrender"
+          )
+            IconFlag(class="w-1/2 h-1/2")
+
+          LevelBadge(
+            :level="currentLevel.id"
+            :is-daily="isDaily"
+            :is-endless="isEndless"
+            @select="openLevelSelect"
+          )
           FMuteButton
           button.pause-btn.pointer-events-auto.cursor-pointer.rounded-lg.flex.items-center.justify-center(
             class="w-8 h-8 sm:w-10 sm:h-10"
@@ -1005,7 +1072,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
         div.flex.items-center.justify-center.flex-wrap.pointer-events-auto(
           :class="isShortViewport ? 'gap-2 mt-1' : 'gap-2 sm:gap-3 mt-2'"
         )
-          LevelSelectButton(@select="handleSelectLevel" @coins-awarded="onCoinsAwarded")
+          LevelSelectButton(@open="openLevelSelect")
           DailyChallengeButton(@play="handlePlayDaily")
           EndlessButton(@play="handlePlayEndless")
           SkinButton
@@ -1016,8 +1083,11 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
           AdRewardButton(@coins-awarded="onCoinsAwarded")
 
     //- ── Result screens ──
+    //- Both result panels wait for the interstitial to finish. The board stays
+    //- frozen behind the ad; the panel is the first thing the player sees when
+    //- the ad closes, never the thing that gets buried by it.
     LevelCompleteModal(
-      v-if="phase === 'cleared'"
+      v-if="phase === 'cleared' && !resultAdPending"
       :level="currentLevel.id"
       :is-daily="isDaily"
       :stars="earnedStars"
@@ -1032,7 +1102,7 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
     )
 
     LevelFailedModal(
-      v-if="phase === 'failed'"
+      v-if="phase === 'failed' && !resultAdPending"
       :level="currentLevel.id"
       :is-daily="isDaily"
       :is-endless="isEndless"
@@ -1047,6 +1117,15 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
       @home="isEndless ? handleNextFromEndless() : handleHome()"
     )
 
+    //- The level grid. Reachable from the HUD's level badge at ANY time and from
+    //- the grid button on the idle overlay. Picking a level mid-run abandons it,
+    //- which is exactly what a player asking to "go to level 4" means.
+    LevelSelectModal(
+      v-model="isLevelSelectOpen"
+      @select="handleSelectLevel"
+      @coins-awarded="onCoinsAwarded"
+    )
+
     OptionsModal(:is-open="isOptionsOpen" @close="isOptionsOpen = false")
 </template>
 
@@ -1056,6 +1135,20 @@ watch([() => currentLevel.value.id, showControls], () => nextTick(resize))
   background: linear-gradient(180deg, rgba(10, 20, 48, 0.9), rgba(6, 12, 30, 0.9))
   box-shadow: 0 0 0.4rem rgba(60, 201, 255, 0.5)
   transition: transform 120ms ease-out
+
+  &:active
+    transform: scale(0.92)
+
+// Same chip as its neighbours, but red-rimmed: it is the one control in this row
+// that throws work away, and it should not look like just another toggle.
+.surrender-btn
+  border: 2px solid rgba(255, 90, 122, 0.65)
+  background: linear-gradient(180deg, rgba(48, 12, 22, 0.9), rgba(30, 6, 14, 0.9))
+  box-shadow: 0 0 0.4rem rgba(255, 45, 85, 0.5)
+  transition: transform 120ms ease-out, box-shadow 140ms ease-out
+
+  &:hover
+    box-shadow: 0 0 0.7rem rgba(255, 45, 85, 0.8)
 
   &:active
     transform: scale(0.92)

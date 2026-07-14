@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Nível',
     'pause': 'Pausa',
+    'changeLevel': 'Mudar de nível',
     'tapToStart': 'Toque para começar',
     'hint': 'Vá para a pista do doce e gire o cubo até a cor dele ficar em cima!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': 'Desistir',
     'title': 'Opções',
     'general': 'Geral',
     'audio': 'Áudio',

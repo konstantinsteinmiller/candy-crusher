@@ -131,6 +131,8 @@ const musicTrackList = computed(() => [
         )
       hr(class="border-slate-600 my-1 md:my-2 pt-0")
 
+    //- Surrender is NOT here — it lives in the HUD as a flag button beside the
+    //- level badge, where it is reachable in one tap instead of two.
     template(#footer)
       FButton(class="px-6 sm:px-8" @click="emit('close')") {{ t('options.close') }}
 </template>

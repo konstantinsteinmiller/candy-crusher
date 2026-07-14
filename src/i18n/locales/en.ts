@@ -18,6 +18,7 @@ export default {
   'hud': {
     'level': 'Level',
     'pause': 'Pause',
+    'changeLevel': 'Change level',
     'tapToStart': 'Tap to Start',
     'hint': 'Move onto the candy’s lane, then spin the cube so its colour is on top!'
   },
@@ -221,6 +222,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': 'Surrender',
     'title': 'Options',
     'general': 'General',
     'audio': 'Audio',

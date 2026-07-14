@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'المستوى',
     'pause': 'إيقاف مؤقت',
+    'changeLevel': 'تغيير المستوى',
     'tapToStart': 'اضغط للبدء',
     'hint': 'انتقل إلى مسار الحلوى ثم أدر المكعب حتى يصبح لونها في الأعلى!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'ي{n}'
   },
   'options': {
+    'surrender': 'استسلام',
     'title': 'الخيارات',
     'general': 'عام',
     'audio': 'الصوت',

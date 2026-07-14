@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Деңгей',
     'pause': 'Кідірту',
+    'changeLevel': 'Деңгейді ауыстыру',
     'tapToStart': 'Бастау үшін түртіңіз',
     'hint': 'Кәмпит жолағына ауысып, оның түсі жоғарыда болатындай текшені бұраңыз!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': '{n}-к'
   },
   'options': {
+    'surrender': 'Бас тарту',
     'title': 'Параметрлер',
     'general': 'Жалпы',
     'audio': 'Дыбыс',

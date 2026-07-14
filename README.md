@@ -2,6 +2,8 @@
 
 A fast-paced neon arcade colour-matching game built in TypeScript + Vue 3.
 
+WIP: [playable demo](https://konstantinsteinmiller.github.io/candy-crusher/)
+
 Candy falls down three lanes. You slide a multi-coloured prism cube between them
 and spin it so the **matching colour is facing up** when each piece lands. Every
 item is two decisions at once — be in its lane, and have its colour on top.
@@ -73,6 +75,6 @@ pnpm build:itch           pnpm build:glitch         pnpm build:yandex
 ## Test
 
 ```sh
-pnpm test          # 348 unit tests
+pnpm test          # 367 unit tests
 pnpm type-check
 ```

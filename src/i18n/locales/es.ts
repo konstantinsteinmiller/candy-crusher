@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Nivel',
     'pause': 'Pausa',
+    'changeLevel': 'Cambiar nivel',
     'tapToStart': 'Toca para empezar',
     'hint': '¡Muévete al carril del caramelo y gira el cubo hasta que su color quede arriba!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'D{n}'
   },
   'options': {
+    'surrender': 'Rendirse',
     'title': 'Opciones',
     'general': 'General',
     'audio': 'Audio',

@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'Level',
     'pause': 'Jeda',
+    'changeLevel': 'Ganti level',
     'tapToStart': 'Ketuk untuk mulai',
     'hint': 'Pindah ke jalur permen, lalu putar kubus agar warnanya ada di atas!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'H{n}'
   },
   'options': {
+    'surrender': 'Menyerah',
     'title': 'Opsi',
     'general': 'Umum',
     'audio': 'Audio',

@@ -15,6 +15,7 @@ export default {
   'hud': {
     'level': 'ด่าน',
     'pause': 'หยุดชั่วคราว',
+    'changeLevel': 'เปลี่ยนด่าน',
     'tapToStart': 'แตะเพื่อเริ่ม',
     'hint': 'ย้ายไปเลนของลูกอม แล้วหมุนลูกบาศก์ให้สีของมันอยู่ด้านบน!'
   },
@@ -218,6 +219,7 @@ export default {
     'dayShort': 'ว{n}'
   },
   'options': {
+    'surrender': 'ยอมแพ้',
     'title': 'ตัวเลือก',
     'general': 'ทั่วไป',
     'audio': 'เสียง',

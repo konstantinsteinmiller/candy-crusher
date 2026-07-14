@@ -26,6 +26,11 @@ export type ArtKey =
   // Falling items, per theme × colour (GDD 2.2)
   | 'item-fruit-green' | 'item-fruit-pink' | 'item-fruit-blue' | 'item-fruit-yellow'
   | 'item-bakery-green' | 'item-bakery-pink' | 'item-bakery-blue' | 'item-bakery-yellow'
+  // The bomb (one sprite — it is theme- and colour-agnostic by design: it must
+  // never read as "a candy of some colour", which is the whole point of it).
+  | 'item-bomb'
+  // Golden candy, per colour. Theme-agnostic — the gold treatment IS its theme.
+  | 'item-golden-green' | 'item-golden-pink' | 'item-golden-blue' | 'item-golden-yellow'
   // Cube facets, per colour (GDD 2.1)
   | 'cube-facet-green' | 'cube-facet-pink' | 'cube-facet-blue' | 'cube-facet-yellow'
   // Scenery
@@ -34,6 +39,8 @@ export type ArtKey =
 const ART_KEYS: readonly ArtKey[] = [
   'item-fruit-green', 'item-fruit-pink', 'item-fruit-blue', 'item-fruit-yellow',
   'item-bakery-green', 'item-bakery-pink', 'item-bakery-blue', 'item-bakery-yellow',
+  'item-bomb',
+  'item-golden-green', 'item-golden-pink', 'item-golden-blue', 'item-golden-yellow',
   'cube-facet-green', 'cube-facet-pink', 'cube-facet-blue', 'cube-facet-yellow',
   'background', 'guide-node'
 ] as const
